@@ -22,16 +22,40 @@ export async function POST(req: Request) {
       }
     });
 
+    const ingredients = paragraphs.filter((p) => {
+      const lower = p.toLowerCase();
+
+      return (
+        lower.includes("cup") ||
+        lower.includes("cups") ||
+        lower.includes("tbsp") ||
+        lower.includes("tablespoon") ||
+        lower.includes("teaspoon") ||
+        lower.includes("tsp") ||
+        lower.includes("pound") ||
+        lower.includes("ounces") ||
+        lower.includes("oz")
+      );
+    });
+
+    const steps = paragraphs.filter(
+      (p) => !ingredients.includes(p)
+    );
+
     return NextResponse.json({
       success: true,
       title:
-        article?.title || "Untitled Recipe",
+        article?.title ||
+        "Untitled Recipe",
 
       image:
         article?.image || "",
 
       description:
         article?.description || "",
+
+      ingredients,
+      steps,
 
       content: paragraphs,
 
