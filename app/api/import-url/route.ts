@@ -8,6 +8,9 @@ export async function POST(req: Request) {
 
     const article = await extract(url);
 
+    console.log("ARTICLE IMAGE RAW:");
+    console.log(article?.image);
+
     const html = article?.content || "";
 
     const $ = cheerio.load(html);
@@ -21,22 +24,6 @@ export async function POST(req: Request) {
         paragraphs.push(text);
       }
     });
-
-    let cleanImage = "";
-
-    if (typeof article?.image === "string") {
-      console.log("RAW IMAGE:", article.image);
-
-      const hrefMatch = article.image.match(
-        /href="([^"]+)"/i
-      );
-
-      if (hrefMatch?.[1]) {
-        cleanImage = hrefMatch[1];
-      } else {
-        cleanImage = article.image;
-      }
-    }
 
     const stepIndex = paragraphs.findIndex(
       (p) => p.trim().toLowerCase() === "step"
@@ -96,7 +83,7 @@ export async function POST(req: Request) {
       success: true,
       title:
         article?.title || "Untitled Recipe",
-      image: cleanImage,
+      image: article?.image || "",
       description:
         article?.description || "",
       ingredients,
