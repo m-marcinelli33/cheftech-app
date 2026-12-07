@@ -22,6 +22,11 @@ export async function POST(req: Request) {
       }
     });
 
+    const cleanImage =
+      typeof article?.image === "string"
+        ? article.image
+        : "";
+
     const stepIndex = paragraphs.findIndex(
       (p) => p.trim().toLowerCase() === "step"
     );
@@ -80,13 +85,9 @@ export async function POST(req: Request) {
       success: true,
       title:
         article?.title || "Untitled Recipe",
-
-      image:
-        article?.image || "",
-
+      image: cleanImage,
       description:
         article?.description || "",
-
       ingredients,
       steps,
       content: paragraphs,
