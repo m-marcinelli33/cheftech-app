@@ -42,11 +42,12 @@ export default function HomePage() {
           <p className="mt-4 text-zinc-400">
             Build a recipe from scratch.
           </p>
-
         </Link>
 
-        <div className="rounded-3xl border border-zinc-800 bg-zinc-900 p-8 opacity-70">
-
+        <Link
+          href="/import-url"
+          className="rounded-3xl border border-zinc-800 bg-zinc-900 p-8 transition hover:border-orange-500"
+        >
           <div className="mb-6 text-5xl">
             🔗
           </div>
@@ -58,15 +59,12 @@ export default function HomePage() {
           <p className="mt-4 text-zinc-400">
             Import recipes from websites.
           </p>
+        </Link>
 
-          <p className="mt-6 text-orange-400">
-            Coming Next
-          </p>
-
-        </div>
-
-        <div className="rounded-3xl border border-zinc-800 bg-zinc-900 p-8 opacity-70">
-
+        <Link
+          href="/import-photos"
+          className="rounded-3xl border border-zinc-800 bg-zinc-900 p-8 transition hover:border-orange-500"
+        >
           <div className="mb-6 text-5xl">
             📸
           </div>
@@ -79,12 +77,7 @@ export default function HomePage() {
             Cookbook pages, screenshots,
             handwritten recipes.
           </p>
-
-          <p className="mt-6 text-orange-400">
-            Coming Next
-          </p>
-
-        </div>
+        </Link>
 
       </div>
 
