@@ -1,12 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import { supabase } from "../../lib/supabase";
 
 export default function ImportUrlPage() {
   const [url, setUrl] = useState("");
   const [loading, setLoading] = useState(false);
-  const [recipe, setRecipe] =
-    useState<any>(null);
+  const [saving, setSaving] = useState(false);
+
+  const [recipe, setRecipe] = useState<any>(null);
 
   async function importRecipe() {
     setLoading(true);
@@ -35,6 +37,50 @@ export default function ImportUrlPage() {
       alert("Import failed");
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function saveImportedRecipe() {
+    if (!recipe) return;
+
+    setSaving(true);
+
+    try {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+
+      if (!user) {
+        alert("Sign in first.");
+        return;
+      }
+
+      const inserted =
+        await supabase
+          .from("recipes")
+          .insert({
+            user_id: user.id,
+            title: recipe.title,
+            source_type: "website",
+            source_name: "Website Import",
+            source_url: url,
+            status: "future",
+          })
+          .select()
+          .single();
+
+      if (inserted.error) {
+        throw inserted.error;
+      }
+
+      alert(
+        "Imported recipe saved successfully."
+      );
+    } catch (e) {
+      console.error(e);
+      alert("Save failed.");
+    } finally {
+      setSaving(false);
     }
   }
 
@@ -95,9 +141,19 @@ export default function ImportUrlPage() {
             />
           )}
 
-          <p className="text-zinc-400">
+          <p className="mb-8 text-zinc-400">
             {recipe.description}
           </p>
+
+          <button
+            onClick={saveImportedRecipe}
+            disabled={saving}
+            className="rounded-xl bg-green-600 px-6 py-4 font-semibold"
+          >
+            {saving
+              ? "Saving..."
+              : "Save Recipe"}
+          </button>
 
         </div>
       )}
