@@ -1,39 +1,40 @@
 import { NextResponse } from "next/server";
+import { extract } from "@extractus/article-extractor";
 import * as cheerio from "cheerio";
 
 export async function POST(req: Request) {
   try {
     const { url } = await req.json();
 
-    const response = await fetch(url, {
-      headers: {
-        "User-Agent": "ChefTech Bot",
-      },
-    });
+    const article = await extract(url);
 
-    const html = await response.text();
+    const html = article?.content || "";
 
     const $ = cheerio.load(html);
 
-    const title =
-      $("h1").first().text().trim() ||
-      $("title").text().trim();
+    const paragraphs: string[] = [];
 
-    const image =
-      $('meta[property="og:image"]').attr(
-        "content"
-      ) || "";
+    $("p").each((_, el) => {
+      const text = $(el).text().trim();
 
-    const description =
-      $('meta[name="description"]').attr(
-        "content"
-      ) || "";
+      if (text.length > 0) {
+        paragraphs.push(text);
+      }
+    });
 
     return NextResponse.json({
       success: true,
-      title,
-      image,
-      description,
+      title:
+        article?.title || "Untitled Recipe",
+
+      image:
+        article?.image || "",
+
+      description:
+        article?.description || "",
+
+      content: paragraphs,
+
       url,
     });
   } catch (error) {
