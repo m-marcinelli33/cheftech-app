@@ -31,11 +31,9 @@ export default function ImportUrlPage() {
 
       const data = await response.json();
 
-      console.log("IMPORT RESULT", data);
-
       setRecipe(data);
-    } catch (err) {
-      console.error(err);
+    } catch (error) {
+      console.error(error);
       alert("Import failed");
     } finally {
       setLoading(false);
@@ -50,14 +48,12 @@ export default function ImportUrlPage() {
         data: { user },
       } = await supabase.auth.getUser();
 
-      console.log("USER", user);
-
       if (!user) {
-        alert("No authenticated user found.");
+        alert("Please sign in.");
         return;
       }
 
-      const inserted = await supabase
+      const recipeInsert = await supabase
         .from("recipes")
         .insert({
           user_id: user.id,
@@ -71,37 +67,60 @@ export default function ImportUrlPage() {
         .select()
         .single();
 
-      console.log("INSERT RESPONSE");
-      console.log(inserted);
-
-      if (inserted.error) {
-        alert(
-          JSON.stringify(
-            inserted.error,
-            null,
-            2
-          )
-        );
-        return;
+      if (recipeInsert.error) {
+        throw recipeInsert.error;
       }
 
-      alert(
-        JSON.stringify(
-          inserted.data,
-          null,
-          2
-        )
-      );
+      const recipeId = recipeInsert.data.id;
+
+      if (
+        recipe.ingredients &&
+        recipe.ingredients.length > 0
+      ) {
+        const ingredientRows =
+          recipe.ingredients.map(
+            (ingredient: string) => ({
+              recipe_id: recipeId,
+              ingredient,
+              quantity: "",
+              unit: "",
+              user_id: user.id,
+            })
+          );
+
+        await supabase
+          .from("recipe_ingredients")
+          .insert(ingredientRows);
+      }
+
+      if (
+        recipe.steps &&
+        recipe.steps.length > 0
+      ) {
+        const stepRows =
+          recipe.steps.map(
+            (
+              instruction: string,
+              index: number
+            ) => ({
+              recipe_id: recipeId,
+              step_number: index + 1,
+              instruction,
+              user_id: user.id,
+            })
+          );
+
+        await supabase
+          .from("recipe_steps")
+          .insert(stepRows);
+      }
 
       router.push(
-        `/recipes/${inserted.data.id}`
+        `/recipes/${recipeId}`
       );
     } catch (error) {
       console.error(error);
-
-      alert(
-        JSON.stringify(error, null, 2)
-      );
+      alert("Failed to save recipe.");
     } finally {
       setSaving(false);
     }
@@ -125,6 +144,8 @@ export default function ImportUrlPage() {
       <div className="rounded-3xl border border-zinc-800 bg-zinc-900 p-8">
 
         <input
+          id="recipe-url"
+          name="recipe-url"
           value={url}
           onChange={(e) =>
             setUrl(e.target.value)
@@ -148,7 +169,7 @@ export default function ImportUrlPage() {
       {recipe?.success && (
         <div className="mt-8 rounded-3xl border border-zinc-800 bg-zinc-900 p-8">
 
-          <h2 className="mb-6 text-4xl font-bold">
+          <h2 className="mb-4 text-4xl font-bold">
             {recipe.title}
           </h2>
 
@@ -163,6 +184,27 @@ export default function ImportUrlPage() {
           <p className="mb-8 text-zinc-400">
             {recipe.description}
           </p>
+
+          <div className="mb-8">
+            <p className="text-zinc-500">
+              Ingredients Found:
+            </p>
+
+            <p className="text-2xl font-bold">
+              {recipe.ingredients?.length ??
+                0}
+            </p>
+          </div>
+
+          <div className="mb-8">
+            <p className="text-zinc-500">
+              Steps Found:
+            </p>
+
+            <p className="text-2xl font-bold">
+              {recipe.steps?.length ?? 0}
+            </p>
+          </div>
 
           <button
             onClick={saveImportedRecipe}
