@@ -2,6 +2,79 @@ import { NextResponse } from "next/server";
 import { extract } from "@extractus/article-extractor";
 import * as cheerio from "cheerio";
 
+function isIngredient(line: string) {
+  const text = line.trim().toLowerCase();
+
+  if (!text) return false;
+
+  const ingredientPatterns = [
+    /^\d/,
+    /^salt$/,
+    /^pepper$/,
+    /^water/,
+    /^stock/,
+    /^oil/,
+    /^butter/,
+    /^garlic/,
+    /^onion/,
+    /^onions/,
+  ];
+
+  const measurementWords = [
+    "cup",
+    "cups",
+    "tbsp",
+    "tablespoon",
+    "tablespoons",
+    "tsp",
+    "teaspoon",
+    "teaspoons",
+    "pound",
+    "pounds",
+    "ounce",
+    "ounces",
+    "oz",
+    "gram",
+    "grams",
+    "kg",
+    "ml",
+    "liter",
+    "liters",
+  ];
+
+  if (
+    ingredientPatterns.some((p) =>
+      p.test(text)
+    )
+  ) {
+    return true;
+  }
+
+  if (
+    measurementWords.some((w) =>
+      text.includes(w)
+    )
+  ) {
+    return true;
+  }
+
+  if (
+    text.startsWith("step") ||
+    text.includes("stir") ||
+    text.includes("cook") ||
+    text.includes("heat") ||
+    text.includes("melt") ||
+    text.includes("reduce") ||
+    text.includes("cover") ||
+    text.includes("remove") ||
+    text.includes("combine")
+  ) {
+    return false;
+  }
+
+  return false;
+}
+
 export async function POST(req: Request) {
   try {
     const { url } = await req.json();
@@ -22,36 +95,43 @@ export async function POST(req: Request) {
       }
     });
 
-    const ingredients = paragraphs.filter((p) => {
-      const lower = p.toLowerCase();
-
-      return (
-        lower.includes("cup") ||
-        lower.includes("cups") ||
-        lower.includes("tbsp") ||
-        lower.includes("tablespoon") ||
-        lower.includes("teaspoon") ||
-        lower.includes("tsp") ||
-        lower.includes("pound") ||
-        lower.includes("ounce") ||
-        lower.includes("ounces") ||
-        lower.includes("oz")
-      );
-    });
-
-    const steps = paragraphs.filter(
-      (p) => !ingredients.includes(p)
+    const ingredients = paragraphs.filter(
+      isIngredient
     );
 
-    console.log("PARAGRAPHS:", paragraphs.length);
-    console.log("INGREDIENTS:", ingredients.length);
-    console.log("STEPS:", steps.length);
+    const steps = paragraphs.filter((p) => {
+      if (ingredients.includes(p))
+        return false;
+
+      const text = p.toLowerCase();
+
+      if (text === "step") return false;
+
+      if (/^\d+$/.test(text))
+        return false;
+
+      if (
+        text.includes("private note") ||
+        text.includes("user ratings") ||
+        text.includes("your rating") ||
+        text.includes("have you cooked") ||
+        text.includes("private comment")
+      ) {
+        return false;
+      }
+
+      return true;
+    });
 
     return NextResponse.json({
       success: true,
-      title: article?.title || "Untitled Recipe",
-      image: article?.image || "",
-      description: article?.description || "",
+      title:
+        article?.title ||
+        "Untitled Recipe",
+      image:
+        article?.image || "",
+      description:
+        article?.description || "",
       ingredients,
       steps,
       content: paragraphs,
