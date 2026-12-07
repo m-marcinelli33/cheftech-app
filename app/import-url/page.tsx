@@ -28,6 +28,7 @@ export default function ImportUrlPage() {
       );
 
       const data = await response.json();
+      console.log("IMAGE FIELD:", data.image);
 
       setRecipe(data);
     } catch (error) {
