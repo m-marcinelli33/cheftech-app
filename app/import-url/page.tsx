@@ -4,16 +4,42 @@ import { useState } from "react";
 
 export default function ImportUrlPage() {
   const [url, setUrl] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [recipe, setRecipe] =
+    useState<any>(null);
 
   async function importRecipe() {
-    alert(
-      "URL import engine coming next sprint.\n\nURL:\n" +
-        url
-    );
+    setLoading(true);
+
+    try {
+      const response = await fetch(
+        "/api/import-url",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type":
+              "application/json",
+          },
+          body: JSON.stringify({
+            url,
+          }),
+        }
+      );
+
+      const data =
+        await response.json();
+
+      setRecipe(data);
+    } catch (err) {
+      console.error(err);
+      alert("Import failed");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
-    <main className="mx-auto max-w-4xl px-8 py-12 text-white">
+    <main className="mx-auto max-w-5xl px-8 py-12 text-white">
 
       <div className="mb-10 rounded-3xl border border-zinc-800 bg-gradient-to-br from-orange-950/20 via-zinc-900 to-black p-12">
 
@@ -35,19 +61,46 @@ export default function ImportUrlPage() {
 
         <input
           value={url}
-          onChange={(e) => setUrl(e.target.value)}
+          onChange={(e) =>
+            setUrl(e.target.value)
+          }
           placeholder="https://..."
           className="mb-6 w-full rounded-xl border border-zinc-700 bg-zinc-800 p-4"
         />
 
         <button
           onClick={importRecipe}
+          disabled={loading}
           className="rounded-xl bg-orange-500 px-6 py-4 font-semibold"
         >
-          Import Recipe
+          {loading
+            ? "Importing..."
+            : "Import Recipe"}
         </button>
 
       </div>
+
+      {recipe?.success && (
+        <div className="mt-8 rounded-3xl border border-zinc-800 bg-zinc-900 p-8">
+
+          <h2 className="mb-6 text-4xl font-bold">
+            {recipe.title}
+          </h2>
+
+          {recipe.image && (
+            <img
+              src={recipe.image}
+              alt={recipe.title}
+              className="mb-6 max-h-96 rounded-2xl"
+            />
+          )}
+
+          <p className="text-zinc-400">
+            {recipe.description}
+          </p>
+
+        </div>
+      )}
 
     </main>
   );
