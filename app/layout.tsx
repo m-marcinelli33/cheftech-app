@@ -64,6 +64,13 @@ export default function RootLayout({
                   + New Recipe
                 </Link>
 
+                <Link
+                  href="/profile"
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-zinc-700 bg-zinc-900 text-sm font-bold hover:border-orange-500"
+                >
+                  👤
+                </Link>
+
               </nav>
 
             </div>

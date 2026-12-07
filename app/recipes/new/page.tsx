@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "../../../lib/supabase";
 
@@ -17,9 +17,15 @@ type Step = {
 export default function NewRecipePage() {
   const router = useRouter();
 
+  const [userId, setUserId] = useState<string | null>(null);
+
   const [title, setTitle] = useState("");
   const [status, setStatus] = useState("future");
   const [saving, setSaving] = useState(false);
+
+  const [sourceType, setSourceType] = useState("manual");
+  const [sourceName, setSourceName] = useState("Personal Creation");
+  const [sourceUrl, setSourceUrl] = useState("");
 
   const [ingredients, setIngredients] = useState<Ingredient[]>([
     {
@@ -34,6 +40,23 @@ export default function NewRecipePage() {
       instruction: "",
     },
   ]);
+
+  useEffect(() => {
+    async function loadUser() {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+
+      if (!user) {
+        router.push("/login");
+        return;
+      }
+
+      setUserId(user.id);
+    }
+
+    loadUser();
+  }, [router]);
 
   function addIngredient() {
     setIngredients([
@@ -101,14 +124,23 @@ export default function NewRecipePage() {
       return;
     }
 
+    if (!userId) {
+      alert("Please sign in first.");
+      return;
+    }
+
     try {
       setSaving(true);
 
       const recipeInsert = await supabase
         .from("recipes")
         .insert({
+          user_id: userId,
           title,
           status,
+          source_type: sourceType,
+          source_name: sourceName,
+          source_url: sourceUrl,
         })
         .select()
         .single();
@@ -126,6 +158,7 @@ export default function NewRecipePage() {
       if (validIngredients.length > 0) {
         const ingredientRows = validIngredients.map(
           (ingredient) => ({
+            user_id: userId,
             recipe_id: recipeId,
             quantity: ingredient.quantity,
             unit: ingredient.unit,
@@ -149,6 +182,7 @@ export default function NewRecipePage() {
       if (validSteps.length > 0) {
         const stepRows = validSteps.map(
           (step, index) => ({
+            user_id: userId,
             recipe_id: recipeId,
             step_number: index + 1,
             instruction: step.instruction,
@@ -212,152 +246,46 @@ export default function NewRecipePage() {
                 onChange={(e) => setStatus(e.target.value)}
                 className="w-full rounded-xl border border-zinc-700 bg-zinc-800 p-4"
               >
-                <option value="future">
-                  💡 Future Dish
+                <option value="future">💡 Future Dish</option>
+                <option value="in_progress">🧪 In Progress</option>
+                <option value="perfected">🏆 Perfected</option>
+              </select>
+
+              <select
+                value={sourceType}
+                onChange={(e) => setSourceType(e.target.value)}
+                className="w-full rounded-xl border border-zinc-700 bg-zinc-800 p-4"
+              >
+                <option value="manual">
+                  Manual Creation
                 </option>
 
-                <option value="in_progress">
-                  🧪 In Progress
+                <option value="website">
+                  Website Import
                 </option>
 
-                <option value="perfected">
-                  🏆 Perfected
+                <option value="photo">
+                  Photo Import
                 </option>
               </select>
 
-            </div>
+              <input
+                value={sourceName}
+                onChange={(e) =>
+                  setSourceName(e.target.value)
+                }
+                placeholder="Source Name"
+                className="w-full rounded-xl border border-zinc-700 bg-zinc-800 p-4"
+              />
 
-          </section>
-
-          <section className="rounded-3xl border border-zinc-800 bg-zinc-900 p-8">
-
-            <div className="mb-6 flex items-center justify-between">
-
-              <h2 className="text-2xl font-bold">
-                Ingredients
-              </h2>
-
-              <button
-                onClick={addIngredient}
-                type="button"
-                className="rounded-xl bg-orange-500 px-5 py-3 font-semibold"
-              >
-                + Ingredient
-              </button>
-
-            </div>
-
-            <div className="space-y-4">
-
-              {ingredients.map((ingredient, index) => (
-                <div
-                  key={index}
-                  className="grid gap-4 md:grid-cols-5"
-                >
-                  <input
-                    value={ingredient.quantity}
-                    onChange={(e) =>
-                      updateIngredient(
-                        index,
-                        "quantity",
-                        e.target.value
-                      )
-                    }
-                    placeholder="Qty"
-                    className="rounded-xl border border-zinc-700 bg-zinc-800 p-3"
-                  />
-
-                  <input
-                    value={ingredient.unit}
-                    onChange={(e) =>
-                      updateIngredient(
-                        index,
-                        "unit",
-                        e.target.value
-                      )
-                    }
-                    placeholder="Unit"
-                    className="rounded-xl border border-zinc-700 bg-zinc-800 p-3"
-                  />
-
-                  <input
-                    value={ingredient.ingredient}
-                    onChange={(e) =>
-                      updateIngredient(
-                        index,
-                        "ingredient",
-                        e.target.value
-                      )
-                    }
-                    placeholder="Ingredient"
-                    className="md:col-span-2 rounded-xl border border-zinc-700 bg-zinc-800 p-3"
-                  />
-
-                  <button
-                    type="button"
-                    onClick={() => removeIngredient(index)}
-                    className="rounded-xl border border-red-900 text-red-400"
-                  >
-                    Remove
-                  </button>
-                </div>
-              ))}
-
-            </div>
-
-          </section>
-
-          <section className="rounded-3xl border border-zinc-800 bg-zinc-900 p-8">
-
-            <div className="mb-6 flex items-center justify-between">
-
-              <h2 className="text-2xl font-bold">
-                Instructions
-              </h2>
-
-              <button
-                onClick={addStep}
-                type="button"
-                className="rounded-xl bg-orange-500 px-5 py-3 font-semibold"
-              >
-                + Step
-              </button>
-
-            </div>
-
-            <div className="space-y-6">
-
-              {steps.map((step, index) => (
-                <div
-                  key={index}
-                  className="rounded-2xl border border-zinc-800 p-6"
-                >
-                  <div className="mb-3 flex items-center justify-between">
-
-                    <p className="font-semibold">
-                      Step {index + 1}
-                    </p>
-
-                    <button
-                      type="button"
-                      onClick={() => removeStep(index)}
-                      className="text-red-400"
-                    >
-                      Remove
-                    </button>
-
-                  </div>
-
-                  <textarea
-                    rows={4}
-                    value={step.instruction}
-                    onChange={(e) =>
-                      updateStep(index, e.target.value)
-                    }
-                    className="w-full rounded-xl border border-zinc-700 bg-zinc-800 p-4"
-                  />
-                </div>
-              ))}
+              <input
+                value={sourceUrl}
+                onChange={(e) =>
+                  setSourceUrl(e.target.value)
+                }
+                placeholder="Source URL"
+                className="w-full rounded-xl border border-zinc-700 bg-zinc-800 p-4"
+              />
 
             </div>
 
@@ -368,10 +296,6 @@ export default function NewRecipePage() {
         <aside>
 
           <div className="sticky top-24 rounded-3xl border border-zinc-800 bg-zinc-900 p-8">
-
-            <h2 className="mb-6 text-2xl font-bold">
-              Summary
-            </h2>
 
             <button
               onClick={saveRecipe}
