@@ -1,13 +1,15 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { supabase } from "../../lib/supabase";
 
 export default function ImportUrlPage() {
+  const router = useRouter();
+
   const [url, setUrl] = useState("");
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
-
   const [recipe, setRecipe] = useState<any>(null);
 
   async function importRecipe() {
@@ -19,8 +21,7 @@ export default function ImportUrlPage() {
         {
           method: "POST",
           headers: {
-            "Content-Type":
-              "application/json",
+            "Content-Type": "application/json",
           },
           body: JSON.stringify({
             url,
@@ -28,8 +29,9 @@ export default function ImportUrlPage() {
         }
       );
 
-      const data =
-        await response.json();
+      const data = await response.json();
+
+      console.log("IMPORT RESULT", data);
 
       setRecipe(data);
     } catch (err) {
@@ -41,44 +43,65 @@ export default function ImportUrlPage() {
   }
 
   async function saveImportedRecipe() {
-    if (!recipe) return;
-
-    setSaving(true);
-
     try {
+      setSaving(true);
+
       const {
         data: { user },
       } = await supabase.auth.getUser();
 
+      console.log("USER", user);
+
       if (!user) {
-        alert("Sign in first.");
+        alert("No authenticated user found.");
         return;
       }
 
-      const inserted =
-        await supabase
-          .from("recipes")
-          .insert({
-            user_id: user.id,
-            title: recipe.title,
-            source_type: "website",
-            source_name: "Website Import",
-            source_url: url,
-            status: "future",
-          })
-          .select()
-          .single();
+      const inserted = await supabase
+        .from("recipes")
+        .insert({
+          user_id: user.id,
+          title: recipe.title,
+          description: recipe.description,
+          status: "future",
+          source_type: "website",
+          source_name: "Website Import",
+          source_url: url,
+        })
+        .select()
+        .single();
+
+      console.log("INSERT RESPONSE");
+      console.log(inserted);
 
       if (inserted.error) {
-        throw inserted.error;
+        alert(
+          JSON.stringify(
+            inserted.error,
+            null,
+            2
+          )
+        );
+        return;
       }
 
       alert(
-        "Imported recipe saved successfully."
+        JSON.stringify(
+          inserted.data,
+          null,
+          2
+        )
       );
-    } catch (e) {
-      console.error(e);
-      alert("Save failed.");
+
+      router.push(
+        `/recipes/${inserted.data.id}`
+      );
+    } catch (error) {
+      console.error(error);
+
+      alert(
+        JSON.stringify(error, null, 2)
+      );
     } finally {
       setSaving(false);
     }
@@ -100,10 +123,6 @@ export default function ImportUrlPage() {
       </div>
 
       <div className="rounded-3xl border border-zinc-800 bg-zinc-900 p-8">
-
-        <label className="mb-4 block text-zinc-400">
-          Recipe URL
-        </label>
 
         <input
           value={url}
