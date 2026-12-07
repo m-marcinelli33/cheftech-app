@@ -17,7 +17,7 @@ export async function POST(req: Request) {
     $("p").each((_, el) => {
       const text = $(el).text().trim();
 
-      if (text) {
+      if (text.length > 0) {
         paragraphs.push(text);
       }
     });
@@ -25,6 +25,18 @@ export async function POST(req: Request) {
     const stepIndex = paragraphs.findIndex(
       (p) => p.trim().toLowerCase() === "step"
     );
+
+    const stopIndex = paragraphs.findIndex((p) => {
+      const text = p.toLowerCase();
+
+      return (
+        text.includes("private notes") ||
+        text.includes("your rating") ||
+        text.includes("have you cooked") ||
+        text.includes("or to rate this recipe") ||
+        text.includes("or to mark this recipe as cooked")
+      );
+    });
 
     let ingredients: string[] = [];
     let steps: string[] = [];
@@ -38,28 +50,27 @@ export async function POST(req: Request) {
           return (
             !text.includes("substitution guide") &&
             !text.includes("edamam") &&
-            !text.includes("nutrition")
+            !text.includes("nutrition") &&
+            !text.includes("grams carbs") &&
+            !text.includes("cholesterol") &&
+            !text.includes("calories") &&
+            !text.includes("sodium") &&
+            !text.includes("protein")
           );
         });
 
+      const endIndex =
+        stopIndex > -1
+          ? stopIndex
+          : paragraphs.length;
+
       steps = paragraphs
-        .slice(stepIndex)
+        .slice(stepIndex, endIndex)
         .filter((p) => {
           const text = p.toLowerCase();
 
           if (text === "step") return false;
           if (/^\d+$/.test(text)) return false;
-
-          if (
-            text.includes("private notes") ||
-            text.includes("private comment") ||
-            text.includes("user ratings") ||
-            text.includes("your rating") ||
-            text.includes("have you cooked") ||
-            text.includes("out of 5")
-          ) {
-            return false;
-          }
 
           return true;
         });
@@ -69,10 +80,13 @@ export async function POST(req: Request) {
       success: true,
       title:
         article?.title || "Untitled Recipe",
+
       image:
         article?.image || "",
+
       description:
         article?.description || "",
+
       ingredients,
       steps,
       content: paragraphs,
