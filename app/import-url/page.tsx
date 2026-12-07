@@ -23,9 +23,7 @@ export default function ImportUrlPage() {
           headers: {
             "Content-Type": "application/json",
           },
-          body: JSON.stringify({
-            url,
-          }),
+          body: JSON.stringify({ url }),
         }
       );
 
@@ -34,7 +32,7 @@ export default function ImportUrlPage() {
       setRecipe(data);
     } catch (error) {
       console.error(error);
-      alert("Import failed");
+      alert("Import failed.");
     } finally {
       setLoading(false);
     }
@@ -59,10 +57,11 @@ export default function ImportUrlPage() {
           user_id: user.id,
           title: recipe.title,
           description: recipe.description,
-          status: "future",
+          image_url: recipe.image,
           source_type: "website",
           source_name: "Website Import",
           source_url: url,
+          status: "future",
         })
         .select()
         .single();
@@ -84,7 +83,7 @@ export default function ImportUrlPage() {
           })
         ) || [];
 
-      if (ingredientRows.length > 0) {
+      if (ingredientRows.length) {
         await supabase
           .from("recipe_ingredients")
           .insert(ingredientRows);
@@ -103,7 +102,7 @@ export default function ImportUrlPage() {
           })
         ) || [];
 
-      if (stepRows.length > 0) {
+      if (stepRows.length) {
         await supabase
           .from("recipe_steps")
           .insert(stepRows);
@@ -124,24 +123,24 @@ export default function ImportUrlPage() {
     ? Math.min(
         100,
         50 +
-          (recipe.ingredients?.length || 0) *
-            5 +
+          (recipe.ingredients?.length || 0) * 5 +
           (recipe.steps?.length || 0) * 5
       )
     : 0;
 
   return (
-    <main className="mx-auto max-w-6xl px-8 py-12 text-white">
+    <main className="mx-auto max-w-7xl px-8 py-12 text-white">
 
-      <div className="mb-10 rounded-3xl border border-zinc-800 bg-gradient-to-br from-orange-950/20 via-zinc-900 to-black p-12">
-
-        <p className="mb-2 text-orange-400 uppercase tracking-[0.3em]">
-          Recipe Import Engine
-        </p>
+      <div className="mb-10">
 
         <h1 className="text-6xl font-bold">
           Import From URL
         </h1>
+
+        <p className="mt-4 text-zinc-400">
+          Turn any recipe article into a
+          structured ChefTech recipe.
+        </p>
 
       </div>
 
@@ -173,120 +172,102 @@ export default function ImportUrlPage() {
       {recipe?.success && (
         <>
 
-          <div className="mt-8 rounded-3xl border border-green-700 bg-green-950/20 p-8">
-
-            <h2 className="mb-6 text-4xl font-bold">
-              ✅ ChefTech Analysis Complete
-            </h2>
-
-            <div className="grid gap-4 md:grid-cols-2">
-
-              <div>
-                ✅ Recipe Detected
-              </div>
-
-              <div>
-                ✅ Hero Image Found
-              </div>
-
-              <div>
-                ✅ {(recipe.ingredients?.length ?? 0)} Ingredients Extracted
-              </div>
-
-              <div>
-                ✅ {(recipe.steps?.length ?? 0)} Instructions Extracted
-              </div>
-
-            </div>
-
-            <div className="mt-8">
-
-              <div className="mb-2 text-zinc-400">
-                Import Confidence
-              </div>
-
-              <div className="text-6xl font-bold text-green-400">
-                {confidence}%
-              </div>
-
-            </div>
-
-          </div>
-
-          <div className="mt-8 rounded-3xl border border-zinc-800 bg-zinc-900 p-8">
-
-            <h3 className="mb-6 text-3xl font-bold">
-              🧹 Cleanup Performed
-            </h3>
-
-            <div className="space-y-2 text-zinc-400">
-
-              <p>
-                • Community comments removed
-              </p>
-
-              <p>
-                • Ratings sections removed
-              </p>
-
-              <p>
-                • Recipe metadata isolated
-              </p>
-
-              <p>
-                • Structured instructions generated
-              </p>
-
-            </div>
-
-          </div>
-
-          <div className="mt-8 overflow-hidden rounded-3xl border border-zinc-800 bg-zinc-900">
+          <div className="mt-8 overflow-hidden rounded-3xl border border-zinc-800">
 
             {recipe.image && (
               <img
                 src={recipe.image}
                 alt={recipe.title}
-                className="h-[350px] w-full object-cover"
+                className="h-[450px] w-full object-cover"
               />
             )}
 
-            <div className="p-8">
+          </div>
 
-              <h2 className="mb-4 text-5xl font-bold">
-                {recipe.title}
-              </h2>
+          <div className="mt-8 rounded-3xl border border-green-700 bg-green-950/20 p-8">
 
-              <p className="text-zinc-400">
-                {recipe.description}
-              </p>
+            <h2 className="mb-4 text-4xl font-bold">
+              ChefTech Analysis Complete
+            </h2>
 
+            <div className="text-7xl font-bold text-green-400">
+              {confidence}%
             </div>
+
+            <p className="mt-2 text-zinc-400">
+              Import Confidence
+            </p>
 
           </div>
 
-          <div className="mt-8 grid gap-6 md:grid-cols-2">
+          <div className="mt-8 rounded-3xl border border-zinc-800 bg-zinc-900 p-8">
+
+            <h2 className="text-5xl font-bold">
+              {recipe.title}
+            </h2>
+
+            <p className="mt-6 text-lg text-zinc-400">
+              {recipe.description}
+            </p>
+
+          </div>
+
+          <div className="mt-8 grid gap-8 lg:grid-cols-2">
 
             <div className="rounded-3xl border border-zinc-800 bg-zinc-900 p-8">
 
-              <div className="text-zinc-500">
-                Ingredients Found
-              </div>
+              <h3 className="mb-6 text-3xl font-bold">
+                Ingredients
+              </h3>
 
-              <div className="text-5xl font-bold">
-                {recipe.ingredients?.length ?? 0}
+              <div className="space-y-3">
+
+                {recipe.ingredients?.map(
+                  (
+                    ingredient: string,
+                    index: number
+                  ) => (
+                    <div
+                      key={index}
+                      className="rounded-xl bg-zinc-800 p-4"
+                    >
+                      {ingredient}
+                    </div>
+                  )
+                )}
+
               </div>
 
             </div>
 
             <div className="rounded-3xl border border-zinc-800 bg-zinc-900 p-8">
 
-              <div className="text-zinc-500">
-                Instructions Found
-              </div>
+              <h3 className="mb-6 text-3xl font-bold">
+                Instructions
+              </h3>
 
-              <div className="text-5xl font-bold">
-                {recipe.steps?.length ?? 0}
+              <div className="space-y-4">
+
+                {recipe.steps?.map(
+                  (
+                    step: string,
+                    index: number
+                  ) => (
+                    <div
+                      key={index}
+                      className="rounded-xl bg-zinc-800 p-4"
+                    >
+
+                      <div className="mb-2 font-bold text-orange-400">
+                        Step {index + 1}
+                      </div>
+
+                      {step}
+
+                    </div>
+                  )
+                )}
+
               </div>
 
             </div>
