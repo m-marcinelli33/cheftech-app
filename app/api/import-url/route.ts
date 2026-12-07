@@ -8,9 +8,6 @@ export async function POST(req: Request) {
 
     const article = await extract(url);
 
-    console.log("ARTICLE IMAGE RAW:");
-    console.log(article?.image);
-
     const html = article?.content || "";
 
     const $ = cheerio.load(html);
@@ -25,6 +22,11 @@ export async function POST(req: Request) {
       }
     });
 
+    const cleanImage =
+      typeof article?.image === "string"
+        ? article.image
+        : "";
+
     const stepIndex = paragraphs.findIndex(
       (p) => p.trim().toLowerCase() === "step"
     );
@@ -37,7 +39,8 @@ export async function POST(req: Request) {
         text.includes("your rating") ||
         text.includes("have you cooked") ||
         text.includes("or to rate this recipe") ||
-        text.includes("or to mark this recipe as cooked")
+        text.includes("or to mark this recipe as cooked") ||
+        text.includes("user ratings")
       );
     });
 
@@ -51,6 +54,7 @@ export async function POST(req: Request) {
           const text = p.toLowerCase();
 
           return (
+            !text.startsWith("yield:") &&
             !text.includes("substitution guide") &&
             !text.includes("edamam") &&
             !text.includes("nutrition") &&
@@ -58,7 +62,10 @@ export async function POST(req: Request) {
             !text.includes("cholesterol") &&
             !text.includes("calories") &&
             !text.includes("sodium") &&
-            !text.includes("protein")
+            !text.includes("protein") &&
+            !text.includes("monounsaturated") &&
+            !text.includes("polyunsaturated") &&
+            !text.includes("saturated fat")
           );
         });
 
@@ -73,7 +80,18 @@ export async function POST(req: Request) {
           const text = p.toLowerCase();
 
           if (text === "step") return false;
-          if (/^\d+$/.test(text)) return false;
+
+          if (/^\d+$/.test(text))
+            return false;
+
+          if (
+            text.includes("rate this recipe") ||
+            text.includes(
+              "mark this recipe as cooked"
+            )
+          ) {
+            return false;
+          }
 
           return true;
         });
@@ -83,7 +101,7 @@ export async function POST(req: Request) {
       success: true,
       title:
         article?.title || "Untitled Recipe",
-      image: article?.image || "",
+      image: cleanImage,
       description:
         article?.description || "",
       ingredients,
