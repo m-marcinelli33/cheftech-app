@@ -33,6 +33,7 @@ export async function POST(req: Request) {
         lower.includes("teaspoon") ||
         lower.includes("tsp") ||
         lower.includes("pound") ||
+        lower.includes("ounce") ||
         lower.includes("ounces") ||
         lower.includes("oz")
       );
@@ -42,23 +43,18 @@ export async function POST(req: Request) {
       (p) => !ingredients.includes(p)
     );
 
+    console.log("PARAGRAPHS:", paragraphs.length);
+    console.log("INGREDIENTS:", ingredients.length);
+    console.log("STEPS:", steps.length);
+
     return NextResponse.json({
       success: true,
-      title:
-        article?.title ||
-        "Untitled Recipe",
-
-      image:
-        article?.image || "",
-
-      description:
-        article?.description || "",
-
+      title: article?.title || "Untitled Recipe",
+      image: article?.image || "",
+      description: article?.description || "",
       ingredients,
       steps,
-
       content: paragraphs,
-
       url,
     });
   } catch (error) {
