@@ -1,5 +1,7 @@
-import { createClient } from "@supabase/supabase-js";
+export const dynamic = "force-dynamic";
+
 import Link from "next/link";
+import { createClient } from "@supabase/supabase-js";
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -28,84 +30,195 @@ export default async function RecipePage({
   if (!recipe) {
     return (
       <main className="p-10 text-white">
-        Recipe not found
+        Recipe Not Found
       </main>
     );
   }
 
   return (
-    <main className="mx-auto max-w-4xl px-8 py-12 text-white">
-      <h1 className="text-5xl font-bold">
-        {recipe.title}
-      </h1>
+    <main className="mx-auto max-w-7xl px-8 py-12 text-white">
 
-      <div className="mt-4 flex gap-3">
-        <span className="rounded-full bg-orange-500/20 px-3 py-1 text-orange-300">
-          {recipe.cuisine}
-        </span>
+      <Link
+        href="/recipes"
+        className="mb-6 inline-flex text-orange-400"
+      >
+        ← Back To Recipe Lab
+      </Link>
 
-        <span className="rounded-full bg-zinc-800 px-3 py-1">
-          {recipe.category}
-        </span>
+      <div className="mb-8 overflow-hidden rounded-3xl border border-zinc-800">
+
+        <div className="flex h-[320px] items-center justify-center bg-gradient-to-br from-orange-950/40 via-zinc-900 to-black">
+          <div className="text-center">
+            <div className="text-7xl">
+              🍽️
+            </div>
+
+            <p className="mt-4 text-zinc-500">
+              Recipe Hero Image
+            </p>
+          </div>
+        </div>
+
       </div>
 
-      <p className="mt-6 text-lg text-zinc-400">
-        {recipe.description}
-      </p>
+      <div className="mb-10 rounded-3xl border border-zinc-800 bg-zinc-900 p-10">
 
-      <div className="mt-8">
-        <Link
-          href={`/recipes/${id}/new-session`}
-          className="inline-block rounded-lg bg-orange-500 px-4 py-2 text-white"
-        >
-          + Add Cook Session
-        </Link>
+        <div className="mb-5 flex flex-wrap items-center gap-4">
+
+          <h1 className="text-6xl font-bold">
+            {recipe.title}
+          </h1>
+
+          {recipe.status === "future" && (
+            <span className="rounded-full bg-blue-900/20 px-4 py-2 text-blue-300">
+              💡 Future Dish
+            </span>
+          )}
+
+          {recipe.status === "in_progress" && (
+            <span className="rounded-full bg-yellow-900/20 px-4 py-2 text-yellow-300">
+              🧪 In Progress
+            </span>
+          )}
+
+          {recipe.status === "perfected" && (
+            <span className="rounded-full bg-green-900/20 px-4 py-2 text-green-300">
+              🏆 Perfected
+            </span>
+          )}
+
+        </div>
+
+        <p className="max-w-4xl text-xl text-zinc-400">
+          {recipe.description ||
+            "No description provided yet."}
+        </p>
+
+        <div className="mt-8 flex flex-wrap gap-4">
+
+          <Link
+            href={`/recipes/${id}/new-session`}
+            className="rounded-xl bg-orange-500 px-6 py-4 font-semibold"
+          >
+            + Record Cook Session
+          </Link>
+
+          <button className="rounded-xl border border-zinc-700 px-6 py-4">
+            Edit Recipe
+          </button>
+
+        </div>
+
       </div>
 
-      <div className="mt-12">
-        <h2 className="text-2xl font-bold">
-          Cook Sessions
+      <div className="mb-10 grid gap-6 md:grid-cols-3">
+
+        <div className="rounded-3xl border border-zinc-800 bg-zinc-900 p-6">
+          <p className="text-zinc-400">
+            Total Sessions
+          </p>
+
+          <p className="mt-2 text-5xl font-bold">
+            {sessions?.length ?? 0}
+          </p>
+        </div>
+
+        <div className="rounded-3xl border border-zinc-800 bg-zinc-900 p-6">
+          <p className="text-zinc-400">
+            Status
+          </p>
+
+          <p className="mt-2 text-2xl font-bold">
+            {recipe.status}
+          </p>
+        </div>
+
+        <div className="rounded-3xl border border-zinc-800 bg-zinc-900 p-6">
+          <p className="text-zinc-400">
+            Focus
+          </p>
+
+          <p className="mt-2 text-2xl font-bold">
+            Continuous Improvement
+          </p>
+        </div>
+
+      </div>
+
+      <div className="mb-6">
+        <h2 className="text-4xl font-bold">
+          Development Timeline
         </h2>
 
-        {sessions?.length === 0 && (
-          <p className="mt-4 text-zinc-500">
-            No sessions yet.
-          </p>
-        )}
+        <p className="mt-2 text-zinc-400">
+          Every cook session, lesson, and iteration.
+        </p>
+      </div>
 
-        <div className="mt-6 space-y-4">
-          {sessions?.map((session) => (
+      {sessions?.length === 0 ? (
+        <div className="rounded-3xl border border-zinc-800 bg-zinc-900 p-10 text-center">
+          <div className="text-6xl">
+            🍝
+          </div>
+
+          <p className="mt-4 text-zinc-400">
+            No cook sessions yet.
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-6">
+          {sessions?.map((session, index) => (
             <div
               key={session.id}
-              className="rounded-xl border border-zinc-800 p-5"
+              className="rounded-3xl border border-zinc-800 bg-zinc-900 p-8"
             >
-              <p className="text-sm text-zinc-500">
-                {session.cook_date}
-              </p>
+              <div className="mb-6 flex items-center justify-between">
 
-              <h3 className="mt-2 font-semibold">
-                Notes
-              </h3>
+                <div>
+                  <div className="text-xs uppercase tracking-widest text-zinc-500">
+                    Session #{(sessions?.length ?? 0) - index}
+                  </div>
 
-              <p>
-                {session.notes}
-              </p>
+                  <h3 className="mt-2 text-2xl font-bold">
+                    Cook Session
+                  </h3>
+                </div>
 
-              <h3 className="mt-4 font-semibold">
-                Lessons Learned
-              </h3>
+                <div className="rounded-full bg-zinc-800 px-4 py-2">
+                  {session.cook_date}
+                </div>
 
-              <p>
-                {session.lessons_learned}
-              </p>
+              </div>
 
-              <p className="mt-4 text-orange-400">
+              <div className="mb-5">
+                <div className="mb-2 text-xs uppercase tracking-widest text-zinc-500">
+                  Notes
+                </div>
+
+                <div className="text-zinc-300">
+                  {session.notes}
+                </div>
+              </div>
+
+              <div className="mb-5">
+                <div className="mb-2 text-xs uppercase tracking-widest text-zinc-500">
+                  Lessons Learned
+                </div>
+
+                <div className="text-zinc-300">
+                  {session.lessons_learned}
+                </div>
+              </div>
+
+              <div className="inline-flex rounded-full bg-orange-500/20 px-4 py-2 text-orange-300">
                 Rating: {session.rating}/10
-              </p>
+              </div>
+
             </div>
           ))}
         </div>
-      </div>
+      )}
+
     </main>
   );
 }

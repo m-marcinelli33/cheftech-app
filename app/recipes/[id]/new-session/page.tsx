@@ -24,17 +24,17 @@ export default function NewSessionPage() {
       .insert({
         recipe_id: recipeId,
         cook_date: cookDate,
-        notes: notes,
+        notes,
         lessons_learned: lessonsLearned,
         rating: Number(rating),
       });
 
     if (error) {
-      setMessage(`Error: ${error.message}`);
+      setMessage(error.message);
       return;
     }
 
-    setMessage("Session saved successfully!");
+    setMessage("Session saved!");
 
     setTimeout(() => {
       router.push(`/recipes/${recipeId}`);
@@ -42,84 +42,131 @@ export default function NewSessionPage() {
   }
 
   return (
-    <main className="mx-auto max-w-3xl px-6 py-12">
-      <h1 className="text-3xl font-bold text-white">
-        New Cook Session
-      </h1>
+    <main className="mx-auto max-w-7xl px-8 py-12 text-white">
 
-      <p className="mt-2 text-zinc-400">
-        Recipe Session
-      </p>
+      <div className="mb-10 rounded-3xl border border-zinc-800 bg-gradient-to-br from-orange-950/20 via-zinc-900 to-black p-10">
 
-      <div className="mt-8 space-y-6">
+        <p className="mb-2 text-orange-400 uppercase tracking-[0.3em]">
+          Recipe Development
+        </p>
 
-        <div>
-          <label className="mb-2 block font-medium">
-            Date
-          </label>
+        <h1 className="text-6xl font-bold">
+          Record Cook Session
+        </h1>
 
-          <input
-            type="date"
-            value={cookDate}
-            onChange={(e) => setCookDate(e.target.value)}
-            className="w-full rounded border p-2"
-          />
-        </div>
+        <p className="mt-4 max-w-3xl text-xl text-zinc-400">
+          Capture observations, lessons learned, and improvements while the details are fresh.
+        </p>
 
-        <div>
-          <label className="mb-2 block font-medium">
-            Notes
-          </label>
-
-          <textarea
-            rows={4}
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-            className="w-full rounded border p-2"
-          />
-        </div>
-
-        <div>
-          <label className="mb-2 block font-medium">
-            Lessons Learned
-          </label>
-
-          <textarea
-            rows={4}
-            value={lessonsLearned}
-            onChange={(e) => setLessonsLearned(e.target.value)}
-            className="w-full rounded border p-2"
-          />
-        </div>
-
-        <div>
-          <label className="mb-2 block font-medium">
-            Rating (1-10)
-          </label>
-
-          <input
-            type="number"
-            min="1"
-            max="10"
-            value={rating}
-            onChange={(e) => setRating(e.target.value)}
-            className="w-full rounded border p-2"
-          />
-        </div>
-
-        <button
-          onClick={saveSession}
-          className="rounded bg-orange-500 px-4 py-2 text-white"
-        >
-          Save Session
-        </button>
-
-        {message && (
-          <p className="text-sm">
-            {message}
-          </p>
-        )}
       </div>
+
+      <div className="grid gap-8 xl:grid-cols-3">
+
+        <div className="space-y-8 xl:col-span-2">
+
+          <section className="rounded-3xl border border-zinc-800 bg-zinc-900 p-8">
+
+            <h2 className="mb-6 text-2xl font-bold">
+              Session Information
+            </h2>
+
+            <div>
+              <label className="mb-2 block text-sm uppercase tracking-widest text-zinc-400">
+                Cook Date
+              </label>
+
+              <input
+                type="date"
+                value={cookDate}
+                onChange={(e) => setCookDate(e.target.value)}
+                className="w-full rounded-xl border border-zinc-700 bg-zinc-800 p-4"
+              />
+            </div>
+
+          </section>
+
+          <section className="rounded-3xl border border-zinc-800 bg-zinc-900 p-8">
+
+            <h2 className="mb-6 text-2xl font-bold">
+              What Happened?
+            </h2>
+
+            <textarea
+              rows={8}
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              placeholder="Document the cook session..."
+              className="w-full rounded-xl border border-zinc-700 bg-zinc-800 p-4"
+            />
+
+          </section>
+
+          <section className="rounded-3xl border border-zinc-800 bg-zinc-900 p-8">
+
+            <h2 className="mb-6 text-2xl font-bold">
+              Lessons Learned
+            </h2>
+
+            <textarea
+              rows={8}
+              value={lessonsLearned}
+              onChange={(e) => setLessonsLearned(e.target.value)}
+              placeholder="What would you improve next time?"
+              className="w-full rounded-xl border border-zinc-700 bg-zinc-800 p-4"
+            />
+
+          </section>
+
+        </div>
+
+        <div>
+
+          <div className="sticky top-24 rounded-3xl border border-zinc-800 bg-zinc-900 p-8">
+
+            <h2 className="mb-6 text-2xl font-bold">
+              Session Rating
+            </h2>
+
+            <input
+              type="number"
+              min="1"
+              max="10"
+              value={rating}
+              onChange={(e) => setRating(e.target.value)}
+              placeholder="8"
+              className="mb-6 w-full rounded-xl border border-zinc-700 bg-zinc-800 p-4 text-center text-3xl font-bold"
+            />
+
+            <div className="space-y-3">
+
+              <button
+                onClick={saveSession}
+                className="w-full rounded-xl bg-orange-500 px-6 py-4 font-semibold"
+              >
+                Save Session
+              </button>
+
+              <button
+                onClick={() => router.push(`/recipes/${recipeId}`)}
+                className="w-full rounded-xl border border-zinc-700 px-6 py-4"
+              >
+                Cancel
+              </button>
+
+            </div>
+
+            {message && (
+              <p className="mt-4 text-orange-400">
+                {message}
+              </p>
+            )}
+
+          </div>
+
+        </div>
+
+      </div>
+
     </main>
   );
 }
