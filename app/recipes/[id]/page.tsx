@@ -21,11 +21,24 @@ export default async function RecipePage({
     .eq("id", id)
     .single();
 
+  const { data: ingredients } = await supabase
+    .from("recipe_ingredients")
+    .select("*")
+    .eq("recipe_id", id);
+
+  const { data: steps } = await supabase
+    .from("recipe_steps")
+    .select("*")
+    .eq("recipe_id", id)
+    .order("step_number");
+
   const { data: sessions } = await supabase
     .from("cook_sessions")
     .select("*")
     .eq("recipe_id", id)
-    .order("cook_date", { ascending: false });
+    .order("cook_date", {
+      ascending: false,
+    });
 
   if (!recipe) {
     return (
@@ -47,17 +60,31 @@ export default async function RecipePage({
 
       <div className="mb-8 overflow-hidden rounded-3xl border border-zinc-800">
 
-        <div className="flex h-[320px] items-center justify-center bg-gradient-to-br from-orange-950/40 via-zinc-900 to-black">
-          <div className="text-center">
-            <div className="text-7xl">
-              🍽️
-            </div>
+        {recipe.source_type === "website" ? (
+          <div className="flex h-[320px] items-center justify-center bg-gradient-to-br from-orange-950/40 via-zinc-900 to-black text-center">
+            <div>
+              <div className="text-7xl">
+                🔗
+              </div>
 
-            <p className="mt-4 text-zinc-500">
-              Recipe Hero Image
-            </p>
+              <p className="mt-4 text-zinc-500">
+                Imported From Website
+              </p>
+            </div>
           </div>
-        </div>
+        ) : (
+          <div className="flex h-[320px] items-center justify-center bg-gradient-to-br from-orange-950/40 via-zinc-900 to-black text-center">
+            <div>
+              <div className="text-7xl">
+                🍽️
+              </div>
+
+              <p className="mt-4 text-zinc-500">
+                Recipe Hero Image
+              </p>
+            </div>
+          </div>
+        )}
 
       </div>
 
@@ -94,18 +121,86 @@ export default async function RecipePage({
             "No description provided yet."}
         </p>
 
-        <div className="mt-8 flex flex-wrap gap-4">
+        {recipe.source_url && (
+          <div className="mt-8 rounded-2xl border border-zinc-700 p-4">
 
-          <Link
-            href={`/recipes/${id}/new-session`}
-            className="rounded-xl bg-orange-500 px-6 py-4 font-semibold"
-          >
-            + Record Cook Session
-          </Link>
+            <p className="mb-2 text-sm text-zinc-500">
+              Source
+            </p>
 
-          <button className="rounded-xl border border-zinc-700 px-6 py-4">
-            Edit Recipe
-          </button>
+            <a
+              href={recipe.source_url}
+              target="_blank"
+              rel="noreferrer"
+              className="text-orange-400 break-all"
+            >
+              {recipe.source_url}
+            </a>
+
+          </div>
+        )}
+
+      </div>
+
+      <div className="mb-10 grid gap-8 lg:grid-cols-2">
+
+        <div className="rounded-3xl border border-zinc-800 bg-zinc-900 p-8">
+
+          <h2 className="mb-6 text-3xl font-bold">
+            Ingredients
+          </h2>
+
+          {ingredients?.length ? (
+            <div className="space-y-3">
+
+              {ingredients.map((ingredient) => (
+                <div
+                  key={ingredient.id}
+                  className="rounded-xl bg-zinc-800 p-4"
+                >
+                  {ingredient.ingredient}
+                </div>
+              ))}
+
+            </div>
+          ) : (
+            <p className="text-zinc-500">
+              No ingredients available.
+            </p>
+          )}
+
+        </div>
+
+        <div className="rounded-3xl border border-zinc-800 bg-zinc-900 p-8">
+
+          <h2 className="mb-6 text-3xl font-bold">
+            Instructions
+          </h2>
+
+          {steps?.length ? (
+            <div className="space-y-4">
+
+              {steps.map((step) => (
+                <div
+                  key={step.id}
+                  className="rounded-xl bg-zinc-800 p-4"
+                >
+                  <div className="mb-2 font-bold text-orange-400">
+                    Step {step.step_number}
+                  </div>
+
+                  <div>
+                    {step.instruction}
+                  </div>
+                </div>
+              ))}
+
+            </div>
+          ) : (
+            <p className="text-zinc-500">
+              No instructions available.
+            </p>
+          )}
 
         </div>
 
@@ -114,6 +209,7 @@ export default async function RecipePage({
       <div className="mb-10 grid gap-6 md:grid-cols-3">
 
         <div className="rounded-3xl border border-zinc-800 bg-zinc-900 p-6">
+
           <p className="text-zinc-400">
             Total Sessions
           </p>
@@ -121,103 +217,34 @@ export default async function RecipePage({
           <p className="mt-2 text-5xl font-bold">
             {sessions?.length ?? 0}
           </p>
+
         </div>
 
         <div className="rounded-3xl border border-zinc-800 bg-zinc-900 p-6">
+
           <p className="text-zinc-400">
-            Status
+            Ingredients
           </p>
 
-          <p className="mt-2 text-2xl font-bold">
-            {recipe.status}
+          <p className="mt-2 text-5xl font-bold">
+            {ingredients?.length ?? 0}
           </p>
+
         </div>
 
         <div className="rounded-3xl border border-zinc-800 bg-zinc-900 p-6">
+
           <p className="text-zinc-400">
-            Focus
+            Steps
           </p>
 
-          <p className="mt-2 text-2xl font-bold">
-            Continuous Improvement
+          <p className="mt-2 text-5xl font-bold">
+            {steps?.length ?? 0}
           </p>
+
         </div>
 
       </div>
-
-      <div className="mb-6">
-        <h2 className="text-4xl font-bold">
-          Development Timeline
-        </h2>
-
-        <p className="mt-2 text-zinc-400">
-          Every cook session, lesson, and iteration.
-        </p>
-      </div>
-
-      {sessions?.length === 0 ? (
-        <div className="rounded-3xl border border-zinc-800 bg-zinc-900 p-10 text-center">
-          <div className="text-6xl">
-            🍝
-          </div>
-
-          <p className="mt-4 text-zinc-400">
-            No cook sessions yet.
-          </p>
-        </div>
-      ) : (
-        <div className="space-y-6">
-          {sessions?.map((session, index) => (
-            <div
-              key={session.id}
-              className="rounded-3xl border border-zinc-800 bg-zinc-900 p-8"
-            >
-              <div className="mb-6 flex items-center justify-between">
-
-                <div>
-                  <div className="text-xs uppercase tracking-widest text-zinc-500">
-                    Session #{(sessions?.length ?? 0) - index}
-                  </div>
-
-                  <h3 className="mt-2 text-2xl font-bold">
-                    Cook Session
-                  </h3>
-                </div>
-
-                <div className="rounded-full bg-zinc-800 px-4 py-2">
-                  {session.cook_date}
-                </div>
-
-              </div>
-
-              <div className="mb-5">
-                <div className="mb-2 text-xs uppercase tracking-widest text-zinc-500">
-                  Notes
-                </div>
-
-                <div className="text-zinc-300">
-                  {session.notes}
-                </div>
-              </div>
-
-              <div className="mb-5">
-                <div className="mb-2 text-xs uppercase tracking-widest text-zinc-500">
-                  Lessons Learned
-                </div>
-
-                <div className="text-zinc-300">
-                  {session.lessons_learned}
-                </div>
-              </div>
-
-              <div className="inline-flex rounded-full bg-orange-500/20 px-4 py-2 text-orange-300">
-                Rating: {session.rating}/10
-              </div>
-
-            </div>
-          ))}
-        </div>
-      )}
 
     </main>
   );
