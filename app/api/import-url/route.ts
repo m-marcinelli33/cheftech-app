@@ -2,79 +2,6 @@ import { NextResponse } from "next/server";
 import { extract } from "@extractus/article-extractor";
 import * as cheerio from "cheerio";
 
-function isIngredient(line: string) {
-  const text = line.trim().toLowerCase();
-
-  if (!text) return false;
-
-  const ingredientPatterns = [
-    /^\d/,
-    /^salt$/,
-    /^pepper$/,
-    /^water/,
-    /^stock/,
-    /^oil/,
-    /^butter/,
-    /^garlic/,
-    /^onion/,
-    /^onions/,
-  ];
-
-  const measurementWords = [
-    "cup",
-    "cups",
-    "tbsp",
-    "tablespoon",
-    "tablespoons",
-    "tsp",
-    "teaspoon",
-    "teaspoons",
-    "pound",
-    "pounds",
-    "ounce",
-    "ounces",
-    "oz",
-    "gram",
-    "grams",
-    "kg",
-    "ml",
-    "liter",
-    "liters",
-  ];
-
-  if (
-    ingredientPatterns.some((p) =>
-      p.test(text)
-    )
-  ) {
-    return true;
-  }
-
-  if (
-    measurementWords.some((w) =>
-      text.includes(w)
-    )
-  ) {
-    return true;
-  }
-
-  if (
-    text.startsWith("step") ||
-    text.includes("stir") ||
-    text.includes("cook") ||
-    text.includes("heat") ||
-    text.includes("melt") ||
-    text.includes("reduce") ||
-    text.includes("cover") ||
-    text.includes("remove") ||
-    text.includes("combine")
-  ) {
-    return false;
-  }
-
-  return false;
-}
-
 export async function POST(req: Request) {
   try {
     const { url } = await req.json();
@@ -90,44 +17,58 @@ export async function POST(req: Request) {
     $("p").each((_, el) => {
       const text = $(el).text().trim();
 
-      if (text.length > 0) {
+      if (text) {
         paragraphs.push(text);
       }
     });
 
-    const ingredients = paragraphs.filter(
-      isIngredient
+    const stepIndex = paragraphs.findIndex(
+      (p) => p.trim().toLowerCase() === "step"
     );
 
-    const steps = paragraphs.filter((p) => {
-      if (ingredients.includes(p))
-        return false;
+    let ingredients: string[] = [];
+    let steps: string[] = [];
 
-      const text = p.toLowerCase();
+    if (stepIndex > -1) {
+      ingredients = paragraphs
+        .slice(0, stepIndex)
+        .filter((p) => {
+          const text = p.toLowerCase();
 
-      if (text === "step") return false;
+          return (
+            !text.includes("substitution guide") &&
+            !text.includes("edamam") &&
+            !text.includes("nutrition")
+          );
+        });
 
-      if (/^\d+$/.test(text))
-        return false;
+      steps = paragraphs
+        .slice(stepIndex)
+        .filter((p) => {
+          const text = p.toLowerCase();
 
-      if (
-        text.includes("private note") ||
-        text.includes("user ratings") ||
-        text.includes("your rating") ||
-        text.includes("have you cooked") ||
-        text.includes("private comment")
-      ) {
-        return false;
-      }
+          if (text === "step") return false;
+          if (/^\d+$/.test(text)) return false;
 
-      return true;
-    });
+          if (
+            text.includes("private notes") ||
+            text.includes("private comment") ||
+            text.includes("user ratings") ||
+            text.includes("your rating") ||
+            text.includes("have you cooked") ||
+            text.includes("out of 5")
+          ) {
+            return false;
+          }
+
+          return true;
+        });
+    }
 
     return NextResponse.json({
       success: true,
       title:
-        article?.title ||
-        "Untitled Recipe",
+        article?.title || "Untitled Recipe",
       image:
         article?.image || "",
       description:
