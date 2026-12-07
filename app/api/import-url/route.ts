@@ -22,10 +22,21 @@ export async function POST(req: Request) {
       }
     });
 
-    const cleanImage =
-      typeof article?.image === "string"
-        ? article.image
-        : "";
+    let cleanImage = "";
+
+    if (typeof article?.image === "string") {
+      console.log("RAW IMAGE:", article.image);
+
+      const hrefMatch = article.image.match(
+        /href="([^"]+)"/i
+      );
+
+      if (hrefMatch?.[1]) {
+        cleanImage = hrefMatch[1];
+      } else {
+        cleanImage = article.image;
+      }
+    }
 
     const stepIndex = paragraphs.findIndex(
       (p) => p.trim().toLowerCase() === "step"
