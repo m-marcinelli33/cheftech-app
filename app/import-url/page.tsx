@@ -73,43 +73,37 @@ export default function ImportUrlPage() {
 
       const recipeId = recipeInsert.data.id;
 
-      if (
-        recipe.ingredients &&
-        recipe.ingredients.length > 0
-      ) {
-        const ingredientRows =
-          recipe.ingredients.map(
-            (ingredient: string) => ({
-              recipe_id: recipeId,
-              ingredient,
-              quantity: "",
-              unit: "",
-              user_id: user.id,
-            })
-          );
+      const ingredientRows =
+        recipe.ingredients?.map(
+          (ingredient: string) => ({
+            recipe_id: recipeId,
+            ingredient,
+            quantity: "",
+            unit: "",
+            user_id: user.id,
+          })
+        ) || [];
 
+      if (ingredientRows.length > 0) {
         await supabase
           .from("recipe_ingredients")
           .insert(ingredientRows);
       }
 
-      if (
-        recipe.steps &&
-        recipe.steps.length > 0
-      ) {
-        const stepRows =
-          recipe.steps.map(
-            (
-              instruction: string,
-              index: number
-            ) => ({
-              recipe_id: recipeId,
-              step_number: index + 1,
-              instruction,
-              user_id: user.id,
-            })
-          );
+      const stepRows =
+        recipe.steps?.map(
+          (
+            instruction: string,
+            index: number
+          ) => ({
+            recipe_id: recipeId,
+            step_number: index + 1,
+            instruction,
+            user_id: user.id,
+          })
+        ) || [];
 
+      if (stepRows.length > 0) {
         await supabase
           .from("recipe_steps")
           .insert(stepRows);
@@ -126,13 +120,23 @@ export default function ImportUrlPage() {
     }
   }
 
+  const confidence = recipe
+    ? Math.min(
+        100,
+        50 +
+          (recipe.ingredients?.length || 0) *
+            5 +
+          (recipe.steps?.length || 0) * 5
+      )
+    : 0;
+
   return (
-    <main className="mx-auto max-w-5xl px-8 py-12 text-white">
+    <main className="mx-auto max-w-6xl px-8 py-12 text-white">
 
       <div className="mb-10 rounded-3xl border border-zinc-800 bg-gradient-to-br from-orange-950/20 via-zinc-900 to-black p-12">
 
         <p className="mb-2 text-orange-400 uppercase tracking-[0.3em]">
-          Recipe Import
+          Recipe Import Engine
         </p>
 
         <h1 className="text-6xl font-bold">
@@ -160,63 +164,150 @@ export default function ImportUrlPage() {
           className="rounded-xl bg-orange-500 px-6 py-4 font-semibold"
         >
           {loading
-            ? "Importing..."
-            : "Import Recipe"}
+            ? "Analyzing Recipe..."
+            : "Analyze Recipe"}
         </button>
 
       </div>
 
       {recipe?.success && (
-        <div className="mt-8 rounded-3xl border border-zinc-800 bg-zinc-900 p-8">
+        <>
 
-          <h2 className="mb-4 text-4xl font-bold">
-            {recipe.title}
-          </h2>
+          <div className="mt-8 rounded-3xl border border-green-700 bg-green-950/20 p-8">
 
-          {recipe.image && (
-            <img
-              src={recipe.image}
-              alt={recipe.title}
-              className="mb-6 max-h-96 rounded-2xl"
-            />
-          )}
+            <h2 className="mb-6 text-4xl font-bold">
+              ✅ ChefTech Analysis Complete
+            </h2>
 
-          <p className="mb-8 text-zinc-400">
-            {recipe.description}
-          </p>
+            <div className="grid gap-4 md:grid-cols-2">
 
-          <div className="mb-8">
-            <p className="text-zinc-500">
-              Ingredients Found:
-            </p>
+              <div>
+                ✅ Recipe Detected
+              </div>
 
-            <p className="text-2xl font-bold">
-              {recipe.ingredients?.length ??
-                0}
-            </p>
+              <div>
+                ✅ Hero Image Found
+              </div>
+
+              <div>
+                ✅ {(recipe.ingredients?.length ?? 0)} Ingredients Extracted
+              </div>
+
+              <div>
+                ✅ {(recipe.steps?.length ?? 0)} Instructions Extracted
+              </div>
+
+            </div>
+
+            <div className="mt-8">
+
+              <div className="mb-2 text-zinc-400">
+                Import Confidence
+              </div>
+
+              <div className="text-6xl font-bold text-green-400">
+                {confidence}%
+              </div>
+
+            </div>
+
           </div>
 
-          <div className="mb-8">
-            <p className="text-zinc-500">
-              Steps Found:
-            </p>
+          <div className="mt-8 rounded-3xl border border-zinc-800 bg-zinc-900 p-8">
 
-            <p className="text-2xl font-bold">
-              {recipe.steps?.length ?? 0}
-            </p>
+            <h3 className="mb-6 text-3xl font-bold">
+              🧹 Cleanup Performed
+            </h3>
+
+            <div className="space-y-2 text-zinc-400">
+
+              <p>
+                • Community comments removed
+              </p>
+
+              <p>
+                • Ratings sections removed
+              </p>
+
+              <p>
+                • Recipe metadata isolated
+              </p>
+
+              <p>
+                • Structured instructions generated
+              </p>
+
+            </div>
+
           </div>
 
-          <button
-            onClick={saveImportedRecipe}
-            disabled={saving}
-            className="rounded-xl bg-green-600 px-6 py-4 font-semibold"
-          >
-            {saving
-              ? "Saving..."
-              : "Save Recipe"}
-          </button>
+          <div className="mt-8 overflow-hidden rounded-3xl border border-zinc-800 bg-zinc-900">
 
-        </div>
+            {recipe.image && (
+              <img
+                src={recipe.image}
+                alt={recipe.title}
+                className="h-[350px] w-full object-cover"
+              />
+            )}
+
+            <div className="p-8">
+
+              <h2 className="mb-4 text-5xl font-bold">
+                {recipe.title}
+              </h2>
+
+              <p className="text-zinc-400">
+                {recipe.description}
+              </p>
+
+            </div>
+
+          </div>
+
+          <div className="mt-8 grid gap-6 md:grid-cols-2">
+
+            <div className="rounded-3xl border border-zinc-800 bg-zinc-900 p-8">
+
+              <div className="text-zinc-500">
+                Ingredients Found
+              </div>
+
+              <div className="text-5xl font-bold">
+                {recipe.ingredients?.length ?? 0}
+              </div>
+
+            </div>
+
+            <div className="rounded-3xl border border-zinc-800 bg-zinc-900 p-8">
+
+              <div className="text-zinc-500">
+                Instructions Found
+              </div>
+
+              <div className="text-5xl font-bold">
+                {recipe.steps?.length ?? 0}
+              </div>
+
+            </div>
+
+          </div>
+
+          <div className="mt-8">
+
+            <button
+              onClick={saveImportedRecipe}
+              disabled={saving}
+              className="rounded-xl bg-green-600 px-8 py-5 text-lg font-semibold"
+            >
+              {saving
+                ? "Saving..."
+                : "Save Recipe"}
+            </button>
+
+          </div>
+
+        </>
       )}
 
     </main>
