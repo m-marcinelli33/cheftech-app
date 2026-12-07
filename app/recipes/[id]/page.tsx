@@ -48,6 +48,19 @@ export default async function RecipePage({
     );
   }
 
+  let heroImage = "";
+
+  if (recipe.image_url) {
+    const hrefMatch =
+      recipe.image_url.match(
+        /href="([^"]+)"/i
+      );
+
+    heroImage =
+      hrefMatch?.[1] ||
+      recipe.image_url;
+  }
+
   return (
     <main className="mx-auto max-w-7xl px-8 py-12 text-white">
 
@@ -58,11 +71,53 @@ export default async function RecipePage({
         ← Back To Recipe Lab
       </Link>
 
-      <div className="mb-8 overflow-hidden rounded-3xl border border-zinc-800">
+      <div className="relative mb-8 overflow-hidden rounded-3xl border border-zinc-800">
 
-        {recipe.source_type === "website" ? (
-          <div className="flex h-[320px] items-center justify-center bg-gradient-to-br from-orange-950/40 via-zinc-900 to-black text-center">
-            <div>
+        {heroImage ? (
+          <>
+            <img
+              src={heroImage}
+              alt={recipe.title}
+              className="h-[420px] w-full object-cover"
+            />
+
+            <div className="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-transparent" />
+
+            <div className="absolute bottom-0 left-0 p-10">
+
+              <h1 className="max-w-4xl text-6xl font-bold">
+                {recipe.title}
+              </h1>
+
+              <div className="mt-4 flex gap-3">
+
+                {recipe.status === "future" && (
+                  <span className="rounded-full bg-blue-900/30 px-4 py-2 text-blue-300">
+                    💡 Future Dish
+                  </span>
+                )}
+
+                {recipe.status === "in_progress" && (
+                  <span className="rounded-full bg-yellow-900/30 px-4 py-2 text-yellow-300">
+                    🧪 In Progress
+                  </span>
+                )}
+
+                {recipe.status === "perfected" && (
+                  <span className="rounded-full bg-green-900/30 px-4 py-2 text-green-300">
+                    🏆 Perfected
+                  </span>
+                )}
+
+              </div>
+
+            </div>
+          </>
+        ) : (
+          <div className="flex h-[320px] items-center justify-center bg-gradient-to-br from-orange-950/40 via-zinc-900 to-black">
+
+            <div className="text-center">
+
               <div className="text-7xl">
                 🔗
               </div>
@@ -70,51 +125,15 @@ export default async function RecipePage({
               <p className="mt-4 text-zinc-500">
                 Imported From Website
               </p>
-            </div>
-          </div>
-        ) : (
-          <div className="flex h-[320px] items-center justify-center bg-gradient-to-br from-orange-950/40 via-zinc-900 to-black text-center">
-            <div>
-              <div className="text-7xl">
-                🍽️
-              </div>
 
-              <p className="mt-4 text-zinc-500">
-                Recipe Hero Image
-              </p>
             </div>
+
           </div>
         )}
 
       </div>
 
       <div className="mb-10 rounded-3xl border border-zinc-800 bg-zinc-900 p-10">
-
-        <div className="mb-5 flex flex-wrap items-center gap-4">
-
-          <h1 className="text-6xl font-bold">
-            {recipe.title}
-          </h1>
-
-          {recipe.status === "future" && (
-            <span className="rounded-full bg-blue-900/20 px-4 py-2 text-blue-300">
-              💡 Future Dish
-            </span>
-          )}
-
-          {recipe.status === "in_progress" && (
-            <span className="rounded-full bg-yellow-900/20 px-4 py-2 text-yellow-300">
-              🧪 In Progress
-            </span>
-          )}
-
-          {recipe.status === "perfected" && (
-            <span className="rounded-full bg-green-900/20 px-4 py-2 text-green-300">
-              🏆 Perfected
-            </span>
-          )}
-
-        </div>
 
         <p className="max-w-4xl text-xl text-zinc-400">
           {recipe.description ||
@@ -150,24 +169,20 @@ export default async function RecipePage({
             Ingredients
           </h2>
 
-          {ingredients?.length ? (
-            <div className="space-y-3">
+          <div className="space-y-3">
 
-              {ingredients.map((ingredient) => (
+            {ingredients?.map(
+              (ingredient) => (
                 <div
                   key={ingredient.id}
                   className="rounded-xl bg-zinc-800 p-4"
                 >
                   {ingredient.ingredient}
                 </div>
-              ))}
+              )
+            )}
 
-            </div>
-          ) : (
-            <p className="text-zinc-500">
-              No ingredients available.
-            </p>
-          )}
+          </div>
 
         </div>
 
@@ -177,30 +192,22 @@ export default async function RecipePage({
             Instructions
           </h2>
 
-          {steps?.length ? (
-            <div className="space-y-4">
+          <div className="space-y-4">
 
-              {steps.map((step) => (
-                <div
-                  key={step.id}
-                  className="rounded-xl bg-zinc-800 p-4"
-                >
-                  <div className="mb-2 font-bold text-orange-400">
-                    Step {step.step_number}
-                  </div>
-
-                  <div>
-                    {step.instruction}
-                  </div>
+            {steps?.map((step) => (
+              <div
+                key={step.id}
+                className="rounded-xl bg-zinc-800 p-4"
+              >
+                <div className="mb-2 font-bold text-orange-400">
+                  Step {step.step_number}
                 </div>
-              ))}
 
-            </div>
-          ) : (
-            <p className="text-zinc-500">
-              No instructions available.
-            </p>
-          )}
+                {step.instruction}
+              </div>
+            ))}
+
+          </div>
 
         </div>
 
@@ -209,7 +216,6 @@ export default async function RecipePage({
       <div className="mb-10 grid gap-6 md:grid-cols-3">
 
         <div className="rounded-3xl border border-zinc-800 bg-zinc-900 p-6">
-
           <p className="text-zinc-400">
             Total Sessions
           </p>
@@ -217,11 +223,9 @@ export default async function RecipePage({
           <p className="mt-2 text-5xl font-bold">
             {sessions?.length ?? 0}
           </p>
-
         </div>
 
         <div className="rounded-3xl border border-zinc-800 bg-zinc-900 p-6">
-
           <p className="text-zinc-400">
             Ingredients
           </p>
@@ -229,11 +233,9 @@ export default async function RecipePage({
           <p className="mt-2 text-5xl font-bold">
             {ingredients?.length ?? 0}
           </p>
-
         </div>
 
         <div className="rounded-3xl border border-zinc-800 bg-zinc-900 p-6">
-
           <p className="text-zinc-400">
             Steps
           </p>
@@ -241,7 +243,6 @@ export default async function RecipePage({
           <p className="mt-2 text-5xl font-bold">
             {steps?.length ?? 0}
           </p>
-
         </div>
 
       </div>
