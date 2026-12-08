@@ -1,8 +1,43 @@
 export const dynamic = "force-dynamic";
 
 import Link from "next/link";
+import { createClient } from "@supabase/supabase-js";
 
-export default function HomePage() {
+
+const supabase = createClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL!,
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+);
+
+export default async function HomePage() {
+  
+    const { data: recipes } = await supabase
+    .from("recipes")
+    .select("status");
+
+  const { data: sessions } = await supabase
+    .from("cook_sessions")
+    .select("id");
+
+  const future =
+    recipes?.filter(
+      (r) => r.status === "future"
+    ).length ?? 0;
+
+  const inProgress =
+    recipes?.filter(
+      (r) =>
+        r.status === "in_progress"
+    ).length ?? 0;
+
+  const perfected =
+    recipes?.filter(
+      (r) =>
+        r.status === "perfected"
+    ).length ?? 0;
+
+  const totalSessions =
+    sessions?.length ?? 0;
   return (
     <main className="mx-auto max-w-7xl px-4 py-6 text-white md:px-8 md:py-12">
 
@@ -33,9 +68,9 @@ export default function HomePage() {
             Development Stage
           </p>
 
-          <h2 className="mt-2 text-3xl font-bold text-blue-400">
-            Future
-          </h2>
+          <h2 className="mt-2 text-5xl font-bold text-blue-400">
+  {future}
+</h2>
 
           <p className="mt-2 text-zinc-500">
             Ideas worth testing.
@@ -49,9 +84,9 @@ export default function HomePage() {
             Active Work
           </p>
 
-          <h2 className="mt-2 text-3xl font-bold text-yellow-400">
-            In Progress
-          </h2>
+         <h2 className="mt-2 text-5xl font-bold text-yellow-400">
+  {inProgress}
+</h2>
 
           <p className="mt-2 text-zinc-500">
             Recipes currently being refined.
@@ -65,9 +100,9 @@ export default function HomePage() {
             Completed
           </p>
 
-          <h2 className="mt-2 text-3xl font-bold text-green-400">
-            Perfected
-          </h2>
+          <h2 className="mt-2 text-5xl font-bold text-green-400">
+  {perfected}
+</h2>
 
           <p className="mt-2 text-zinc-500">
             Recipes ready for execution.
