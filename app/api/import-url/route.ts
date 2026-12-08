@@ -1,194 +1,465 @@
 import { NextResponse } from "next/server";
-import { extract } from "@extractus/article-extractor";
+import { extractFromHtml } from "@extractus/article-extractor";
 import * as cheerio from "cheerio";
+
+type JsonObject = {
+  [key: string]: unknown;
+};
+
+function isObject(value: unknown): value is JsonObject {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    !Array.isArray(value)
+  );
+}
+
+function isRecipeType(value: unknown): boolean {
+  if (typeof value === "string") {
+    return value.toLowerCase() === "recipe";
+  }
+
+  if (Array.isArray(value)) {
+    return value.some(
+      (item) =>
+        typeof item === "string" &&
+        item.toLowerCase() === "recipe"
+    );
+  }
+
+  return false;
+}
+
+function findRecipe(value: unknown): JsonObject | null {
+  if (Array.isArray(value)) {
+    for (const item of value) {
+      const found = findRecipe(item);
+
+      if (found) {
+        return found;
+      }
+    }
+
+    return null;
+  }
+
+  if (!isObject(value)) {
+    return null;
+  }
+
+  if (isRecipeType(value["@type"])) {
+    return value;
+  }
+
+  for (const child of Object.values(value)) {
+    if (
+      Array.isArray(child) ||
+      isObject(child)
+    ) {
+      const found = findRecipe(child);
+
+      if (found) {
+        return found;
+      }
+    }
+  }
+
+  return null;
+}
+
+function getString(value: unknown): string {
+  if (typeof value !== "string") {
+    return "";
+  }
+
+  return value.trim();
+}
+
+function getImage(value: unknown): string {
+  if (typeof value === "string") {
+    return value.trim();
+  }
+
+  if (Array.isArray(value)) {
+    for (const item of value) {
+      const image = getImage(item);
+
+      if (image) {
+        return image;
+      }
+    }
+
+    return "";
+  }
+
+  if (isObject(value)) {
+    const url = getString(value["url"]);
+
+    if (url) {
+      return url;
+    }
+
+    const contentUrl = getString(
+      value["contentUrl"]
+    );
+
+    if (contentUrl) {
+      return contentUrl;
+    }
+  }
+
+  return "";
+}
+
+function getIngredients(value: unknown): string[] {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+
+  return value
+    .filter(
+      (item): item is string =>
+        typeof item === "string"
+    )
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
+function getInstructions(value: unknown): string[] {
+  const results: string[] = [];
+
+  function walk(item: unknown) {
+    if (typeof item === "string") {
+      const text = item.trim();
+
+      if (text) {
+        results.push(text);
+      }
+
+      return;
+    }
+
+    if (Array.isArray(item)) {
+      for (const child of item) {
+        walk(child);
+      }
+
+      return;
+    }
+
+    if (!isObject(item)) {
+      return;
+    }
+
+    const text = getString(item["text"]);
+
+    if (text) {
+      results.push(text);
+    }
+
+    const itemListElement =
+      item["itemListElement"];
+
+    if (itemListElement) {
+      walk(itemListElement);
+    }
+  }
+
+  walk(value);
+
+  return Array.from(new Set(results));
+}
 
 export async function POST(req: Request) {
   try {
     const body = await req.json();
     const url = body?.url;
 
-    if (!url || typeof url !== "string") {
+    if (
+      typeof url !== "string" ||
+      !url.trim()
+    ) {
       return NextResponse.json(
         {
           success: false,
-          error: "Please enter a valid recipe URL.",
+          error:
+            "Please enter a valid recipe URL.",
         },
         { status: 400 }
       );
     }
 
-    let article;
+    let parsedUrl: URL;
 
     try {
-      article = await extract(url);
+      parsedUrl = new URL(url);
+    } catch {
+      return NextResponse.json(
+        {
+          success: false,
+          error:
+            "Please enter a valid recipe URL.",
+        },
+        { status: 400 }
+      );
+    }
+
+    if (
+      parsedUrl.protocol !== "http:" &&
+      parsedUrl.protocol !== "https:"
+    ) {
+      return NextResponse.json(
+        {
+          success: false,
+          error:
+            "Please enter a valid HTTP or HTTPS recipe URL.",
+        },
+        { status: 400 }
+      );
+    }
+
+    let response: Response;
+
+    try {
+      response = await fetch(url, {
+        headers: {
+          Accept:
+            "text/html,application/xhtml+xml",
+          "Accept-Language":
+            "en-US,en;q=0.9",
+          "User-Agent":
+            "ChefTech Recipe Importer",
+        },
+        redirect: "follow",
+        cache: "no-store",
+      });
     } catch (error) {
-      console.error("Extract failed:", error);
+      console.error(
+        "Recipe fetch failed:",
+        error
+      );
 
       return NextResponse.json(
         {
           success: false,
           error:
-            "We couldn't automatically import this recipe. The site may block automated access or use a format ChefTech can't read yet.",
+            "ChefTech couldn't connect to this recipe site.",
         },
-        { status: 422 }
+        { status: 502 }
       );
     }
 
-    if (!article) {
+    if (!response.ok) {
+      console.error(
+        "Recipe fetch returned status:",
+        response.status
+      );
+
+      if (response.status === 403) {
+        return NextResponse.json(
+          {
+            success: false,
+            error:
+              "This recipe site isn't allowing ChefTech to retrieve the page automatically.",
+          },
+          { status: 422 }
+        );
+      }
+
       return NextResponse.json(
         {
           success: false,
           error:
-            "ChefTech couldn't find readable recipe information at this URL.",
+            `The recipe site returned HTTP ${response.status}.`,
         },
         { status: 422 }
       );
     }
 
-    const html =
-      typeof article.content === "string"
-        ? article.content
-        : "";
+    const html = await response.text();
+
+    if (!html.trim()) {
+      return NextResponse.json(
+        {
+          success: false,
+          error:
+            "ChefTech received an empty page from this recipe site.",
+        },
+        { status: 422 }
+      );
+    }
 
     const $ = cheerio.load(html);
 
-    const paragraphs: string[] = [];
+    let recipeData: JsonObject | null = null;
 
-    $("p").each((_, el) => {
-      const text = $(el).text().trim();
+    $('script[type="application/ld+json"]').each(
+      (_, element) => {
+        if (recipeData) {
+          return;
+        }
 
-      if (text.length > 0) {
-        paragraphs.push(text);
+        const rawJson =
+          $(element).html()?.trim();
+
+        if (!rawJson) {
+          return;
+        }
+
+        try {
+          const parsed: unknown =
+            JSON.parse(rawJson);
+
+          const found =
+            findRecipe(parsed);
+
+          if (found) {
+            recipeData = found;
+          }
+        } catch {
+          // Ignore malformed JSON-LD blocks.
+        }
       }
-    });
-
-    let cleanImage = "";
-
-    if (typeof article.image === "string") {
-      const rawImage = article.image.trim();
-
-      if (
-        rawImage.startsWith("http://") ||
-        rawImage.startsWith("https://")
-      ) {
-        cleanImage = rawImage;
-      } else {
-        const hrefMatch = rawImage.match(
-          /href=["']([^"']+)["']/i
-        );
-
-        const srcMatch = rawImage.match(
-          /src=["']([^"']+)["']/i
-        );
-
-        cleanImage =
-          hrefMatch?.[1] ||
-          srcMatch?.[1] ||
-          "";
-      }
-    }
-
-    const stepIndex = paragraphs.findIndex(
-      (p) => p.trim().toLowerCase() === "step"
     );
 
-    const stopIndex = paragraphs.findIndex((p) => {
-      const text = p.toLowerCase();
+    let articleTitle = "";
+    let articleDescription = "";
+    let articleImage = "";
 
-      return (
-        text.includes("private notes") ||
-        text.includes("your rating") ||
-        text.includes("have you cooked") ||
-        text.includes("or to rate this recipe") ||
-        text.includes("or to mark this recipe as cooked") ||
-        text.includes("user ratings")
+    try {
+      const article =
+        await extractFromHtml(
+          html,
+          url
+        );
+
+      if (article) {
+        articleTitle =
+          typeof article.title === "string"
+            ? article.title.trim()
+            : "";
+
+        articleDescription =
+          typeof article.description === "string"
+            ? article.description.trim()
+            : "";
+
+        articleImage =
+          typeof article.image === "string"
+            ? article.image.trim()
+            : "";
+      }
+    } catch (error) {
+      console.error(
+        "Article fallback failed:",
+        error
       );
-    });
+    }
 
+    let title = "";
+    let description = "";
+    let image = "";
     let ingredients: string[] = [];
     let steps: string[] = [];
 
-    if (stepIndex > -1) {
-      ingredients = paragraphs
-        .slice(0, stepIndex)
-        .filter((p) => {
-          const text = p.toLowerCase();
+    if (recipeData !== null) {
+      const data: JsonObject =
+        recipeData;
 
-          return (
-            !text.startsWith("yield:") &&
-            !text.includes("substitution guide") &&
-            !text.includes("edamam") &&
-            !text.includes("nutrition") &&
-            !text.includes("grams carbs") &&
-            !text.includes("cholesterol") &&
-            !text.includes("calories") &&
-            !text.includes("sodium") &&
-            !text.includes("protein") &&
-            !text.includes("monounsaturated") &&
-            !text.includes("polyunsaturated") &&
-            !text.includes("saturated fat")
-          );
-        })
-        .map((ingredient) => ingredient.trim())
-        .filter(Boolean);
+      title =
+        getString(data["name"]);
 
-      const endIndex =
-        stopIndex > stepIndex
-          ? stopIndex
-          : paragraphs.length;
+      description =
+        getString(
+          data["description"]
+        );
 
-      steps = paragraphs
-        .slice(stepIndex, endIndex)
-        .filter((p) => {
-          const text = p.toLowerCase().trim();
+      image =
+        getImage(data["image"]);
 
-          if (text === "step") {
-            return false;
-          }
+      ingredients =
+        getIngredients(
+          data["recipeIngredient"]
+        );
 
-          if (/^\d+$/.test(text)) {
-            return false;
-          }
-
-          if (
-            text.includes("rate this recipe") ||
-            text.includes("mark this recipe as cooked") ||
-            text.includes("private notes") ||
-            text.includes("your rating") ||
-            text.includes("user ratings")
-          ) {
-            return false;
-          }
-
-          return true;
-        })
-        .map((step) => step.trim())
-        .filter(Boolean);
+      steps =
+        getInstructions(
+          data["recipeInstructions"]
+        );
     }
 
-    const title =
-      typeof article.title === "string" &&
-      article.title.trim().length > 0
-        ? article.title.trim()
-        : "Untitled Recipe";
+    if (!title) {
+      title = articleTitle;
+    }
 
-    const description =
-      typeof article.description === "string"
-        ? article.description.trim()
-        : "";
+    if (!description) {
+      description =
+        articleDescription;
+    }
+
+    if (!image) {
+      image = articleImage;
+    }
+
+    if (!title) {
+      title =
+        $("title")
+          .first()
+          .text()
+          .trim() ||
+        "Untitled Recipe";
+    }
+
+    if (!description) {
+      description =
+        $('meta[name="description"]')
+          .attr("content")
+          ?.trim() ||
+        "";
+    }
+
+    if (!image) {
+      image =
+        $('meta[property="og:image"]')
+          .attr("content")
+          ?.trim() ||
+        "";
+    }
+
+    ingredients = Array.from(
+      new Set(
+        ingredients
+          .map((item) => item.trim())
+          .filter(Boolean)
+      )
+    );
+
+    steps = Array.from(
+      new Set(
+        steps
+          .map((item) => item.trim())
+          .filter(Boolean)
+      )
+    );
 
     return NextResponse.json({
       success: true,
       title,
-      image: cleanImage,
+      image,
       description,
       ingredients,
       steps,
-      content: paragraphs,
       url,
+      extraction:
+        recipeData !== null
+          ? "recipe-json-ld"
+          : "article-fallback",
     });
   } catch (error: unknown) {
-    console.error("Import URL route failed:", error);
+    console.error(
+      "Import URL route failed:",
+      error
+    );
 
     const message =
       error instanceof Error
@@ -198,7 +469,9 @@ export async function POST(req: Request) {
     return NextResponse.json(
       {
         success: false,
-        error: message || "Recipe import failed.",
+        error:
+          message ||
+          "Recipe import failed.",
       },
       { status: 500 }
     );
