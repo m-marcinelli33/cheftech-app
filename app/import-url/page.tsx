@@ -475,11 +475,27 @@ function addStep() {
 
                       </div>
 
-                      {step}
+                      <textarea
+  value={step}
+  onChange={(e) =>
+    updateStep(
+      index,
+      e.target.value
+    )
+  }
+  className="min-h-[120px] w-full rounded-xl border border-zinc-700 bg-zinc-900 p-3"
+ />
 
                     </div>
                   )
                 )}
+                <button
+  onClick={addStep}
+  className="w-full rounded-xl bg-orange-500 px-4 py-3 font-semibold"
+>
+  + Add Step
+</button>
+
 
               </div>
 
@@ -487,14 +503,15 @@ function addStep() {
 
           </div>
 
-          <div className="mt-8">
+          <div className="sticky bottom-4 mt-8">
 
             <button
               onClick={
                 saveImportedRecipe
               }
               disabled={saving}
-              className="rounded-xl bg-green-600 px-8 py-5 text-lg font-semibold"
+              className="w-full rounded-xl bg-green-600 px-8 py-5 text-lg font-semibold shadow-2xl"
+
             >
               {saving
                 ? "Saving..."
