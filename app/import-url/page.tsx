@@ -15,15 +15,10 @@ export default function ImportUrlPage() {
   const [chefNotes, setChefNotes] =
     useState("");
 
-  async function importRecipe() {
-    async function importRecipe() {
+ async function importRecipe() {
   alert("button fired");
 
   setLoading(true);
-
-  // existing code...
-}
-    setLoading(true);
 
     try {
       const response = await fetch(
