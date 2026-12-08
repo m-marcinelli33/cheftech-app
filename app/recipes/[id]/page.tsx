@@ -62,11 +62,11 @@ export default async function RecipePage({
   }
 
   return (
-    <main className="mx-auto max-w-7xl px-8 py-12 text-white">
+    <main className="mx-auto max-w-7xl px-4 py-6 text-white md:px-8 md:py-12">
 
       <Link
         href="/recipes"
-        className="mb-6 inline-flex text-orange-400"
+        className="mb-4 inline-flex text-sm text-orange-400 md:mb-6 md:text-base"
       >
         ← Back To Recipe Lab
       </Link>
@@ -78,18 +78,18 @@ export default async function RecipePage({
             <img
               src={heroImage}
               alt={recipe.title}
-              className="h-[420px] w-full object-cover"
+              className="h-[240px] w-full object-cover md:h-[420px]"
             />
 
             <div className="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-transparent" />
 
-            <div className="absolute bottom-0 left-0 p-10">
+            <div className="absolute bottom-0 left-0 p-4 md:p-10">
 
-              <h1 className="max-w-4xl text-6xl font-bold">
+              <h1 className="max-w-4xl text-3xl font-bold leading-tight md:text-6xl">
                 {recipe.title}
               </h1>
 
-              <div className="mt-4 flex gap-3">
+              <div className="mt-3 flex flex-wrap gap-2 md:mt-4 md:gap-3">
 
                 {recipe.status === "future" && (
                   <span className="rounded-full bg-blue-900/30 px-4 py-2 text-blue-300">
@@ -133,9 +133,9 @@ export default async function RecipePage({
 
       </div>
 
-      <div className="mb-10 rounded-3xl border border-zinc-800 bg-zinc-900 p-10">
+      <div className="mb-6 rounded-3xl border border-zinc-800 bg-zinc-900 p-5 md:mb-10 md:p-10">
 
-        <p className="max-w-4xl text-xl text-zinc-400">
+        <p className="max-w-4xl text-base text-zinc-400 md:text-xl">
           {recipe.description ||
             "No description provided yet."}
         </p>
@@ -161,9 +161,11 @@ export default async function RecipePage({
 
       </div>
 
-      <div className="mb-10 grid gap-8 lg:grid-cols-2">
+      <div className="mb-6 grid gap-6 lg:grid-cols-2 md:mb-10 md:gap-8"
+>
 
-        <div className="rounded-3xl border border-zinc-800 bg-zinc-900 p-8">
+        <div className="rounded-3xl border border-zinc-800 bg-zinc-900 p-5 md:p-8"
+>
 
           <h2 className="mb-6 text-3xl font-bold">
             Ingredients
@@ -186,9 +188,10 @@ export default async function RecipePage({
 
         </div>
 
-        <div className="rounded-3xl border border-zinc-800 bg-zinc-900 p-8">
+        <div className="rounded-3xl border border-zinc-800 bg-zinc-900 p-5 md:p-8"
+>
 
-          <h2 className="mb-6 text-3xl font-bold">
+          <h2 className="mb-4 text-2xl font-bold md:mb-6 md:text-3xl">
             Instructions
           </h2>
 
@@ -213,14 +216,15 @@ export default async function RecipePage({
 
       </div>
 
-      <div className="mb-10 grid gap-6 md:grid-cols-3">
+      <div className="mb-10 grid gap-4 md:grid-cols-3 md:gap-6"
+>
 
         <div className="rounded-3xl border border-zinc-800 bg-zinc-900 p-6">
           <p className="text-zinc-400">
             Total Sessions
           </p>
 
-          <p className="mt-2 text-5xl font-bold">
+          <p className="mt-2 text-3xl font-bold md:text-5xl">
             {sessions?.length ?? 0}
           </p>
         </div>
@@ -230,7 +234,7 @@ export default async function RecipePage({
             Ingredients
           </p>
 
-          <p className="mt-2 text-5xl font-bold">
+          <p className="mt-2 text-3xl font-bold md:text-5xl">
             {ingredients?.length ?? 0}
           </p>
         </div>
@@ -240,7 +244,7 @@ export default async function RecipePage({
             Steps
           </p>
 
-          <p className="mt-2 text-5xl font-bold">
+          <p className="mt-2 text-3xl font-bold md:text-5xl">
             {steps?.length ?? 0}
           </p>
         </div>
