@@ -31,13 +31,17 @@ export default async function RecipesPage() {
         r.status === "perfected"
     ) ?? [];
 
-  const RecipeCard = (
-    recipe: any
-  ) => (
+ const RecipeCard = (
+  recipe: any
+) => (
+  <div
+    key={recipe.id}
+    className="rounded-2xl border border-zinc-800 bg-zinc-950 p-4 md:p-5"
+  >
+
     <Link
-      key={recipe.id}
       href={`/recipes/${recipe.id}`}
-      className="group block rounded-2xl border border-zinc-800 bg-zinc-950 p-4 transition-all duration-200 hover:border-orange-500 md:p-5"
+      className="block"
     >
       <h3 className="text-lg font-bold leading-tight md:text-xl">
         {recipe.title}
@@ -52,8 +56,52 @@ export default async function RecipesPage() {
         Open Recipe →
       </div>
     </Link>
-  );
 
+    <button
+      onClick={async () => {
+        const confirmed =
+          confirm(
+            `Delete "${recipe.title}"?`
+          );
+
+        if (!confirmed) return;
+
+        const response =
+          await fetch(
+            "/api/delete-recipe",
+            {
+              method: "POST",
+              headers: {
+                "Content-Type":
+                  "application/json",
+              },
+              body: JSON.stringify({
+                recipeId:
+                  recipe.id,
+              }),
+            }
+          );
+
+        const data =
+          await response.json();
+
+        if (
+          data.success
+        ) {
+          window.location.reload();
+        } else {
+          alert(
+            "Delete failed."
+          );
+        }
+      }}
+      className="mt-4 w-full rounded-xl bg-red-900/30 px-4 py-3 font-semibold text-red-300 hover:bg-red-900/50"
+    >
+      🗑 Delete Recipe
+    </button>
+
+  </div>
+);
   return (
     <main className="mx-auto max-w-[1800px] px-4 py-6 text-white md:px-8 md:py-12">
 
