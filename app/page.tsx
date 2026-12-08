@@ -4,90 +4,176 @@ import Link from "next/link";
 
 export default function HomePage() {
   return (
-    <main className="mx-auto max-w-7xl px-8 py-12 text-white">
+    <main className="mx-auto max-w-7xl px-4 py-6 text-white md:px-8 md:py-12">
 
-      <div className="mb-12 rounded-3xl border border-zinc-800 bg-gradient-to-br from-orange-950/20 via-zinc-900 to-black p-12">
+      <div className="mb-8 rounded-3xl border border-zinc-800 bg-gradient-to-br from-orange-950/20 via-zinc-900 to-black p-6 md:p-12">
 
-        <p className="mb-3 text-orange-400 uppercase tracking-[0.3em]">
+        <p className="mb-3 text-xs uppercase tracking-[0.3em] text-orange-400 md:text-sm">
           Culinary Development Platform
         </p>
 
-        <h1 className="text-7xl font-bold leading-none">
+        <h1 className="text-4xl font-bold leading-none md:text-7xl">
           Build Better
           <br />
           Recipes.
         </h1>
 
-        <p className="mt-6 max-w-3xl text-xl text-zinc-400">
-          Import recipes. Test them. Improve them.
-          Perfect them.
+        <p className="mt-6 max-w-3xl text-base text-zinc-400 md:text-xl">
+          Import recipes. Test them.
+          Improve them. Perfect them.
         </p>
 
       </div>
 
-      <div className="grid gap-8 md:grid-cols-3">
+      <div className="mb-8 grid gap-4 md:grid-cols-3">
 
-        <Link
-          href="/recipes/new"
-          className="rounded-3xl border border-zinc-800 bg-zinc-900 p-8 transition hover:border-orange-500"
-        >
-          <div className="mb-6 text-5xl">
-            ✍️
-          </div>
+        <div className="rounded-3xl border border-blue-900/30 bg-zinc-900 p-6">
 
-          <h2 className="text-3xl font-bold">
-            Create Manually
+          <p className="text-sm text-zinc-400">
+            Development Stage
+          </p>
+
+          <h2 className="mt-2 text-3xl font-bold text-blue-400">
+            Future
           </h2>
 
-          <p className="mt-4 text-zinc-400">
-            Build a recipe from scratch.
+          <p className="mt-2 text-zinc-500">
+            Ideas worth testing.
           </p>
+
+        </div>
+
+        <div className="rounded-3xl border border-yellow-900/30 bg-zinc-900 p-6">
+
+          <p className="text-sm text-zinc-400">
+            Active Work
+          </p>
+
+          <h2 className="mt-2 text-3xl font-bold text-yellow-400">
+            In Progress
+          </h2>
+
+          <p className="mt-2 text-zinc-500">
+            Recipes currently being refined.
+          </p>
+
+        </div>
+
+        <div className="rounded-3xl border border-green-900/30 bg-zinc-900 p-6">
+
+          <p className="text-sm text-zinc-400">
+            Completed
+          </p>
+
+          <h2 className="mt-2 text-3xl font-bold text-green-400">
+            Perfected
+          </h2>
+
+          <p className="mt-2 text-zinc-500">
+            Recipes ready for execution.
+          </p>
+
+        </div>
+
+      </div>
+
+      <div className="mb-8 rounded-3xl border border-zinc-800 bg-zinc-900 p-6 md:p-8">
+
+        <div className="mb-6 flex items-center justify-between">
+
+          <div>
+            <h2 className="text-2xl font-bold">
+              🔥 Continue Cooking
+            </h2>
+
+            <p className="mt-2 text-zinc-400">
+              Jump back into recipe development.
+            </p>
+          </div>
+
+        </div>
+
+        <Link
+          href="/recipes"
+          className="inline-flex rounded-xl bg-orange-500 px-6 py-4 font-semibold"
+        >
+          Open Recipe Lab →
         </Link>
+
+      </div>
+
+      <div className="grid gap-6 md:grid-cols-2">
 
         <Link
           href="/import-url"
           className="rounded-3xl border border-zinc-800 bg-zinc-900 p-8 transition hover:border-orange-500"
         >
-          <div className="mb-6 text-5xl">
+          <div className="mb-4 text-4xl">
             🔗
           </div>
 
-          <h2 className="text-3xl font-bold">
-            Import URL
+          <h2 className="text-2xl font-bold">
+            Import Recipe URL
           </h2>
 
           <p className="mt-4 text-zinc-400">
-            Import recipes from websites.
+            Convert recipes from websites
+            into editable ChefTech recipes.
           </p>
         </Link>
 
         <Link
-          href="/import-photos"
+          href="/recipes/new"
           className="rounded-3xl border border-zinc-800 bg-zinc-900 p-8 transition hover:border-orange-500"
         >
-          <div className="mb-6 text-5xl">
-            📸
+          <div className="mb-4 text-4xl">
+            ✍️
           </div>
 
-          <h2 className="text-3xl font-bold">
-            Upload Photos
+          <h2 className="text-2xl font-bold">
+            Create Manually
           </h2>
 
           <p className="mt-4 text-zinc-400">
-            Cookbook pages, screenshots,
-            handwritten recipes.
+            Build a recipe completely
+            from scratch.
           </p>
         </Link>
-
-      </div>
-
-      <div className="mt-12">
 
         <Link
           href="/recipes"
-          className="rounded-xl border border-zinc-700 px-6 py-4"
+          className="rounded-3xl border border-zinc-800 bg-zinc-900 p-8 transition hover:border-orange-500"
         >
-          Open Recipe Lab
+          <div className="mb-4 text-4xl">
+            🧪
+          </div>
+
+          <h2 className="text-2xl font-bold">
+            Recipe Lab
+          </h2>
+
+          <p className="mt-4 text-zinc-400">
+            Manage Future, In Progress,
+            and Perfected recipes.
+          </p>
+        </Link>
+
+        <Link
+          href="/recipes"
+          className="rounded-3xl border border-zinc-800 bg-zinc-900 p-8 transition hover:border-orange-500"
+        >
+          <div className="mb-4 text-4xl">
+            📈
+          </div>
+
+          <h2 className="text-2xl font-bold">
+            Cook Sessions
+          </h2>
+
+          <p className="mt-4 text-zinc-400">
+            Track lessons learned and
+            improve recipes over time.
+          </p>
         </Link>
 
       </div>
