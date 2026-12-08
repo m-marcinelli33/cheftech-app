@@ -8,171 +8,508 @@ const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
 );
 
-export default async function RecipesPage() {
-  const { data: recipes } = await supabase
-    .from("recipes")
-    .select("*")
-    .order("title");
+type Recipe = {
+  id: string;
+  title: string | null;
+  description: string | null;
+  status: string | null;
+  image_url: string | null;
+  source_type?: string | null;
+  source_name?: string | null;
+  source_url?: string | null;
+  created_at?: string | null;
+};
 
-  const future =
-    recipes?.filter(
-      (r) => r.status === "future"
-    ) ?? [];
+type PipelineColumnProps = {
+  title: string;
+  description: string;
+  icon: string;
+  count: number;
+  recipes: Recipe[];
+  accent: "blue" | "yellow" | "green";
+  emptyTitle: string;
+  emptyDescription: string;
+};
 
-  const inProgress =
-    recipes?.filter(
-      (r) =>
-        r.status === "in_progress"
-    ) ?? [];
+function getAccentStyles(
+  accent: PipelineColumnProps["accent"]
+) {
+  if (accent === "yellow") {
+    return {
+      border: "border-yellow-500/20",
+      headerBorder:
+        "border-yellow-500/20",
+      iconBackground:
+        "bg-yellow-500/10",
+      iconText: "text-yellow-300",
+      title: "text-yellow-300",
+      count:
+        "border-yellow-500/20 bg-yellow-500/10 text-yellow-300",
+      line:
+        "bg-gradient-to-r from-yellow-500 via-yellow-400/40 to-transparent",
+      cardHover:
+        "hover:border-yellow-500/50",
+      emptyBorder:
+        "border-yellow-500/20",
+    };
+  }
 
-  const perfected =
-    recipes?.filter(
-      (r) =>
-        r.status === "perfected"
-    ) ?? [];
+  if (accent === "green") {
+    return {
+      border: "border-green-500/20",
+      headerBorder:
+        "border-green-500/20",
+      iconBackground:
+        "bg-green-500/10",
+      iconText: "text-green-300",
+      title: "text-green-300",
+      count:
+        "border-green-500/20 bg-green-500/10 text-green-300",
+      line:
+        "bg-gradient-to-r from-green-500 via-green-400/40 to-transparent",
+      cardHover:
+        "hover:border-green-500/50",
+      emptyBorder:
+        "border-green-500/20",
+    };
+  }
 
-  const RecipeCard = (
-    recipe: any
-  ) => (
+  return {
+    border: "border-blue-500/20",
+    headerBorder: "border-blue-500/20",
+    iconBackground: "bg-blue-500/10",
+    iconText: "text-blue-300",
+    title: "text-blue-300",
+    count:
+      "border-blue-500/20 bg-blue-500/10 text-blue-300",
+    line:
+      "bg-gradient-to-r from-blue-500 via-blue-400/40 to-transparent",
+    cardHover:
+      "hover:border-blue-500/50",
+    emptyBorder: "border-blue-500/20",
+  };
+}
+
+function getSourceLabel(recipe: Recipe) {
+  if (recipe.source_type === "website") {
+    return "Web Import";
+  }
+
+  if (recipe.source_name) {
+    return recipe.source_name;
+  }
+
+  return "ChefTech Recipe";
+}
+
+function RecipeCard({
+  recipe,
+  accent,
+}: {
+  recipe: Recipe;
+  accent: PipelineColumnProps["accent"];
+}) {
+  const styles =
+    getAccentStyles(accent);
+
+  return (
     <Link
-      key={recipe.id}
       href={`/recipes/${recipe.id}`}
-      className="group block rounded-2xl border border-zinc-800 bg-zinc-950 p-4 transition-all duration-200 hover:border-orange-500 md:p-5"
+      className={`group block overflow-hidden rounded-3xl border border-white/10 bg-zinc-950 transition duration-300 hover:-translate-y-1 ${styles.cardHover}`}
     >
-      <h3 className="text-lg font-bold leading-tight md:text-xl">
-        {recipe.title}
-      </h3>
+      <div className="relative h-48 overflow-hidden bg-gradient-to-br from-zinc-800 via-zinc-900 to-black">
+        {recipe.image_url ? (
+          <img
+            src={recipe.image_url}
+            alt={
+              recipe.title ||
+              "Recipe"
+            }
+            className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+          />
+        ) : (
+          <div className="flex h-full items-center justify-center">
+            <div className="flex h-20 w-20 items-center justify-center rounded-full border border-white/10 bg-white/5 text-4xl">
+              🍽️
+            </div>
+          </div>
+        )}
 
-      <p className="mt-3 line-clamp-4 text-sm text-zinc-400">
-        {recipe.description ||
-          "No description provided."}
-      </p>
+        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/10 to-transparent" />
 
-      <div className="mt-4 text-sm font-medium text-orange-400">
-        Open Recipe →
+        <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4">
+          <span className="rounded-full border border-white/10 bg-black/70 px-3 py-1.5 text-xs font-semibold text-zinc-200 backdrop-blur-md">
+            {getSourceLabel(recipe)}
+          </span>
+
+          <span
+            className={`flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-black/70 ${styles.iconText} backdrop-blur-md transition group-hover:translate-x-1`}
+          >
+            →
+          </span>
+        </div>
+      </div>
+
+      <div className="p-5">
+        <h3 className="line-clamp-2 text-xl font-bold leading-tight text-white">
+          {recipe.title ||
+            "Untitled Recipe"}
+        </h3>
+
+        <p className="mt-3 line-clamp-3 min-h-[72px] text-sm leading-6 text-zinc-400">
+          {recipe.description ||
+            "No description provided yet."}
+        </p>
+
+        <div className="mt-5 flex items-center justify-between border-t border-white/10 pt-4">
+          <span className="text-sm font-bold text-orange-400">
+            Open Recipe
+          </span>
+
+          <span className="text-xs font-medium uppercase tracking-[0.16em] text-zinc-600 transition group-hover:text-zinc-400">
+            View details
+          </span>
+        </div>
       </div>
     </Link>
   );
+}
+
+function PipelineColumn({
+  title,
+  description,
+  icon,
+  count,
+  recipes,
+  accent,
+  emptyTitle,
+  emptyDescription,
+}: PipelineColumnProps) {
+  const styles =
+    getAccentStyles(accent);
 
   return (
-    <main className="mx-auto max-w-[1800px] px-4 py-6 text-white md:px-8 md:py-12">
+    <section
+      className={`relative overflow-hidden rounded-[2rem] border bg-zinc-900/80 ${styles.border}`}
+    >
+      <div
+        className={`absolute inset-x-0 top-0 h-px ${styles.line}`}
+      />
 
-      <div className="mb-6 rounded-3xl border border-zinc-800 bg-gradient-to-br from-orange-950/20 via-zinc-900 to-black p-6 md:mb-10 md:p-10">
+      <div
+        className={`border-b p-5 md:p-6 ${styles.headerBorder}`}
+      >
+        <div className="flex items-start justify-between gap-4">
+          <div className="flex gap-4">
+            <div
+              className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${styles.iconBackground} text-2xl`}
+            >
+              {icon}
+            </div>
 
-        <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+            <div>
+              <h2
+                className={`text-xl font-bold md:text-2xl ${styles.title}`}
+              >
+                {title}
+              </h2>
 
-          <div>
-            <p className="mb-2 text-xs uppercase tracking-[0.3em] text-orange-400 md:text-sm">
-              Culinary Development
-            </p>
-
-            <h1 className="text-4xl font-bold md:text-6xl">
-              Recipe Lab
-            </h1>
-
-            <p className="mt-3 max-w-3xl text-base text-zinc-400 md:mt-4 md:text-xl">
-              Move dishes through your
-              development pipeline.
-            </p>
+              <p className="mt-1 text-sm leading-6 text-zinc-500">
+                {description}
+              </p>
+            </div>
           </div>
 
-          <Link
-            href="/recipes/new"
-            className="inline-flex items-center justify-center rounded-xl bg-orange-500 px-6 py-4 text-center font-semibold"
+          <div
+            className={`flex min-w-10 items-center justify-center rounded-full border px-3 py-1.5 text-sm font-bold ${styles.count}`}
           >
-            + New Recipe
-          </Link>
-
+            {count}
+          </div>
         </div>
-
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-3 xl:gap-8">
-
-        <section className="rounded-3xl border border-blue-900/30 bg-zinc-900/70 p-5 md:p-6">
-
-          <div className="mb-5 flex items-center justify-between">
-
-            <div>
-              <h2 className="text-xl font-bold text-blue-400 md:text-2xl">
-                💡 Future Dishes
-              </h2>
-
-              <p className="mt-1 text-sm text-zinc-400">
-                Ideas worth exploring.
-              </p>
+      <div className="min-h-[320px] p-4 md:min-h-[500px] md:p-5">
+        {recipes.length > 0 ? (
+          <div className="space-y-5">
+            {recipes.map((recipe) => (
+              <RecipeCard
+                key={recipe.id}
+                recipe={recipe}
+                accent={accent}
+              />
+            ))}
+          </div>
+        ) : (
+          <div
+            className={`flex min-h-[280px] flex-col items-center justify-center rounded-3xl border border-dashed bg-black/20 p-8 text-center md:min-h-[450px] ${styles.emptyBorder}`}
+          >
+            <div
+              className={`flex h-16 w-16 items-center justify-center rounded-2xl ${styles.iconBackground} text-3xl`}
+            >
+              {icon}
             </div>
 
-            <div className="rounded-full bg-blue-900/20 px-3 py-1 text-blue-300">
-              {future.length}
-            </div>
+            <h3 className="mt-5 text-xl font-bold text-white">
+              {emptyTitle}
+            </h3>
 
+            <p className="mt-3 max-w-xs text-sm leading-6 text-zinc-500">
+              {emptyDescription}
+            </p>
+
+            <Link
+              href="/recipes/new"
+              className="mt-6 inline-flex rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-semibold text-zinc-300 transition hover:border-orange-500/40 hover:text-white"
+            >
+              Add a Recipe
+            </Link>
           </div>
-
-          <div className="space-y-4">
-            {future.map(RecipeCard)}
-          </div>
-
-        </section>
-
-        <section className="rounded-3xl border border-yellow-900/30 bg-zinc-900/70 p-5 md:p-6">
-
-          <div className="mb-5 flex items-center justify-between">
-
-            <div>
-              <h2 className="text-xl font-bold text-yellow-400 md:text-2xl">
-                🧪 In Progress
-              </h2>
-
-              <p className="mt-1 text-sm text-zinc-400">
-                Actively being refined.
-              </p>
-            </div>
-
-            <div className="rounded-full bg-yellow-900/20 px-3 py-1 text-yellow-300">
-              {inProgress.length}
-            </div>
-
-          </div>
-
-          <div className="space-y-4">
-            {inProgress.map(
-              RecipeCard
-            )}
-          </div>
-
-        </section>
-
-        <section className="rounded-3xl border border-green-900/30 bg-zinc-900/70 p-5 md:p-6">
-
-          <div className="mb-5 flex items-center justify-between">
-
-            <div>
-              <h2 className="text-xl font-bold text-green-400 md:text-2xl">
-                🏆 Perfected
-              </h2>
-
-              <p className="mt-1 text-sm text-zinc-400">
-                Ready for execution.
-              </p>
-            </div>
-
-            <div className="rounded-full bg-green-900/20 px-3 py-1 text-green-300">
-              {perfected.length}
-            </div>
-
-          </div>
-
-          <div className="space-y-4">
-            {perfected.map(
-              RecipeCard
-            )}
-          </div>
-
-        </section>
-
+        )}
       </div>
+    </section>
+  );
+}
 
+export default async function RecipesPage() {
+  const { data, error } =
+    await supabase
+      .from("recipes")
+      .select("*")
+      .order("title", {
+        ascending: true,
+      });
+
+  if (error) {
+    console.error(
+      "Failed to load Recipe Lab:",
+      error
+    );
+  }
+
+  const recipes =
+    (data as Recipe[] | null) ??
+    [];
+
+  const future =
+    recipes.filter(
+      (recipe) =>
+        recipe.status === "future"
+    );
+
+  const inProgress =
+    recipes.filter(
+      (recipe) =>
+        recipe.status ===
+        "in_progress"
+    );
+
+  const perfected =
+    recipes.filter(
+      (recipe) =>
+        recipe.status ===
+        "perfected"
+    );
+
+  const totalRecipes =
+    recipes.length;
+
+  const activeRecipes =
+    future.length +
+    inProgress.length;
+
+  const completionRate =
+    totalRecipes > 0
+      ? Math.round(
+          (perfected.length /
+            totalRecipes) *
+            100
+        )
+      : 0;
+
+  return (
+    <main className="min-h-screen text-white">
+      <div className="mx-auto max-w-[1800px] px-4 py-6 md:px-8 md:py-10">
+        <section className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-gradient-to-br from-orange-950/40 via-zinc-950 to-black">
+          <div className="absolute -right-32 -top-32 h-96 w-96 rounded-full bg-orange-500/10 blur-3xl" />
+
+          <div className="absolute -bottom-48 left-1/3 h-96 w-96 rounded-full bg-blue-500/5 blur-3xl" />
+
+          <div className="relative grid gap-8 p-7 md:p-10 lg:grid-cols-[1fr_auto] lg:items-end lg:p-12">
+            <div>
+              <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-orange-500/20 bg-orange-500/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.25em] text-orange-300">
+                <span className="h-2 w-2 rounded-full bg-orange-400" />
+                Culinary Development
+              </div>
+
+              <h1 className="text-5xl font-bold tracking-tight md:text-7xl">
+                Recipe Lab
+              </h1>
+
+              <p className="mt-5 max-w-3xl text-lg leading-8 text-zinc-400 md:text-xl">
+                Move every dish from an
+                initial idea to a recipe you
+                can execute with confidence.
+              </p>
+
+              <div className="mt-8 flex flex-wrap gap-3">
+                <Link
+                  href="/recipes/new"
+                  className="inline-flex items-center justify-center rounded-2xl bg-orange-500 px-6 py-4 font-bold text-white transition hover:bg-orange-400"
+                >
+                  + New Recipe
+                </Link>
+
+                <Link
+                  href="/import-url"
+                  className="inline-flex items-center justify-center rounded-2xl border border-white/15 bg-white/5 px-6 py-4 font-bold text-white transition hover:bg-white/10"
+                >
+                  Import From URL
+                </Link>
+
+                <Link
+                  href="/"
+                  className="inline-flex items-center justify-center rounded-2xl px-5 py-4 font-semibold text-zinc-400 transition hover:text-white"
+                >
+                  ← Dashboard
+                </Link>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-3 gap-3 md:gap-4">
+              <div className="min-w-24 rounded-2xl border border-white/10 bg-black/30 p-4 text-center backdrop-blur-md md:min-w-32 md:p-5">
+                <div className="text-3xl font-bold text-white md:text-4xl">
+                  {totalRecipes}
+                </div>
+
+                <div className="mt-1 text-xs uppercase tracking-[0.14em] text-zinc-500">
+                  Total
+                </div>
+              </div>
+
+              <div className="min-w-24 rounded-2xl border border-yellow-500/20 bg-yellow-500/5 p-4 text-center backdrop-blur-md md:min-w-32 md:p-5">
+                <div className="text-3xl font-bold text-yellow-300 md:text-4xl">
+                  {activeRecipes}
+                </div>
+
+                <div className="mt-1 text-xs uppercase tracking-[0.14em] text-zinc-500">
+                  Active
+                </div>
+              </div>
+
+              <div className="min-w-24 rounded-2xl border border-green-500/20 bg-green-500/5 p-4 text-center backdrop-blur-md md:min-w-32 md:p-5">
+                <div className="text-3xl font-bold text-green-300 md:text-4xl">
+                  {completionRate}%
+                </div>
+
+                <div className="mt-1 text-xs uppercase tracking-[0.14em] text-zinc-500">
+                  Perfected
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {error && (
+          <div className="mt-6 rounded-2xl border border-red-500/30 bg-red-500/10 p-5 text-red-200">
+            ChefTech could not load the
+            Recipe Lab. Refresh the page and
+            try again.
+          </div>
+        )}
+
+        <section className="mt-8">
+          <div className="mb-5 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.25em] text-orange-400">
+                Development Pipeline
+              </p>
+
+              <h2 className="mt-2 text-3xl font-bold tracking-tight md:text-4xl">
+                Move the work forward
+              </h2>
+            </div>
+
+            <p className="max-w-xl text-sm leading-6 text-zinc-500 md:text-right">
+              Open any recipe to edit the
+              details, record a cook session,
+              and advance the dish through
+              its development stage.
+            </p>
+          </div>
+
+          <div className="grid gap-6 xl:grid-cols-3">
+            <PipelineColumn
+              title="Future Dishes"
+              description="Captured ideas waiting for their first serious test."
+              icon="💡"
+              count={future.length}
+              recipes={future}
+              accent="blue"
+              emptyTitle="No future dishes"
+              emptyDescription="Add an idea or import a recipe to begin building the development queue."
+            />
+
+            <PipelineColumn
+              title="In Progress"
+              description="Active recipes currently being cooked, evaluated, and refined."
+              icon="🧪"
+              count={inProgress.length}
+              recipes={inProgress}
+              accent="yellow"
+              emptyTitle="Nothing in progress"
+              emptyDescription="Open a future dish and begin developing it through real cook sessions."
+            />
+
+            <PipelineColumn
+              title="Perfected"
+              description="Reliable recipes ready to execute with confidence."
+              icon="🏆"
+              count={perfected.length}
+              recipes={perfected}
+              accent="green"
+              emptyTitle="Nothing perfected yet"
+              emptyDescription="Your finished recipes will appear here after the testing and refinement work is complete."
+            />
+          </div>
+        </section>
+
+        <section className="mt-8 rounded-[2rem] border border-white/10 bg-gradient-to-r from-zinc-900 via-zinc-950 to-black p-6 md:p-8">
+          <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.25em] text-orange-400">
+                Add to the Lab
+              </p>
+
+              <h2 className="mt-2 text-2xl font-bold md:text-3xl">
+                Bring in the next dish
+              </h2>
+
+              <p className="mt-2 max-w-2xl text-sm leading-6 text-zinc-400">
+                Import a structured recipe
+                from the web or start from a
+                blank page with your own
+                concept.
+              </p>
+            </div>
+
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <Link
+                href="/import-url"
+                className="inline-flex items-center justify-center rounded-xl border border-orange-500/30 bg-orange-500/10 px-5 py-3 font-semibold text-orange-300 transition hover:bg-orange-500/20"
+              >
+                🔗 Import URL
+              </Link>
+
+              <Link
+                href="/recipes/new"
+                className="inline-flex items-center justify-center rounded-xl bg-orange-500 px-5 py-3 font-semibold text-white transition hover:bg-orange-400"
+              >
+                + Create Manually
+              </Link>
+            </div>
+          </div>
+        </section>
+      </div>
     </main>
   );
 }
