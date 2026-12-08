@@ -77,7 +77,61 @@ export default function ImportUrlPage() {
       ),
     }));
   }
+function updateIngredient(
+  index: number,
+  value: string
+) {
+  setRecipe((prev: any) => ({
+    ...prev,
+    ingredients: prev.ingredients.map(
+      (
+        ingredient: string,
+        i: number
+      ) =>
+        i === index
+          ? value
+          : ingredient
+    ),
+  }));
+}
 
+function addIngredient() {
+  setRecipe((prev: any) => ({
+    ...prev,
+    ingredients: [
+      ...prev.ingredients,
+      "",
+    ],
+  }));
+}
+
+function updateStep(
+  index: number,
+  value: string
+) {
+  setRecipe((prev: any) => ({
+    ...prev,
+    steps: prev.steps.map(
+      (
+        step: string,
+        i: number
+      ) =>
+        i === index
+          ? value
+          : step
+    ),
+  }));
+}
+
+function addStep() {
+  setRecipe((prev: any) => ({
+    ...prev,
+    steps: [
+      ...prev.steps,
+      "",
+    ],
+  }));
+}
   async function saveImportedRecipe() {
     try {
       setSaving(true);
@@ -346,11 +400,16 @@ export default function ImportUrlPage() {
                       }
                       className="flex items-center justify-between rounded-xl bg-zinc-800 p-4"
                     >
-                      <span>
-                        {
-                          ingredient
-                        }
-                      </span>
+                     <input
+  value={ingredient}
+  onChange={(e) =>
+    updateIngredient(
+      index,
+      e.target.value
+    )
+  }
+  className="mr-3 flex-1 rounded-lg border border-zinc-700 bg-zinc-900 p-3"
+/>
 
                       <button
                         onClick={() =>
@@ -365,6 +424,12 @@ export default function ImportUrlPage() {
                     </div>
                   )
                 )}
+<button
+  onClick={addIngredient}
+  className="w-full rounded-xl bg-orange-500 px-4 py-3 font-semibold"
+>
+  + Add Ingredient
+</button>
 
               </div>
 
