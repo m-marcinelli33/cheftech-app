@@ -124,6 +124,13 @@ export default async function RecipePage({
     📈 Record Session
   </Link>
 
+  <Link
+    href={`/recipes/${id}/delete`}
+    className="rounded-xl bg-red-600 px-4 py-3 font-semibold"
+  >
+    🗑 Delete Recipe
+  </Link>
+
 </div>
               </div>
 
