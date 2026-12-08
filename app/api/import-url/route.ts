@@ -6,7 +6,19 @@ export async function POST(req: Request) {
   try {
     const { url } = await req.json();
 
-    const article = await extract(url);
+    let article = null;
+
+try {
+  article = await extract(url);
+} catch (error) {
+  console.error("Extract failed:", error);
+
+  return NextResponse.json({
+    success: false,
+    error:
+      "This recipe site blocks automated imports. Try a different recipe source.",
+  });
+}
 
     const html = article?.content || "";
 

@@ -16,9 +16,7 @@ export default function ImportUrlPage() {
     useState("");
 
  async function importRecipe() {
-  alert("button fired");
-
-  setLoading(true);
+   setLoading(true);
 
     try {
       const response = await fetch(
@@ -36,6 +34,10 @@ export default function ImportUrlPage() {
       );
 
       const data = await response.json();
+      if (!data.success) {
+  alert(data.error);
+  return;
+}
 
       setRecipe({
         ...data,
@@ -43,9 +45,13 @@ export default function ImportUrlPage() {
           data.ingredients || [],
         steps: data.steps || [],
       });
-    } catch (error) {
-      console.error(error);
-      alert("Import failed.");
+    } catch (error: any) {
+  console.error(error);
+
+  alert(
+    error?.message ||
+    "Import failed."
+  );
     } finally {
       setLoading(false);
     }
