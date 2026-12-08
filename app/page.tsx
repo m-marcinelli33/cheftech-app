@@ -267,28 +267,38 @@ export default async function HomePage() {
                 better final dish.
               </p>
 
-              <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+              <div className="mt-9 grid gap-3 sm:grid-cols-3">
                 <Link
                   href="/import-url"
-                  className="inline-flex items-center justify-center rounded-2xl bg-orange-500 px-6 py-4 font-bold text-white transition hover:bg-orange-400"
+                  className="inline-flex items-center justify-center gap-2 rounded-2xl bg-orange-500 px-5 py-4 font-bold text-white transition hover:bg-orange-400"
                 >
-                  Import From URL
+                  <span>🔗</span>
+                  Import URL
+                </Link>
+
+                <Link
+                  href="/import-photo"
+                  className="inline-flex items-center justify-center gap-2 rounded-2xl border border-orange-500/30 bg-orange-500/10 px-5 py-4 font-bold text-orange-300 transition hover:bg-orange-500/20"
+                >
+                  <span>📸</span>
+                  Import Photos
                 </Link>
 
                 <Link
                   href="/recipes/new"
-                  className="inline-flex items-center justify-center rounded-2xl border border-white/15 bg-white/5 px-6 py-4 font-bold text-white transition hover:bg-white/10"
+                  className="inline-flex items-center justify-center gap-2 rounded-2xl border border-white/15 bg-white/5 px-5 py-4 font-bold text-white transition hover:bg-white/10"
                 >
+                  <span>✍️</span>
                   Create Manually
                 </Link>
-
-                <Link
-                  href="/recipes"
-                  className="inline-flex items-center justify-center rounded-2xl px-6 py-4 font-semibold text-zinc-300 transition hover:text-white"
-                >
-                  Open Recipe Lab →
-                </Link>
               </div>
+
+              <Link
+                href="/recipes"
+                className="mt-5 inline-flex font-semibold text-zinc-400 transition hover:text-white"
+              >
+                Open Recipe Lab →
+              </Link>
             </div>
 
             <div className="flex items-end">
@@ -520,7 +530,8 @@ export default async function HomePage() {
             </h2>
 
             <p className="mt-3 leading-7 text-zinc-400">
-              Bring in a recipe from the web
+              Bring in a recipe from the
+              web, photograph a cookbook,
               or begin with your own idea.
             </p>
 
@@ -539,8 +550,32 @@ export default async function HomePage() {
                   </h3>
 
                   <p className="mt-1 text-sm text-zinc-400">
-                    Fastest path from website
-                    to Recipe Lab.
+                    Turn a recipe website
+                    into an editable dish.
+                  </p>
+                </div>
+
+                <span className="ml-auto text-orange-400 transition group-hover:translate-x-1">
+                  →
+                </span>
+              </Link>
+
+              <Link
+                href="/import-photo"
+                className="group flex items-center gap-4 rounded-2xl border border-orange-500/20 bg-orange-500/10 p-5 transition hover:border-orange-500/50 hover:bg-orange-500/15"
+              >
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-orange-500 text-2xl">
+                  📸
+                </div>
+
+                <div>
+                  <h3 className="font-bold">
+                    Import photos
+                  </h3>
+
+                  <p className="mt-1 text-sm text-zinc-400">
+                    Photograph cookbook
+                    pages, cards, or notes.
                   </p>
                 </div>
 
@@ -636,18 +671,28 @@ export default async function HomePage() {
               </h3>
 
               <p className="mx-auto mt-3 max-w-xl text-zinc-400">
-                Import a recipe or create one
+                Import a recipe from a URL
+                or photo, or create one
                 manually to begin building
                 your culinary development
                 library.
               </p>
 
-              <Link
-                href="/import-url"
-                className="mt-6 inline-flex rounded-xl bg-orange-500 px-6 py-3 font-semibold transition hover:bg-orange-400"
-              >
-                Import Your First Recipe
-              </Link>
+              <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+                <Link
+                  href="/import-url"
+                  className="inline-flex justify-center rounded-xl bg-orange-500 px-6 py-3 font-semibold transition hover:bg-orange-400"
+                >
+                  🔗 Import URL
+                </Link>
+
+                <Link
+                  href="/import-photo"
+                  className="inline-flex justify-center rounded-xl border border-orange-500/30 bg-orange-500/10 px-6 py-3 font-semibold text-orange-300 transition hover:bg-orange-500/20"
+                >
+                  📸 Import Photos
+                </Link>
+              </div>
             </div>
           )}
         </section>
