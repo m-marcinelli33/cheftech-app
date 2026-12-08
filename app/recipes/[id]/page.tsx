@@ -108,7 +108,23 @@ export default async function RecipePage({
                     🏆 Perfected
                   </span>
                 )}
+<div className="mt-4 flex flex-wrap gap-3">
 
+  <Link
+    href={`/recipes/${id}/edit`}
+    className="rounded-xl bg-orange-500 px-4 py-3 font-semibold"
+  >
+    ✏️ Edit Recipe
+  </Link>
+
+  <Link
+    href={`/recipes/${id}/new-session`}
+    className="rounded-xl border border-zinc-700 px-4 py-3"
+  >
+    📈 Record Session
+  </Link>
+
+</div>
               </div>
 
             </div>
