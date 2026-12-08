@@ -16,6 +16,13 @@ export default function ImportUrlPage() {
     useState("");
 
   async function importRecipe() {
+    async function importRecipe() {
+  alert("button fired");
+
+  setLoading(true);
+
+  // existing code...
+}
     setLoading(true);
 
     try {
@@ -291,7 +298,9 @@ function addStep() {
         <button
           onClick={
             importRecipe
+            
           }
+          
           disabled={loading}
           className="rounded-xl bg-orange-500 px-6 py-4 font-semibold"
         >
