@@ -109,12 +109,15 @@ export async function POST(req: Request) {
       content: paragraphs,
       url,
     });
-  } catch (error) {
-    console.error(error);
+ } catch (error: any) {
+  console.error(error);
 
-    return NextResponse.json({
-      success: false,
-      error: "Import failed",
-    });
-  }
+  return NextResponse.json({
+    success: false,
+    error:
+      error?.message ||
+      String(error),
+  });
+}
+
 }
