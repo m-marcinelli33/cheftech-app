@@ -73,7 +73,11 @@ export default function RootLayout({
 
               </nav>
 
-              <details className="md:hidden">
+              <details
+  className="md:hidden"
+  id="mobile-menu"
+>
+
 
                 <summary className="flex h-11 w-11 cursor-pointer list-none items-center justify-center rounded-xl border border-zinc-700 bg-zinc-900 text-xl">
                   ☰
