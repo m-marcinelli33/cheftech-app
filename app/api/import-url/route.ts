@@ -4,23 +4,51 @@ import * as cheerio from "cheerio";
 
 export async function POST(req: Request) {
   try {
-    const { url } = await req.json();
+    const body = await req.json();
+    const url = body?.url;
 
-    let article = null;
+    if (!url || typeof url !== "string") {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Please enter a valid recipe URL.",
+        },
+        { status: 400 }
+      );
+    }
 
-try {
-  article = await extract(url);
-} catch (error) {
-  console.error("Extract failed:", error);
+    let article;
 
-  return NextResponse.json({
-    success: false,
-    error:
-      "This recipe site blocks automated imports. Try a different recipe source.",
-  });
-}
+    try {
+      article = await extract(url);
+    } catch (error) {
+      console.error("Extract failed:", error);
 
-    const html = article?.content || "";
+      return NextResponse.json(
+        {
+          success: false,
+          error:
+            "We couldn't automatically import this recipe. The site may block automated access or use a format ChefTech can't read yet.",
+        },
+        { status: 422 }
+      );
+    }
+
+    if (!article) {
+      return NextResponse.json(
+        {
+          success: false,
+          error:
+            "ChefTech couldn't find readable recipe information at this URL.",
+        },
+        { status: 422 }
+      );
+    }
+
+    const html =
+      typeof article.content === "string"
+        ? article.content
+        : "";
 
     const $ = cheerio.load(html);
 
@@ -34,10 +62,31 @@ try {
       }
     });
 
-    const cleanImage =
-      typeof article?.image === "string"
-        ? article.image
-        : "";
+    let cleanImage = "";
+
+    if (typeof article.image === "string") {
+      const rawImage = article.image.trim();
+
+      if (
+        rawImage.startsWith("http://") ||
+        rawImage.startsWith("https://")
+      ) {
+        cleanImage = rawImage;
+      } else {
+        const hrefMatch = rawImage.match(
+          /href=["']([^"']+)["']/i
+        );
+
+        const srcMatch = rawImage.match(
+          /src=["']([^"']+)["']/i
+        );
+
+        cleanImage =
+          hrefMatch?.[1] ||
+          srcMatch?.[1] ||
+          "";
+      }
+    }
 
     const stepIndex = paragraphs.findIndex(
       (p) => p.trim().toLowerCase() === "step"
@@ -79,57 +128,79 @@ try {
             !text.includes("polyunsaturated") &&
             !text.includes("saturated fat")
           );
-        });
+        })
+        .map((ingredient) => ingredient.trim())
+        .filter(Boolean);
 
       const endIndex =
-        stopIndex > -1
+        stopIndex > stepIndex
           ? stopIndex
           : paragraphs.length;
 
       steps = paragraphs
         .slice(stepIndex, endIndex)
         .filter((p) => {
-          const text = p.toLowerCase();
+          const text = p.toLowerCase().trim();
 
-          if (text === "step") return false;
-
-          if (/^\d+$/.test(text))
+          if (text === "step") {
             return false;
+          }
+
+          if (/^\d+$/.test(text)) {
+            return false;
+          }
 
           if (
             text.includes("rate this recipe") ||
-            text.includes(
-              "mark this recipe as cooked"
-            )
+            text.includes("mark this recipe as cooked") ||
+            text.includes("private notes") ||
+            text.includes("your rating") ||
+            text.includes("user ratings")
           ) {
             return false;
           }
 
           return true;
-        });
+        })
+        .map((step) => step.trim())
+        .filter(Boolean);
     }
+
+    const title =
+      typeof article.title === "string" &&
+      article.title.trim().length > 0
+        ? article.title.trim()
+        : "Untitled Recipe";
+
+    const description =
+      typeof article.description === "string"
+        ? article.description.trim()
+        : "";
 
     return NextResponse.json({
       success: true,
-      title:
-        article?.title || "Untitled Recipe",
+      title,
       image: cleanImage,
-      description:
-        article?.description || "",
+      description,
       ingredients,
       steps,
       content: paragraphs,
       url,
     });
- } catch (error: any) {
-  console.error(error);
+  } catch (error: unknown) {
+    console.error("Import URL route failed:", error);
 
-  return NextResponse.json({
-    success: false,
-    error:
-      error?.message ||
-      String(error),
-  });
-}
+    const message =
+      error instanceof Error
+        ? error.message
+        : String(error);
 
+    return NextResponse.json(
+      {
+        success: false,
+        error: message || "Recipe import failed.",
+      },
+      { status: 500 }
+    );
+  }
 }
