@@ -55,7 +55,7 @@ export default function MobileMenu() {
             onClick={closeMenu}
             className="block rounded-xl px-4 py-3 text-sm font-medium text-zinc-300 hover:bg-white/5"
           >
-            Dashboard
+            Statistics
           </Link>
 
           <div className="my-1 border-t border-white/10" />
@@ -72,3 +72,4 @@ export default function MobileMenu() {
     </div>
   );
 }
+

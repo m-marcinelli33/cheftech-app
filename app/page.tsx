@@ -162,11 +162,11 @@ export default function HomePage() {
           >
             <div>
               <p className="text-xs font-bold uppercase tracking-[0.2em] text-zinc-500">
-                Dashboard
+                Statistics
               </p>
 
               <h2 className="mt-1 text-xl font-bold">
-                Track progress & sessions
+                Analyze growth & performance
               </h2>
             </div>
 
@@ -179,3 +179,4 @@ export default function HomePage() {
     </main>
   );
 }
+

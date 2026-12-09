@@ -55,7 +55,7 @@ export default function RootLayout({
                   href="/dashboard"
                   className="text-zinc-400 transition hover:text-white"
                 >
-                  Dashboard
+                  Statistics
                 </Link>
 
                 <Link
@@ -104,5 +104,6 @@ export default function RootLayout({
     </html>
   );
 }
+
 
 
