@@ -56,7 +56,7 @@ export default function HomePage() {
         <div className="text-center">
           <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-zinc-700 border-t-orange-500" />
           <p className="mt-4 text-sm text-zinc-500">
-            Opening SoffrittoTech...
+            Loading workspace...
           </p>
         </div>
       </main>
@@ -64,84 +64,97 @@ export default function HomePage() {
   }
 
   return (
-    <main className="mx-auto min-h-[calc(100vh-80px)] max-w-5xl px-5 py-8 text-white sm:px-6 md:py-14">
+    <main className="mx-auto min-h-[calc(100vh-72px)] max-w-5xl px-5 py-7 text-white sm:px-6 md:py-12">
       <section className="mx-auto max-w-xl">
-        <div className="mb-8">
-          <p className="text-sm font-semibold uppercase tracking-[0.22em] text-orange-400">
-            SoffrittoTech
-          </p>
-
-          <h1 className="mt-3 text-4xl font-bold tracking-tight sm:text-5xl">
-            What are we cooking?
+        <header className="mb-7">
+          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+            Your Culinary Workspace
           </h1>
 
-          <p className="mt-3 text-base leading-7 text-zinc-400">
-            Pick where you want to start.
+          <p className="mt-2 text-base text-zinc-400">
+            Develop, test, and refine.
           </p>
-        </div>
+        </header>
 
-        <div className="space-y-4">
+        <section className="rounded-3xl border border-orange-500/30 bg-gradient-to-br from-orange-500/15 via-orange-950/10 to-zinc-950 p-5">
+          <p className="text-xs font-bold uppercase tracking-[0.22em] text-orange-400">
+            Create
+          </p>
+
+          <h2 className="mt-2 text-2xl font-bold">
+            Start a new development
+          </h2>
+
+          <div className="mt-5 grid grid-cols-3 gap-2">
+            <Link
+              href="/import-url"
+              className="flex min-h-24 flex-col justify-between rounded-2xl border border-white/10 bg-black/30 p-3 active:scale-[0.98]"
+            >
+              <span className="text-xl">URL</span>
+              <span className="text-sm font-semibold">
+                Import URL
+              </span>
+            </Link>
+
+            <Link
+              href="/import-photo"
+              className="flex min-h-24 flex-col justify-between rounded-2xl border border-white/10 bg-black/30 p-3 active:scale-[0.98]"
+            >
+              <span className="text-xl">PHOTO</span>
+              <span className="text-sm font-semibold">
+                Import Photo
+              </span>
+            </Link>
+
+            <Link
+              href="/recipes/new"
+              className="flex min-h-24 flex-col justify-between rounded-2xl border border-white/10 bg-black/30 p-3 active:scale-[0.98]"
+            >
+              <span className="text-xl">NEW</span>
+              <span className="text-sm font-semibold">
+                Build Manually
+              </span>
+            </Link>
+          </div>
+        </section>
+
+        <div className="mt-4 grid gap-4">
           <Link
             href="/recipes"
-            className="block rounded-3xl border border-orange-500/30 bg-gradient-to-br from-orange-500/20 to-orange-950/20 p-6 transition active:scale-[0.98]"
+            className="flex items-center justify-between rounded-3xl border border-white/10 bg-zinc-900 p-5 active:scale-[0.98]"
           >
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-orange-400">
-              Recipes
-            </p>
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-orange-400">
+                Recipe Lab
+              </p>
 
-            <h2 className="mt-2 text-2xl font-bold">
-              Recipe Lab
-            </h2>
+              <h2 className="mt-1 text-xl font-bold">
+                Develop & refine dishes
+              </h2>
+            </div>
 
-            <p className="mt-2 leading-6 text-zinc-400">
-              Find a recipe, continue developing a dish, or review what you have already built.
-            </p>
-
-            <p className="mt-5 font-semibold text-orange-400">
-              Open Recipe Lab
-            </p>
-          </Link>
-
-          <Link
-            href="/recipes/new"
-            className="block rounded-3xl border border-white/10 bg-zinc-900 p-6 transition active:scale-[0.98]"
-          >
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-zinc-500">
-              Start Something
-            </p>
-
-            <h2 className="mt-2 text-2xl font-bold">
-              Create New Recipe
-            </h2>
-
-            <p className="mt-2 leading-6 text-zinc-400">
-              Start building your next dish.
-            </p>
-
-            <p className="mt-5 font-semibold text-white">
-              Create Recipe
-            </p>
+            <span className="ml-4 text-2xl text-orange-400">
+              &gt;
+            </span>
           </Link>
 
           <Link
             href="/dashboard"
-            className="block rounded-3xl border border-white/10 bg-black p-6 transition active:scale-[0.98]"
+            className="flex items-center justify-between rounded-3xl border border-white/10 bg-black p-5 active:scale-[0.98]"
           >
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-zinc-500">
-              Overview
-            </p>
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-zinc-500">
+                Dashboard
+              </p>
 
-            <h2 className="mt-2 text-2xl font-bold">
-              Dashboard
-            </h2>
+              <h2 className="mt-1 text-xl font-bold">
+                Track progress & sessions
+              </h2>
+            </div>
 
-            <p className="mt-2 leading-6 text-zinc-400">
-              See your cooking activity and development progress.
-            </p>
-
-            <p className="mt-5 font-semibold text-zinc-300">
-              View Dashboard
-            </p>
+            <span className="ml-4 text-2xl text-zinc-500">
+              &gt;
+            </span>
           </Link>
         </div>
       </section>
