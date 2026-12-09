@@ -1,54 +1,213 @@
-export const dynamic = "force-dynamic";
+﻿"use client";
 
 import Link from "next/link";
 import Image from "next/image";
-import { createClient } from "@supabase/supabase-js";
+import { useEffect, useState } from "react";
+import {
+  useParams,
+  useRouter,
+} from "next/navigation";
+import { supabase } from "../../../lib/supabase";
 
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
+export default function RecipePage() {
+  const params = useParams();
+  const router = useRouter();
 
-export default async function RecipePage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
-  const { id } = await params;
+  const id = params.id as string;
 
-  const { data: recipe } = await supabase
-    .from("recipes")
-    .select("*")
-    .eq("id", id)
-    .single();
+  const [recipe, setRecipe] =
+    useState<any>(null);
 
-  const { data: ingredients } = await supabase
-    .from("recipe_ingredients")
-    .select("*")
-    .eq("recipe_id", id);
+  const [ingredients, setIngredients] =
+    useState<any[]>([]);
 
-  const { data: steps } = await supabase
-    .from("recipe_steps")
-    .select("*")
-    .eq("recipe_id", id)
-    .order("step_number");
+  const [steps, setSteps] =
+    useState<any[]>([]);
 
-  const { data: sessions } = await supabase
-    .from("cook_sessions")
-    .select("*")
-    .eq("recipe_id", id)
-    .order("cook_date", {
-      ascending: false,
-    });
+  const [sessions, setSessions] =
+    useState<any[]>([]);
 
-  if (!recipe) {
+  const [loading, setLoading] =
+    useState(true);
+
+  const [notFound, setNotFound] =
+    useState(false);
+
+  const [loadError, setLoadError] =
+    useState(false);
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadRecipe() {
+      try {
+        setLoading(true);
+        setNotFound(false);
+        setLoadError(false);
+
+        const {
+          data: { user },
+          error: userError,
+        } = await supabase.auth.getUser();
+
+        if (userError || !user) {
+          router.push("/login");
+          return;
+        }
+
+        const {
+          data: ownedRecipe,
+          error: recipeError,
+        } = await supabase
+          .from("recipes")
+          .select("*")
+          .eq("id", id)
+          .eq("user_id", user.id)
+          .maybeSingle();
+
+        if (recipeError) {
+          throw recipeError;
+        }
+
+        if (!ownedRecipe) {
+          if (active) {
+            setNotFound(true);
+          }
+
+          return;
+        }
+
+        const [
+          ingredientsResult,
+          stepsResult,
+          sessionsResult,
+        ] = await Promise.all([
+          supabase
+            .from("recipe_ingredients")
+            .select("*")
+            .eq("recipe_id", id),
+
+          supabase
+            .from("recipe_steps")
+            .select("*")
+            .eq("recipe_id", id)
+            .order("step_number"),
+
+          supabase
+            .from("cook_sessions")
+            .select("*")
+            .eq("recipe_id", id)
+            .order("cook_date", {
+              ascending: false,
+            }),
+        ]);
+
+        if (ingredientsResult.error) {
+          throw ingredientsResult.error;
+        }
+
+        if (stepsResult.error) {
+          throw stepsResult.error;
+        }
+
+        if (sessionsResult.error) {
+          throw sessionsResult.error;
+        }
+
+        if (active) {
+          setRecipe(ownedRecipe);
+
+          setIngredients(
+            ingredientsResult.data ?? []
+          );
+
+          setSteps(
+            stepsResult.data ?? []
+          );
+
+          setSessions(
+            sessionsResult.data ?? []
+          );
+        }
+      } catch (error) {
+        console.error(
+          "Failed to load recipe:",
+          error
+        );
+
+        if (active) {
+          setLoadError(true);
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    }
+
+    if (id) {
+      loadRecipe();
+    }
+
+    return () => {
+      active = false;
+    };
+  }, [id, router]);
+
+  if (loading) {
     return (
       <main className="p-10 text-white">
-        Recipe Not Found
+        Loading recipe...
       </main>
     );
   }
 
+  if (notFound) {
+    return (
+      <main className="mx-auto max-w-4xl px-4 py-10 text-white md:px-8">
+        <div className="rounded-3xl border border-zinc-800 bg-zinc-900 p-8">
+          <h1 className="text-3xl font-bold">
+            Recipe Not Found
+          </h1>
+
+          <p className="mt-3 text-zinc-400">
+            This recipe does not exist or does
+            not belong to the signed-in account.
+          </p>
+
+          <Link
+            href="/recipes"
+            className="mt-6 inline-flex rounded-xl bg-orange-500 px-5 py-3 font-semibold text-white transition hover:bg-orange-400"
+          >
+            Back to Recipe Lab
+          </Link>
+        </div>
+      </main>
+    );
+  }
+
+  if (loadError || !recipe) {
+    return (
+      <main className="mx-auto max-w-4xl px-4 py-10 text-white md:px-8">
+        <div className="rounded-3xl border border-red-500/30 bg-red-500/10 p-8">
+          <h1 className="text-3xl font-bold">
+            Recipe Could Not Be Loaded
+          </h1>
+
+          <p className="mt-3 text-red-200">
+            Refresh the page and try again.
+          </p>
+
+          <Link
+            href="/recipes"
+            className="mt-6 inline-flex rounded-xl bg-orange-500 px-5 py-3 font-semibold text-white transition hover:bg-orange-400"
+          >
+            Back to Recipe Lab
+          </Link>
+        </div>
+      </main>
+    );
+  }
   let heroImage = "";
 
   if (recipe.image_url) {
@@ -71,7 +230,7 @@ export default async function RecipePage({
         href="/recipes"
         className="mb-4 inline-flex text-sm text-orange-400 md:mb-6 md:text-base"
       >
-        ← Back To Recipe Lab
+        â† Back To Recipe Lab
       </Link>
 
       <div
@@ -119,20 +278,20 @@ export default async function RecipePage({
                 {recipe.status ===
                   "future" && (
                   <span className="rounded-full border border-blue-500/20 bg-blue-900/40 px-4 py-2 text-blue-300 backdrop-blur-md">
-                    💡 Future Dish
+                    ðŸ’¡ Future Dish
                   </span>
                 )}
 
                 {recipe.status ===
                   "in_progress" && (
                   <span className="rounded-full border border-yellow-500/20 bg-yellow-900/40 px-4 py-2 text-yellow-300 backdrop-blur-md">
-                    🧪 In Progress
+                    ðŸ§ª In Progress
                   </span>
                 )}
 
                 {isPerfected && (
                   <span className="rounded-full border border-green-500/30 bg-green-900/40 px-4 py-2 font-semibold text-green-300 backdrop-blur-md">
-                    🏆 Perfected
+                    ðŸ† Perfected
                   </span>
                 )}
               </div>
@@ -142,21 +301,21 @@ export default async function RecipePage({
                   href={`/recipes/${id}/edit`}
                   className="rounded-xl bg-orange-500 px-4 py-3 font-semibold transition hover:bg-orange-400"
                 >
-                  ✏️ Edit Recipe
+                  âœï¸ Edit Recipe
                 </Link>
 
                 <Link
                   href={`/recipes/${id}/new-session`}
                   className="rounded-xl border border-zinc-700 bg-black/30 px-4 py-3 transition hover:border-orange-500/50"
                 >
-                  📈 Record Session
+                  ðŸ“ˆ Record Session
                 </Link>
 
                 <Link
                   href={`/recipes/${id}/delete`}
                   className="rounded-xl bg-red-600 px-4 py-3 font-semibold transition hover:bg-red-500"
                 >
-                  🗑 Delete Recipe
+                  ðŸ—‘ Delete Recipe
                 </Link>
               </div>
             </div>
@@ -183,7 +342,7 @@ export default async function RecipePage({
             ) : (
               <div className="text-center">
                 <div className="text-7xl">
-                  🔗
+                  ðŸ”—
                 </div>
 
                 <p className="mt-4 text-zinc-500">
@@ -201,20 +360,20 @@ export default async function RecipePage({
                 {recipe.status ===
                   "future" && (
                   <span className="rounded-full bg-blue-900/30 px-4 py-2 text-blue-300">
-                    💡 Future Dish
+                    ðŸ’¡ Future Dish
                   </span>
                 )}
 
                 {recipe.status ===
                   "in_progress" && (
                   <span className="rounded-full bg-yellow-900/30 px-4 py-2 text-yellow-300">
-                    🧪 In Progress
+                    ðŸ§ª In Progress
                   </span>
                 )}
 
                 {isPerfected && (
                   <span className="rounded-full bg-green-900/30 px-4 py-2 text-green-300">
-                    🏆 Perfected
+                    ðŸ† Perfected
                   </span>
                 )}
               </div>
@@ -224,21 +383,21 @@ export default async function RecipePage({
                   href={`/recipes/${id}/edit`}
                   className="rounded-xl bg-orange-500 px-4 py-3 font-semibold"
                 >
-                  ✏️ Edit Recipe
+                  âœï¸ Edit Recipe
                 </Link>
 
                 <Link
                   href={`/recipes/${id}/new-session`}
                   className="rounded-xl border border-zinc-700 px-4 py-3"
                 >
-                  📈 Record Session
+                  ðŸ“ˆ Record Session
                 </Link>
 
                 <Link
                   href={`/recipes/${id}/delete`}
                   className="rounded-xl bg-red-600 px-4 py-3 font-semibold"
                 >
-                  🗑 Delete Recipe
+                  ðŸ—‘ Delete Recipe
                 </Link>
               </div>
             </div>
