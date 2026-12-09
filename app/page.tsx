@@ -1,5 +1,4 @@
-"use client";
-import Link from "next/link";
+﻿import Link from "next/link";
 import { createClient } from "@supabase/supabase-js";
 
 const supabase = createClient(
@@ -97,7 +96,7 @@ function PipelineCard({
       </p>
 
       <p className="mt-5 text-sm font-semibold text-orange-400 opacity-80 transition group-hover:opacity-100">
-        View in Recipe Lab →
+        View in Recipe Lab â†’
       </p>
     </Link>
   );
@@ -127,7 +126,7 @@ function RecipeCard({
         ) : (
           <div className="flex h-full items-center justify-center">
             <span className="text-6xl opacity-30">
-              🍽️
+              ðŸ½ï¸
             </span>
           </div>
         )}
@@ -164,7 +163,7 @@ function RecipeCard({
           </span>
 
           <span className="text-lg text-orange-400 transition-transform group-hover:translate-x-1">
-            →
+            â†’
           </span>
         </div>
       </div>
@@ -271,7 +270,7 @@ export default async function HomePage() {
                   href="/import-url"
                   className="inline-flex items-center justify-center gap-2 rounded-2xl bg-orange-500 px-5 py-4 font-bold text-white transition hover:bg-orange-400"
                 >
-                  <span>🔗</span>
+                  <span>ðŸ”—</span>
                   Import URL
                 </Link>
 
@@ -279,7 +278,7 @@ export default async function HomePage() {
                   href="/import-photo"
                   className="inline-flex items-center justify-center gap-2 rounded-2xl border border-orange-500/30 bg-orange-500/10 px-5 py-4 font-bold text-orange-300 transition hover:bg-orange-500/20"
                 >
-                  <span>📸</span>
+                  <span>ðŸ“¸</span>
                   Import Photos
                 </Link>
 
@@ -287,7 +286,7 @@ export default async function HomePage() {
                   href="/recipes/new"
                   className="inline-flex items-center justify-center gap-2 rounded-2xl border border-white/15 bg-white/5 px-5 py-4 font-bold text-white transition hover:bg-white/10"
                 >
-                  <span>✍️</span>
+                  <span>âœï¸</span>
                   Create Manually
                 </Link>
               </div>
@@ -296,7 +295,7 @@ export default async function HomePage() {
                 href="/recipes"
                 className="mt-5 inline-flex font-semibold text-zinc-400 transition hover:text-white"
               >
-                Open Recipe Lab →
+                Open Recipe Lab â†’
               </Link>
             </div>
 
@@ -381,7 +380,7 @@ export default async function HomePage() {
               href="/recipes"
               className="hidden text-sm font-semibold text-zinc-400 transition hover:text-white sm:block"
             >
-              View Recipe Lab →
+              View Recipe Lab â†’
             </Link>
           </div>
 
@@ -394,7 +393,7 @@ export default async function HomePage() {
               description="Ideas captured and ready for their first real test."
               href="/recipes"
               accentClass="bg-gradient-to-r from-blue-500 to-transparent"
-              icon="💡"
+              icon="ðŸ’¡"
             />
 
             <PipelineCard
@@ -405,7 +404,7 @@ export default async function HomePage() {
               description="Active recipes currently being tested and refined."
               href="/recipes"
               accentClass="bg-gradient-to-r from-yellow-500 to-transparent"
-              icon="🧪"
+              icon="ðŸ§ª"
             />
 
             <PipelineCard
@@ -416,7 +415,7 @@ export default async function HomePage() {
               description="Reliable dishes ready to execute with confidence."
               href="/recipes"
               accentClass="bg-gradient-to-r from-green-500 to-transparent"
-              icon="🏆"
+              icon="ðŸ†"
             />
           </div>
         </section>
@@ -485,7 +484,7 @@ export default async function HomePage() {
                       </p>
 
                       <span className="mt-5 text-sm font-bold text-orange-400">
-                        Open Recipe →
+                        Open Recipe â†’
                       </span>
                     </Link>
                   ))}
@@ -494,7 +493,7 @@ export default async function HomePage() {
               <div className="p-6 md:p-8">
                 <div className="rounded-3xl border border-dashed border-white/15 bg-black/20 p-10 text-center">
                   <div className="text-5xl">
-                    🧪
+                    ðŸ§ª
                   </div>
 
                   <h3 className="mt-5 text-2xl font-bold">
@@ -540,7 +539,7 @@ export default async function HomePage() {
                 className="group flex items-center gap-4 rounded-2xl border border-orange-500/20 bg-orange-500/10 p-5 transition hover:border-orange-500/50 hover:bg-orange-500/15"
               >
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-orange-500 text-2xl">
-                  🔗
+                  ðŸ”—
                 </div>
 
                 <div>
@@ -555,7 +554,7 @@ export default async function HomePage() {
                 </div>
 
                 <span className="ml-auto text-orange-400 transition group-hover:translate-x-1">
-                  →
+                  â†’
                 </span>
               </Link>
 
@@ -564,7 +563,7 @@ export default async function HomePage() {
                 className="group flex items-center gap-4 rounded-2xl border border-orange-500/20 bg-orange-500/10 p-5 transition hover:border-orange-500/50 hover:bg-orange-500/15"
               >
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-orange-500 text-2xl">
-                  📸
+                  ðŸ“¸
                 </div>
 
                 <div>
@@ -579,7 +578,7 @@ export default async function HomePage() {
                 </div>
 
                 <span className="ml-auto text-orange-400 transition group-hover:translate-x-1">
-                  →
+                  â†’
                 </span>
               </Link>
 
@@ -588,7 +587,7 @@ export default async function HomePage() {
                 className="group flex items-center gap-4 rounded-2xl border border-white/10 bg-white/5 p-5 transition hover:border-white/20 hover:bg-white/10"
               >
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-zinc-800 text-2xl">
-                  ✍️
+                  âœï¸
                 </div>
 
                 <div>
@@ -603,7 +602,7 @@ export default async function HomePage() {
                 </div>
 
                 <span className="ml-auto text-zinc-400 transition group-hover:translate-x-1 group-hover:text-white">
-                  →
+                  â†’
                 </span>
               </Link>
             </div>
@@ -644,7 +643,7 @@ export default async function HomePage() {
               href="/recipes"
               className="text-sm font-semibold text-zinc-400 transition hover:text-white"
             >
-              View all →
+              View all â†’
             </Link>
           </div>
 
@@ -662,7 +661,7 @@ export default async function HomePage() {
           ) : (
             <div className="rounded-[2rem] border border-dashed border-white/15 bg-zinc-900/50 p-10 text-center">
               <div className="text-5xl">
-                🍽️
+                ðŸ½ï¸
               </div>
 
               <h3 className="mt-5 text-2xl font-bold">
@@ -682,14 +681,14 @@ export default async function HomePage() {
                   href="/import-url"
                   className="inline-flex justify-center rounded-xl bg-orange-500 px-6 py-3 font-semibold transition hover:bg-orange-400"
                 >
-                  🔗 Import URL
+                  ðŸ”— Import URL
                 </Link>
 
                 <Link
                   href="/import-photo"
                   className="inline-flex justify-center rounded-xl border border-orange-500/30 bg-orange-500/10 px-6 py-3 font-semibold text-orange-300 transition hover:bg-orange-500/20"
                 >
-                  📸 Import Photos
+                  ðŸ“¸ Import Photos
                 </Link>
               </div>
             </div>
