@@ -65,7 +65,7 @@ export default function LoginPage() {
       typeof window ===
       "undefined"
     ) {
-      return "https://www.cheftech.app";
+      return "https://soffrittotech.com";
     }
 
     return window.location.origin;
@@ -512,4 +512,5 @@ export default function LoginPage() {
     </main>
   );
 }
+
 

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -48,7 +48,7 @@ export default function ProfilePage() {
         user.email,
         {
           redirectTo:
-            "https://cheftech.app/reset-password",
+            "https://soffrittotech.com/reset-password",
         }
       );
 
@@ -95,7 +95,7 @@ export default function ProfilePage() {
             />
           ) : (
             <div className="flex h-24 w-24 items-center justify-center rounded-full bg-orange-500 text-4xl">
-              👤
+              ðŸ‘¤
             </div>
           )}
 
