@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import MobileMenu from "./components/MobileMenu";
@@ -6,16 +6,16 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "ChefTech",
-    template: "%s | ChefTech",
+    default: "SoffrittoTech",
+    template: "%s | SoffrittoTech",
   },
   description:
     "Turn recipes into better dishes through cooking, learning, and iteration.",
 
   icons: {
-    icon: "/cheftech-logo.png",
-    shortcut: "/cheftech-logo.png",
-    apple: "/cheftech-logo.png",
+    icon: "/soffrittotech-logo.png",
+    shortcut: "/soffrittotech-logo.png",
+    apple: "/soffrittotech-logo.png",
   },
 };
 
@@ -34,26 +34,20 @@ export default function RootLayout({
                 href="/"
                 className="group flex items-center gap-3"
               >
-                <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-xl md:h-12 md:w-12">
+                <div className="relative h-12 w-44 shrink-0 overflow-hidden md:h-14 md:w-52">
                   <Image
-                    src="/cheftech-logo.png"
-                    alt="ChefTech"
+                    src="/soffrittotech-dark.png"
+                    alt="SoffrittoTech"
                     fill
                     priority
-                    sizes="48px"
-                    className="object-cover"
+                    sizes="208px"
+                    className="object-contain object-left"
                   />
                 </div>
 
-                <div className="hidden sm:block">
-                  <div className="text-lg font-bold leading-none tracking-tight text-white">
-                    ChefTech
-                  </div>
-
-                  <div className="mt-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-orange-400">
-                    Culinary Lab
-                  </div>
-                </div>
+                <span className="sr-only">
+                  SoffrittoTech
+                </span>
               </Link>
 
               <nav className="hidden items-center gap-6 md:flex">
@@ -87,9 +81,10 @@ export default function RootLayout({
 
                 <Link
                   href="/profile"
+                  aria-label="Profile"
                   className="flex h-10 w-10 items-center justify-center rounded-full border border-zinc-700 bg-zinc-900 text-sm font-bold transition hover:border-orange-500"
                 >
-                  👤
+                  P
                 </Link>
               </nav>
 

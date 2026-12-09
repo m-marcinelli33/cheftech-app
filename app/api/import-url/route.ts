@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+﻿import { NextResponse } from "next/server";
 import { extractFromHtml } from "@extractus/article-extractor";
 import * as cheerio from "cheerio";
 
@@ -228,7 +228,7 @@ export async function POST(req: Request) {
           "Accept-Language":
             "en-US,en;q=0.9",
           "User-Agent":
-            "ChefTech Recipe Importer",
+            "ST Recipe Importer",
         },
         redirect: "follow",
         cache: "no-store",
@@ -243,7 +243,7 @@ export async function POST(req: Request) {
         {
           success: false,
           error:
-            "ChefTech couldn't connect to this recipe site.",
+            "ST couldn't connect to this recipe site.",
         },
         { status: 502 }
       );
@@ -260,7 +260,7 @@ export async function POST(req: Request) {
           {
             success: false,
             error:
-              "This recipe site isn't allowing ChefTech to retrieve the page automatically.",
+              "This recipe site isn't allowing SoffrittoTech to retrieve the page automatically.",
           },
           { status: 422 }
         );
@@ -283,7 +283,7 @@ export async function POST(req: Request) {
         {
           success: false,
           error:
-            "ChefTech received an empty page from this recipe site.",
+            "ST received an empty page from this recipe site.",
         },
         { status: 422 }
       );
@@ -477,3 +477,4 @@ export async function POST(req: Request) {
     );
   }
 }
+

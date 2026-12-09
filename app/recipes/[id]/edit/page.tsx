@@ -186,7 +186,7 @@ export default function EditRecipePage() {
       alert(
         error instanceof Error
           ? error.message
-          : "ChefTech could not save this recipe."
+          : "ST could not save this recipe."
       );
     } finally {
       setSaving(false);
@@ -354,3 +354,4 @@ export default function EditRecipePage() {
     </main>
   );
 }
+

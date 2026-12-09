@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+﻿import { NextResponse } from "next/server";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -524,7 +524,7 @@ export async function POST(
         {
           success: false,
           error:
-            "ChefTech received an unreadable analysis response.",
+            "ST received an unreadable analysis response.",
         },
         { status: 502 }
       );
@@ -545,7 +545,7 @@ export async function POST(
         {
           success: false,
           error:
-            "ChefTech could not find a readable ingredient list or instructions in these photos.",
+            "ST could not find a readable ingredient list or instructions in these photos.",
         },
         { status: 422 }
       );

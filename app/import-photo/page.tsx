@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import {
   ChangeEvent,
@@ -551,7 +551,7 @@ export default function ImportPhotosPage() {
             screenshots, recipe cards,
             handwritten recipes, or
             multiple photos of the same
-            recipe. ChefTech will turn
+            recipe. SoffrittoTech will turn
             them into an editable recipe.
           </p>
         </div>
@@ -590,7 +590,7 @@ export default function ImportPhotosPage() {
         {previews.length === 0 ? (
           <div className="mt-8 flex min-h-72 flex-col items-center justify-center rounded-3xl border border-dashed border-zinc-700 bg-black/20 p-8 text-center">
             <div className="text-6xl">
-              📸
+              ðŸ“¸
             </div>
 
             <h3 className="mt-5 text-xl font-bold">
@@ -600,7 +600,7 @@ export default function ImportPhotosPage() {
             <p className="mt-2 max-w-md text-sm leading-6 text-zinc-500">
               Clear, straight-on photos
               with readable text will give
-              ChefTech the best result.
+              SoffrittoTech the best result.
             </p>
           </div>
         ) : (
@@ -705,7 +705,7 @@ export default function ImportPhotosPage() {
           </h2>
 
           <p className="mt-2 text-zinc-400">
-            ChefTech is combining the
+            SoffrittoTech is combining the
             selected pages and structuring
             the ingredients and
             instructions.
@@ -739,7 +739,7 @@ export default function ImportPhotosPage() {
               <p className="mt-4 text-sm leading-6 text-zinc-500">
                 Review the parsed recipe
                 before saving. Anything
-                ChefTech could not read
+                SoffrittoTech could not read
                 confidently will appear
                 below.
               </p>
@@ -805,7 +805,7 @@ export default function ImportPhotosPage() {
                         <li
                           key={`${note}-${index}`}
                         >
-                          • {note}
+                          â€¢ {note}
                         </li>
                       )
                     )}
@@ -1068,3 +1068,4 @@ export default function ImportPhotosPage() {
     </main>
   );
 }
+

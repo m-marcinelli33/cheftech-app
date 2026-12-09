@@ -87,7 +87,7 @@ function getSourceLabel(recipe: Recipe) {
     return recipe.source_name;
   }
 
-  return "ChefTech Recipe";
+  return "ST Recipe";
 }
 
 function RecipeCard({
@@ -467,7 +467,7 @@ export default function RecipesPage() {
 
         {loadError && (
           <div className="mt-6 rounded-2xl border border-red-500/30 bg-red-500/10 p-5 text-red-200">
-            ChefTech could not load the Recipe Lab. Refresh the page
+            SoffrittoTech could not load the Recipe Lab. Refresh the page
             and try again.
           </div>
         )}
@@ -565,4 +565,6 @@ export default function RecipesPage() {
     </main>
   );
 }
+
+
 

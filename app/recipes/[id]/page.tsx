@@ -272,8 +272,8 @@ export default function RecipePage() {
               <div className="absolute right-4 top-4 md:right-8 md:top-8">
                 <div className="relative h-24 w-24 overflow-hidden rounded-3xl border border-green-400/30 bg-black/80 shadow-2xl backdrop-blur-xl md:h-36 md:w-36">
                   <Image
-                    src="/cheftech-perfected.png"
-                    alt="ChefTech Perfected"
+                    src="/soffrittotech-logo.png"
+                    alt="SoffrittoTech Perfected"
                     fill
                     priority
                     sizes="144px"
@@ -282,7 +282,7 @@ export default function RecipePage() {
                 </div>
 
                 <div className="mx-auto -mt-3 w-fit rounded-full border border-green-400/30 bg-green-950 px-4 py-1.5 text-center text-xs font-bold uppercase tracking-[0.16em] text-green-300 shadow-xl">
-                  ChefTech Perfected
+                  SoffrittoTech Perfected
                 </div>
               </div>
             )}
@@ -344,8 +344,8 @@ export default function RecipePage() {
               <div className="text-center">
                 <div className="relative mx-auto h-40 w-40 overflow-hidden rounded-3xl border border-green-400/30 bg-black/50 shadow-2xl">
                   <Image
-                    src="/cheftech-perfected.png"
-                    alt="ChefTech Perfected"
+                    src="/soffrittotech-logo.png"
+                    alt="SoffrittoTech Perfected"
                     fill
                     priority
                     sizes="160px"
@@ -354,7 +354,7 @@ export default function RecipePage() {
                 </div>
 
                 <div className="mt-5 text-sm font-bold uppercase tracking-[0.2em] text-green-300">
-                  ChefTech Perfected
+                  SoffrittoTech Perfected
                 </div>
               </div>
             ) : (
@@ -428,7 +428,7 @@ export default function RecipePage() {
           <div className="flex items-center gap-4">
             <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl border border-green-500/20 bg-black md:h-20 md:w-20">
               <Image
-                src="/cheftech-perfected.png"
+                src="/soffrittotech-logo.png"
                 alt=""
                 fill
                 sizes="80px"
@@ -438,7 +438,7 @@ export default function RecipePage() {
 
             <div>
               <p className="text-xs font-bold uppercase tracking-[0.22em] text-green-400">
-                ChefTech Perfected
+                SoffrittoTech Perfected
               </p>
 
               <h2 className="mt-1 text-xl font-bold md:text-2xl">
@@ -556,4 +556,6 @@ export default function RecipePage() {
     </main>
   );
 }
+
+
 

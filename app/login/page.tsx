@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import {
   FormEvent,
@@ -242,15 +242,15 @@ export default function LoginPage() {
             <div className="mb-8 flex items-center gap-4">
               <div className="h-16 w-16 overflow-hidden rounded-2xl">
                 <img
-                  src="/cheftech-logo.png"
-                  alt="ChefTech"
+                  src="/soffrittotech-dark.png"
+                  alt="SoffrittoTech"
                   className="h-full w-full object-cover"
                 />
               </div>
 
               <div>
                 <div className="text-2xl font-bold">
-                  ChefTech
+                  ST
                 </div>
 
                 <div className="mt-1 text-xs font-bold uppercase tracking-[0.25em] text-orange-400">
@@ -288,15 +288,15 @@ export default function LoginPage() {
               <div className="flex items-center gap-3">
                 <div className="h-12 w-12 overflow-hidden rounded-xl">
                   <img
-                    src="/cheftech-logo.png"
-                    alt="ChefTech"
+                    src="/soffrittotech-dark.png"
+                    alt="SoffrittoTech"
                     className="h-full w-full object-cover"
                   />
                 </div>
 
                 <div>
                   <div className="text-xl font-bold">
-                    ChefTech
+                    ST
                   </div>
 
                   <div className="text-[10px] font-bold uppercase tracking-[0.22em] text-orange-400">
@@ -316,7 +316,7 @@ export default function LoginPage() {
 
             <p className="mt-3 leading-7 text-zinc-400">
               Choose the quickest way
-              into your ChefTech account.
+              into your SoffrittoTech account.
             </p>
 
             <div className="mt-8 space-y-3">
@@ -512,3 +512,4 @@ export default function LoginPage() {
     </main>
   );
 }
+

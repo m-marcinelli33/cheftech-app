@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -282,7 +282,7 @@ export default function ImportUrlPage() {
 
         <p className="mt-4 text-zinc-400">
           Turn any recipe article into a
-          structured ChefTech recipe.
+          structured SoffrittoTech recipe.
         </p>
       </div>
 
@@ -321,7 +321,7 @@ export default function ImportUrlPage() {
 
           <div className="mt-8 rounded-3xl border border-green-700 bg-green-950/20 p-8">
             <h2 className="mb-4 text-4xl font-bold">
-              ChefTech Analysis Complete
+              SoffrittoTech Analysis Complete
             </h2>
 
             <div className="text-7xl font-bold text-green-400">
@@ -489,3 +489,4 @@ export default function ImportUrlPage() {
     </main>
   );
 }
+
