@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { useState } from "react";
@@ -11,18 +11,20 @@ export default function MobileMenu() {
   }
 
   return (
-    <div className="relative md:hidden">
+    <div className="relative z-50 md:hidden">
       <button
-        onClick={() => setOpen(!open)}
-        className="flex h-11 w-11 items-center justify-center rounded-xl border border-zinc-700 bg-zinc-900 text-xl"
+        type="button"
+        onClick={() => setOpen((current) => !current)}
+        aria-label="Toggle navigation menu"
+        aria-expanded={open}
+        className="relative z-50 flex h-11 w-11 items-center justify-center rounded-xl border border-zinc-700 bg-zinc-900 text-xl text-white"
       >
-        ☰
+        {open ? "X" : "Menu"}
       </button>
 
       {open && (
-        <div className="absolute right-0 top-14 w-64 rounded-2xl border border-zinc-800 bg-black p-4 shadow-2xl">
+        <div className="absolute right-0 top-14 z-50 w-64 rounded-2xl border border-zinc-800 bg-black p-4 shadow-2xl">
           <div className="flex flex-col gap-2">
-
             <Link
               href="/"
               onClick={closeMenu}
@@ -54,7 +56,6 @@ export default function MobileMenu() {
             >
               Profile
             </Link>
-
           </div>
         </div>
       )}
