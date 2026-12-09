@@ -1,12 +1,9 @@
-export const dynamic = "force-dynamic";
+﻿"use client";
 
 import Link from "next/link";
-import { createClient } from "@supabase/supabase-js";
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { supabase } from "../../lib/supabase";
 
 type Recipe = {
   id: string;
@@ -37,40 +34,32 @@ function getAccentStyles(
   if (accent === "yellow") {
     return {
       border: "border-yellow-500/20",
-      headerBorder:
-        "border-yellow-500/20",
-      iconBackground:
-        "bg-yellow-500/10",
+      headerBorder: "border-yellow-500/20",
+      iconBackground: "bg-yellow-500/10",
       iconText: "text-yellow-300",
       title: "text-yellow-300",
       count:
         "border-yellow-500/20 bg-yellow-500/10 text-yellow-300",
       line:
         "bg-gradient-to-r from-yellow-500 via-yellow-400/40 to-transparent",
-      cardHover:
-        "hover:border-yellow-500/50",
-      emptyBorder:
-        "border-yellow-500/20",
+      cardHover: "hover:border-yellow-500/50",
+      emptyBorder: "border-yellow-500/20",
     };
   }
 
   if (accent === "green") {
     return {
       border: "border-green-500/20",
-      headerBorder:
-        "border-green-500/20",
-      iconBackground:
-        "bg-green-500/10",
+      headerBorder: "border-green-500/20",
+      iconBackground: "bg-green-500/10",
       iconText: "text-green-300",
       title: "text-green-300",
       count:
         "border-green-500/20 bg-green-500/10 text-green-300",
       line:
         "bg-gradient-to-r from-green-500 via-green-400/40 to-transparent",
-      cardHover:
-        "hover:border-green-500/50",
-      emptyBorder:
-        "border-green-500/20",
+      cardHover: "hover:border-green-500/50",
+      emptyBorder: "border-green-500/20",
     };
   }
 
@@ -84,8 +73,7 @@ function getAccentStyles(
       "border-blue-500/20 bg-blue-500/10 text-blue-300",
     line:
       "bg-gradient-to-r from-blue-500 via-blue-400/40 to-transparent",
-    cardHover:
-      "hover:border-blue-500/50",
+    cardHover: "hover:border-blue-500/50",
     emptyBorder: "border-blue-500/20",
   };
 }
@@ -109,8 +97,7 @@ function RecipeCard({
   recipe: Recipe;
   accent: PipelineColumnProps["accent"];
 }) {
-  const styles =
-    getAccentStyles(accent);
+  const styles = getAccentStyles(accent);
 
   return (
     <Link
@@ -121,10 +108,7 @@ function RecipeCard({
         {recipe.image_url ? (
           <img
             src={recipe.image_url}
-            alt={
-              recipe.title ||
-              "Recipe"
-            }
+            alt={recipe.title || "Recipe"}
             className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
           />
         ) : (
@@ -152,8 +136,7 @@ function RecipeCard({
 
       <div className="p-5">
         <h3 className="line-clamp-2 text-xl font-bold leading-tight text-white">
-          {recipe.title ||
-            "Untitled Recipe"}
+          {recipe.title || "Untitled Recipe"}
         </h3>
 
         <p className="mt-3 line-clamp-3 min-h-[72px] text-sm leading-6 text-zinc-400">
@@ -185,8 +168,7 @@ function PipelineColumn({
   emptyTitle,
   emptyDescription,
 }: PipelineColumnProps) {
-  const styles =
-    getAccentStyles(accent);
+  const styles = getAccentStyles(accent);
 
   return (
     <section
@@ -270,61 +252,118 @@ function PipelineColumn({
   );
 }
 
-export default async function RecipesPage() {
-  const { data, error } =
-    await supabase
-      .from("recipes")
-      .select("*")
-      .order("title", {
-        ascending: true,
-      });
+export default function RecipesPage() {
+  const router = useRouter();
 
-  if (error) {
-    console.error(
-      "Failed to load Recipe Lab:",
-      error
-    );
-  }
+  const [recipes, setRecipes] = useState<Recipe[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
 
-  const recipes =
-    (data as Recipe[] | null) ??
-    [];
+  useEffect(() => {
+    let active = true;
 
-  const future =
-    recipes.filter(
-      (recipe) =>
-        recipe.status === "future"
-    );
+    async function loadRecipes() {
+      try {
+        setLoading(true);
+        setLoadError(false);
 
-  const inProgress =
-    recipes.filter(
-      (recipe) =>
-        recipe.status ===
-        "in_progress"
-    );
+        const {
+          data: { user },
+          error: userError,
+        } = await supabase.auth.getUser();
 
-  const perfected =
-    recipes.filter(
-      (recipe) =>
-        recipe.status ===
-        "perfected"
-    );
+        if (userError || !user) {
+          router.push("/login");
+          return;
+        }
 
-  const totalRecipes =
-    recipes.length;
+        const { data, error } = await supabase
+          .from("recipes")
+          .select("*")
+          .eq("user_id", user.id)
+          .order("title", {
+            ascending: true,
+          });
+
+        if (error) {
+          console.error(
+            "Failed to load Recipe Lab:",
+            error
+          );
+
+          if (active) {
+            setLoadError(true);
+          }
+
+          return;
+        }
+
+        if (active) {
+          setRecipes((data as Recipe[] | null) ?? []);
+        }
+      } catch (error) {
+        console.error(
+          "Failed to load Recipe Lab:",
+          error
+        );
+
+        if (active) {
+          setLoadError(true);
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    }
+
+    loadRecipes();
+
+    return () => {
+      active = false;
+    };
+  }, [router]);
+
+  const future = recipes.filter(
+    (recipe) => recipe.status === "future"
+  );
+
+  const inProgress = recipes.filter(
+    (recipe) => recipe.status === "in_progress"
+  );
+
+  const perfected = recipes.filter(
+    (recipe) => recipe.status === "perfected"
+  );
+
+  const totalRecipes = recipes.length;
 
   const activeRecipes =
-    future.length +
-    inProgress.length;
+    future.length + inProgress.length;
 
   const completionRate =
     totalRecipes > 0
       ? Math.round(
-          (perfected.length /
-            totalRecipes) *
-            100
+          (perfected.length / totalRecipes) * 100
         )
       : 0;
+
+  if (loading) {
+    return (
+      <main className="min-h-screen text-white">
+        <div className="mx-auto max-w-[1800px] px-4 py-6 md:px-8 md:py-10">
+          <div className="rounded-[2rem] border border-white/10 bg-zinc-950 p-10 text-center">
+            <p className="text-lg font-semibold text-white">
+              Loading Recipe Lab...
+            </p>
+            <p className="mt-2 text-sm text-zinc-500">
+              Loading your recipes.
+            </p>
+          </div>
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main className="min-h-screen text-white">
@@ -346,8 +385,7 @@ export default async function RecipesPage() {
               </h1>
 
               <p className="mt-5 max-w-3xl text-lg leading-8 text-zinc-400 md:text-xl">
-                Move every dish from an
-                initial idea to a recipe you
+                Move every dish from an initial idea to a recipe you
                 can execute with confidence.
               </p>
 
@@ -409,11 +447,10 @@ export default async function RecipesPage() {
           </div>
         </section>
 
-        {error && (
+        {loadError && (
           <div className="mt-6 rounded-2xl border border-red-500/30 bg-red-500/10 p-5 text-red-200">
-            ChefTech could not load the
-            Recipe Lab. Refresh the page and
-            try again.
+            ChefTech could not load the Recipe Lab. Refresh the page
+            and try again.
           </div>
         )}
 
@@ -430,10 +467,9 @@ export default async function RecipesPage() {
             </div>
 
             <p className="max-w-xl text-sm leading-6 text-zinc-500 md:text-right">
-              Open any recipe to edit the
-              details, record a cook session,
-              and advance the dish through
-              its development stage.
+              Open any recipe to edit the details, record a cook
+              session, and advance the dish through its development
+              stage.
             </p>
           </div>
 
@@ -485,10 +521,8 @@ export default async function RecipesPage() {
               </h2>
 
               <p className="mt-2 max-w-2xl text-sm leading-6 text-zinc-400">
-                Import a structured recipe
-                from the web or start from a
-                blank page with your own
-                concept.
+                Import a structured recipe from the web or start from
+                a blank page with your own concept.
               </p>
             </div>
 
