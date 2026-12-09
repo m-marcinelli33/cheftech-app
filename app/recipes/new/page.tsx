@@ -18,6 +18,7 @@ export default function NewRecipePage() {
   const router = useRouter();
 
   const [userId, setUserId] = useState<string | null>(null);
+  
 
   const [title, setTitle] = useState("");
   const [status, setStatus] = useState("future");
