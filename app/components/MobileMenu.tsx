@@ -26,8 +26,7 @@ export default function MobileMenu() {
         <div className="absolute right-0 top-14 z-50 w-64 rounded-2xl border border-zinc-800 bg-black p-4 shadow-2xl">
           <div className="flex flex-col gap-2">
             <Link
-              href="/"
-              onClick={closeMenu}
+              href="/dashboard"
               className="rounded-xl px-4 py-3 text-zinc-300 hover:bg-zinc-900"
             >
               Dashboard

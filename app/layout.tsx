@@ -52,7 +52,7 @@ export default function RootLayout({
 
               <nav className="hidden items-center gap-6 md:flex">
                 <Link
-                  href="/"
+                  href="/dashboard"
                   className="text-zinc-400 transition hover:text-white"
                 >
                   Dashboard
@@ -104,3 +104,4 @@ export default function RootLayout({
     </html>
   );
 }
+
