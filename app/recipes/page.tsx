@@ -268,12 +268,30 @@ export default function RecipesPage() {
         setLoadError(false);
 
         const {
+          data: { session },
+          error: sessionError,
+        } = await supabase.auth.getSession();
+
+        if (sessionError) {
+          throw sessionError;
+        }
+
+        if (!session) {
+          router.replace("/login");
+          return;
+        }
+
+        const {
           data: { user },
           error: userError,
         } = await supabase.auth.getUser();
 
-        if (userError || !user) {
-          router.push("/login");
+        if (userError) {
+          throw userError;
+        }
+
+        if (!user) {
+          router.replace("/login");
           return;
         }
 
@@ -547,3 +565,4 @@ export default function RecipesPage() {
     </main>
   );
 }
+
