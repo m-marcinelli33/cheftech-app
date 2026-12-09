@@ -1,9 +1,12 @@
 export const dynamic = "force-dynamic";
 
 import Link from "next/link";
-import { redirect } from "next/navigation";
-import { createServerSupabaseClient } from "../../lib/supabase-server";
+import { createClient } from "@supabase/supabase-js";
 
+const supabase = createClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL!,
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+);
 
 type Recipe = {
   id: string;
@@ -268,14 +271,10 @@ function PipelineColumn({
 }
 
 export default async function RecipesPage() {
-  const supabase = await createServerSupabaseClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
   const { data, error } =
     await supabase
       .from("recipes")
       .select("*")
-      .eq("user_id", user.id)
       .order("title", {
         ascending: true,
       });
@@ -514,7 +513,3 @@ export default async function RecipesPage() {
     </main>
   );
 }
-
-
-
-
