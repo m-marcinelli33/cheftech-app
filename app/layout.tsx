@@ -29,12 +29,12 @@ export default function RootLayout({
       <body>
         <div className="min-h-screen">
           <header className="sticky top-0 z-50 border-b border-zinc-800 bg-black/90 backdrop-blur-xl">
-            <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 md:px-8 md:py-4">
+            <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-2 md:px-8 md:py-4">
               <Link
                 href="/"
                 className="group flex items-center gap-3"
               >
-                <div className="relative h-12 w-44 shrink-0 overflow-hidden md:h-14 md:w-52">
+                <div className="relative h-14 w-32 shrink-0 overflow-hidden md:h-14 md:w-52">
                   <Image
                     src="/soffrittotech-dark.png"
                     alt="SoffrittoTech"
@@ -104,4 +104,5 @@ export default function RootLayout({
     </html>
   );
 }
+
 
