@@ -431,10 +431,10 @@ async function inspectCandidate(
 
 export async function POST(request: Request) {
   try {
-    const apiKey =
-      process.env.OPENAI_API_KEY;
+    const serperApiKey =
+      process.env.SERPER_API_KEY;
 
-    if (!apiKey) {
+    if (!serperApiKey) {
       return NextResponse.json(
         {
           success: false,
@@ -463,48 +463,36 @@ export async function POST(request: Request) {
       );
     }
 
-    const prompt = [
-      `Search the live web for recipes for "${query}".`,
-      "Return exactly 5 strong recipe candidates from real recipe pages.",
-      "Prefer established cooking or recipe sources and actual recipe pages rather than category pages, search pages, or general articles.",
-      "Do not invent URLs.",
-      "Return ONLY valid JSON.",
-      "The response must be a JSON array.",
-      "Each item must contain exactly these string fields:",
-      '"title", "url", "source", "description".',
-      "Keep description to one short sentence.",
-      "Do not wrap the JSON in markdown.",
-    ].join(" ");
+    const searchStartedAt =
+      Date.now();
 
-    const openAIResponse = await fetch(
-      "https://api.openai.com/v1/responses",
+    const serperResponse = await fetch(
+      "https://google.serper.dev/search",
       {
         method: "POST",
         headers: {
-          Authorization:
-            `Bearer ${apiKey}`,
+          "X-API-KEY": serperApiKey,
           "Content-Type":
             "application/json",
         },
         body: JSON.stringify({
-          model: "gpt-6.2-astra",
-          tools: [
-            {
-              type: "web_search",
-            },
-          ],
-          input: prompt,
+          q: `${query} recipe`,
+          num: 10,
         }),
+        cache: "no-store",
       }
     );
 
-    if (!openAIResponse.ok) {
+    const searchLatencyMs =
+      Date.now() - searchStartedAt;
+
+    if (!serperResponse.ok) {
       const errorText =
-        await openAIResponse.text();
+        await serperResponse.text();
 
       console.error(
-        "Recipe search OpenAI error:",
-        openAIResponse.status,
+        "Serper recipe search failed:",
+        serperResponse.status,
         errorText
       );
 
@@ -518,20 +506,81 @@ export async function POST(request: Request) {
       );
     }
 
-    const data =
-      (await openAIResponse.json()) as
-        OpenAIResponse;
+    type SerperOrganicResult = {
+      title?: string;
+      link?: string;
+      snippet?: string;
+    };
 
-    const text = getOutputText(data);
+    type SerperResponse = {
+      organic?: SerperOrganicResult[];
+    };
 
-    if (!text) {
-      throw new Error(
-        "Recipe search returned no text."
-      );
-    }
+    const serperData =
+      (await serperResponse.json()) as
+        SerperResponse;
 
-    const rawResults =
-      parseResults(text);
+    const rawResults: RawSearchResult[] =
+      (serperData.organic ?? [])
+        .filter(
+          (
+            item
+          ): item is SerperOrganicResult & {
+            title: string;
+            link: string;
+          } =>
+            typeof item.title === "string" &&
+            item.title.trim().length > 0 &&
+            typeof item.link === "string" &&
+            item.link.trim().length > 0
+        )
+        .map((item) => {
+          let source = "";
+
+          try {
+            source =
+              new URL(item.link).hostname
+                .replace(/^www\./, "");
+          } catch {
+            source = "";
+          }
+
+          return {
+            title: item.title.trim(),
+            url: item.link.trim(),
+            source,
+            description:
+              typeof item.snippet === "string"
+                ? item.snippet.trim()
+                : "",
+          };
+        })
+        .filter((item) => {
+          try {
+            const parsedUrl =
+              new URL(item.url);
+
+            return (
+              parsedUrl.protocol === "http:" ||
+              parsedUrl.protocol === "https:"
+            );
+          } catch {
+            return false;
+          }
+        })
+        .slice(0, 5);
+
+    console.info(
+      "[SEARCH COST]",
+      JSON.stringify({
+        provider: "serper",
+        query,
+        requests: 1,
+        estimatedCostUsd: 0.001,
+        latencyMs: searchLatencyMs,
+        results: rawResults.length,
+      })
+    );
 
     if (rawResults.length === 0) {
       return NextResponse.json(
