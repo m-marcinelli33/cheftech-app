@@ -1,9 +1,12 @@
-import type { NextConfig } from "next";
+﻿import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  devIndicators: false,
+
   experimental: {
     agentFeedback: true,
   },
+
   turbopack: {
     rules: {
       "*.css": {

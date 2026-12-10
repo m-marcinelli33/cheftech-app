@@ -2,20 +2,24 @@
 import Image from "next/image";
 import Link from "next/link";
 import MobileMenu from "./components/MobileMenu";
+import "@fontsource/dm-serif-display/400.css";
+import "@fontsource/caveat/400.css";
+import "@fontsource/caveat/600.css";
+import "@fontsource/caveat-brush";
 import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "SoffrittoTech",
-    template: "%s | SoffrittoTech",
+    default: "Recipe Lab",
+    template: "%s | Recipe Lab",
   },
   description:
-    "Turn recipes into better dishes through cooking, learning, and iteration.",
+    "Cook, taste, adjust, and perfect the recipes worth keeping.",
 
   icons: {
-    icon: "/soffrittotech-logo.png",
-    shortcut: "/soffrittotech-logo.png",
-    apple: "/soffrittotech-logo.png",
+    icon: "/skillet-logo.png",
+    shortcut: "/skillet-logo.png",
+    apple: "/skillet-logo.png",
   },
 };
 
@@ -28,61 +32,58 @@ export default function RootLayout({
     <html lang="en">
       <body>
         <div className="min-h-screen">
-          <header className="sticky top-0 z-50 border-b border-zinc-800 bg-black/90 backdrop-blur-xl">
-            <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-2 md:px-8 md:py-4">
+          <header className="sticky top-0 z-50 border-b border-white/10 bg-[#080808]">
+            <div className="mx-auto flex h-[88px] max-w-7xl items-center justify-between px-5 md:h-[104px] md:px-8">
               <Link
                 href="/"
-                className="group flex items-center gap-3"
+                aria-label="Home"
+                className="flex items-center"
               >
-                <div className="relative h-14 w-32 shrink-0 overflow-hidden md:h-14 md:w-52">
+                <div className="relative h-[70px] w-[82px] md:h-[82px] md:w-[96px]">
                   <Image
-                    src="/soffrittotech-dark.png"
-                    alt="SoffrittoTech"
+                    src="/skillet-logo.png"
+                    alt=""
                     fill
                     priority
-                    sizes="208px"
-                    className="object-contain object-left"
+                    sizes="96px"
+                    className="object-contain"
                   />
                 </div>
-
-                <span className="sr-only">
-                  SoffrittoTech
-                </span>
               </Link>
 
-              <nav className="hidden items-center gap-6 md:flex">
+              <nav className="hidden items-center gap-7 md:flex">
                 <Link
-                  href="/dashboard"
-                  className="text-zinc-400 transition hover:text-white"
+                  href="/grocery"
+                  className="text-sm font-medium text-zinc-400 transition hover:text-white"
                 >
-                  Statistics
+                  Grocery List
                 </Link>
 
                 <Link
                   href="/recipes"
-                  className="text-zinc-400 transition hover:text-white"
+                  className="text-sm font-medium text-zinc-400 transition hover:text-white"
                 >
                   Recipe Lab
                 </Link>
 
                 <Link
-                  href="/import-url"
-                  className="text-zinc-400 transition hover:text-white"
+                  href="/search"
+                  className="text-sm font-medium text-zinc-400 transition hover:text-white"
                 >
-                  Import
+                  Search
                 </Link>
 
                 <Link
                   href="/recipes/new"
-                  className="rounded-xl bg-orange-500 px-4 py-2 font-semibold text-white transition hover:bg-orange-400"
+                  className="border border-white/20 px-5 py-3 text-sm font-semibold text-white transition hover:border-white/50"
                 >
-                  + New Recipe
+                  New Recipe
                 </Link>
 
                 <Link
                   href="/profile"
                   aria-label="Profile"
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-zinc-700 bg-zinc-900 text-sm font-bold transition hover:border-orange-500"
+                  className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/5 text-sm font-bold text-white transition hover:border-white/40"
                 >
                   P
                 </Link>
@@ -92,18 +93,10 @@ export default function RootLayout({
             </div>
           </header>
 
-          <div className="relative">
-            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(251,146,60,0.12),transparent_35%)]" />
-
-            <main className="relative">
-              {children}
-            </main>
-          </div>
+          <main>{children}</main>
         </div>
       </body>
     </html>
   );
 }
-
-
 
