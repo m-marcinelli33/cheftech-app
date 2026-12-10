@@ -1,5 +1,6 @@
 ﻿import { NextResponse } from "next/server";
 import * as cheerio from "cheerio";
+import { calculateParseConfidence } from "@/lib/parse-confidence";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -360,22 +361,12 @@ async function inspectCandidate(
         data["recipeInstructions"]
       );
 
-    // Parse Confidence measures deterministic extraction
-    // reliability only. It does not score recipe quality,
-    // images, descriptions, Chef Notes, or preference.
-    let parseConfidence = 40;
-
-    if (ingredientCount >= 5) {
-      parseConfidence += 30;
-    } else if (ingredientCount > 0) {
-      parseConfidence += 15;
-    }
-
-    if (stepCount >= 3) {
-      parseConfidence += 30;
-    } else if (stepCount > 0) {
-      parseConfidence += 15;
-    }
+    const parseConfidence =
+      calculateParseConfidence({
+        hasRecipeSchema: true,
+        ingredientCount,
+        stepCount,
+      });
 
     return {
       ...result,
@@ -590,4 +581,5 @@ export async function POST(request: Request) {
     );
   }
 }
+
 
