@@ -170,6 +170,349 @@ function getInstructions(value: unknown): string[] {
   return Array.from(new Set(results));
 }
 
+type OpenAIOutputItem = {
+  type?: string;
+  content?: Array<{
+    type?: string;
+    text?: string;
+    refusal?: string;
+  }>;
+};
+
+type OpenAIResponse = {
+  output_text?: string;
+  output?: OpenAIOutputItem[];
+  error?: {
+    message?: string;
+  };
+};
+
+type ChefNotesAnalysis = {
+  notes: string[];
+  confidence: number;
+};
+
+function extractOutputText(
+  response: OpenAIResponse
+): string {
+  if (
+    typeof response.output_text === "string" &&
+    response.output_text.trim()
+  ) {
+    return response.output_text.trim();
+  }
+
+  const textParts: string[] = [];
+
+  for (const outputItem of response.output ?? []) {
+    for (
+      const contentItem of
+      outputItem.content ?? []
+    ) {
+      if (
+        contentItem.type === "output_text" &&
+        typeof contentItem.text === "string"
+      ) {
+        textParts.push(contentItem.text);
+      }
+
+      if (
+        contentItem.type === "refusal" &&
+        typeof contentItem.refusal === "string"
+      ) {
+        throw new Error(contentItem.refusal);
+      }
+    }
+  }
+
+  return textParts.join("\n").trim();
+}
+
+function cleanArticleContent(
+  value: string
+): string {
+  if (!value.trim()) {
+    return "";
+  }
+
+  const $ = cheerio.load(value);
+
+  $(
+    [
+      "script",
+      "style",
+      "noscript",
+      "iframe",
+      "svg",
+      "form",
+      "button",
+      "nav",
+      "footer",
+      "header",
+      "aside",
+      ".advertisement",
+      ".ad",
+      ".social-share",
+      ".newsletter",
+    ].join(",")
+  ).remove();
+
+  return $.root()
+    .text()
+    .replace(/\u00a0/g, " ")
+    .replace(/[ \t]+/g, " ")
+    .replace(/\n\s*\n\s*\n+/g, "\n\n")
+    .trim();
+}
+
+function cleanChefNotes(
+  value: unknown
+): string[] {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+
+  return Array.from(
+    new Set(
+      value
+        .filter(
+          (item): item is string =>
+            typeof item === "string"
+        )
+        .map((item) =>
+          item
+            .replace(/^[\s\-*\u2022\d.)]+/, "")
+            .replace(/\s+/g, " ")
+            .trim()
+        )
+        .filter(Boolean)
+    )
+  ).slice(0, 12);
+}
+
+function calculateAnalysisConfidence(
+  ingredients: string[],
+  steps: string[],
+  articleText: string,
+  chefNotes: string[]
+): number {
+  let score = 0;
+
+  if (ingredients.length >= 5) {
+    score += 25;
+  } else if (ingredients.length > 0) {
+    score += 15;
+  }
+
+  if (steps.length >= 3) {
+    score += 25;
+  } else if (steps.length > 0) {
+    score += 15;
+  }
+
+  const cleanSteps = steps.filter(
+    (step) =>
+      !/[<>]/.test(step) &&
+      !/\b(?:href|class|style)=/i.test(step)
+  );
+
+  if (
+    steps.length > 0 &&
+    cleanSteps.length === steps.length
+  ) {
+    score += 15;
+  }
+
+  if (articleText.length >= 1000) {
+    score += 15;
+  } else if (articleText.length >= 300) {
+    score += 8;
+  }
+
+  if (chefNotes.length >= 5) {
+    score += 20;
+  } else if (chefNotes.length >= 3) {
+    score += 15;
+  } else if (chefNotes.length > 0) {
+    score += 8;
+  }
+
+  return Math.max(
+    0,
+    Math.min(100, Math.round(score))
+  );
+}
+
+async function analyzeChefNotes(
+  articleContent: string,
+  title: string,
+  ingredients: string[],
+  steps: string[]
+): Promise<ChefNotesAnalysis> {
+  const apiKey = process.env.OPENAI_API_KEY;
+  const articleText =
+    cleanArticleContent(articleContent);
+
+  if (!apiKey || articleText.length < 200) {
+    return {
+      notes: [],
+      confidence:
+        calculateAnalysisConfidence(
+          ingredients,
+          steps,
+          articleText,
+          []
+        ),
+    };
+  }
+
+  const limitedArticleText =
+    articleText.slice(0, 18000);
+
+  const prompt = [
+    "You are analyzing a recipe article for practical cooking intelligence.",
+    `Recipe title: ${title || "Untitled recipe"}.`,
+    "Extract the most useful chef notes that help a cook execute the dish successfully.",
+    "Rank notes from most important to least important.",
+    "Prioritize failure prevention, technique, sensory doneness cues, ingredient handling, temperature control, timing, substitutions, make-ahead guidance, storage, reheating, and serving advice.",
+    "Do not summarize the recipe.",
+    "Do not simply repeat ordinary ingredients or instruction steps.",
+    "Do not include personal stories, advertisements, navigation, nutrition claims, or publisher boilerplate.",
+    "Do not invent advice that is not supported by the article.",
+    "Each note must be concise, specific, useful, and understandable on its own.",
+    "Return no more than 12 notes.",
+    "",
+    "Structured ingredients:",
+    JSON.stringify(ingredients),
+    "",
+    "Structured steps:",
+    JSON.stringify(steps),
+    "",
+    "Article:",
+    limitedArticleText,
+  ].join("\n");
+
+  try {
+    const openAIResponse = await fetch(
+      "https://api.openai.com/v1/responses",
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          model: "gpt-4.1-mini",
+          input: [
+            {
+              role: "user",
+              content: [
+                {
+                  type: "input_text",
+                  text: prompt,
+                },
+              ],
+            },
+          ],
+          text: {
+            format: {
+              type: "json_schema",
+              name: "recipe_chef_notes",
+              strict: true,
+              schema: {
+                type: "object",
+                additionalProperties: false,
+                properties: {
+                  notes: {
+                    type: "array",
+                    items: {
+                      type: "string",
+                    },
+                  },
+                },
+                required: ["notes"],
+              },
+            },
+          },
+        }),
+      }
+    );
+
+    const responseBody =
+      (await openAIResponse.json()) as
+        OpenAIResponse;
+
+    if (!openAIResponse.ok) {
+      console.error(
+        "Chef Notes analysis failed:",
+        responseBody
+      );
+
+      return {
+        notes: [],
+        confidence:
+          calculateAnalysisConfidence(
+            ingredients,
+            steps,
+            articleText,
+            []
+          ),
+      };
+    }
+
+    const outputText =
+      extractOutputText(responseBody);
+
+    if (!outputText) {
+      return {
+        notes: [],
+        confidence:
+          calculateAnalysisConfidence(
+            ingredients,
+            steps,
+            articleText,
+            []
+          ),
+      };
+    }
+
+    const parsed: unknown =
+      JSON.parse(outputText);
+
+    const notes =
+      isObject(parsed)
+        ? cleanChefNotes(parsed["notes"])
+        : [];
+
+    return {
+      notes,
+      confidence:
+        calculateAnalysisConfidence(
+          ingredients,
+          steps,
+          articleText,
+          notes
+        ),
+    };
+  } catch (error) {
+    console.error(
+      "Chef Notes processing failed:",
+      error
+    );
+
+    return {
+      notes: [],
+      confidence:
+        calculateAnalysisConfidence(
+          ingredients,
+          steps,
+          articleText,
+          []
+        ),
+    };
+  }
+}
+
 export async function POST(req: Request) {
   try {
     const body = await req.json();
@@ -477,5 +820,6 @@ export async function POST(req: Request) {
     );
   }
 }
+
 
 
