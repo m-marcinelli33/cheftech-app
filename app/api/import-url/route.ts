@@ -194,7 +194,6 @@ type OpenAIResponse = {
 
 type ChefNotesAnalysis = {
   notes: string[];
-  confidence: number;
 };
 
 function extractOutputText(
@@ -413,58 +412,7 @@ function cleanChefNotes(
   ).slice(0, 12);
 }
 
-function calculateAnalysisConfidence(
-  ingredients: string[],
-  steps: string[],
-  articleText: string,
-  chefNotes: string[]
-): number {
-  let score = 0;
 
-  if (ingredients.length >= 5) {
-    score += 25;
-  } else if (ingredients.length > 0) {
-    score += 15;
-  }
-
-  if (steps.length >= 3) {
-    score += 25;
-  } else if (steps.length > 0) {
-    score += 15;
-  }
-
-  const cleanSteps = steps.filter(
-    (step) =>
-      !/[<>]/.test(step) &&
-      !/\b(?:href|class|style)=/i.test(step)
-  );
-
-  if (
-    steps.length > 0 &&
-    cleanSteps.length === steps.length
-  ) {
-    score += 15;
-  }
-
-  if (articleText.length >= 1000) {
-    score += 15;
-  } else if (articleText.length >= 300) {
-    score += 8;
-  }
-
-  if (chefNotes.length >= 5) {
-    score += 20;
-  } else if (chefNotes.length >= 3) {
-    score += 15;
-  } else if (chefNotes.length > 0) {
-    score += 8;
-  }
-
-  return Math.max(
-    0,
-    Math.min(100, Math.round(score))
-  );
-}
 
 async function analyzeChefNotes(
   articleContent: string,
@@ -479,13 +427,6 @@ async function analyzeChefNotes(
   if (!apiKey || articleText.length < 200) {
     return {
       notes: [],
-      confidence:
-        calculateAnalysisConfidence(
-          ingredients,
-          steps,
-          articleText,
-          []
-        ),
     };
   }
 
@@ -608,13 +549,6 @@ async function analyzeChefNotes(
 
       return {
         notes: [],
-        confidence:
-          calculateAnalysisConfidence(
-            ingredients,
-            steps,
-            articleText,
-            []
-          ),
       };
     }
 
@@ -624,13 +558,6 @@ async function analyzeChefNotes(
     if (!outputText) {
       return {
         notes: [],
-        confidence:
-          calculateAnalysisConfidence(
-            ingredients,
-            steps,
-            articleText,
-            []
-          ),
       };
     }
 
@@ -644,13 +571,6 @@ async function analyzeChefNotes(
 
     return {
       notes,
-      confidence:
-        calculateAnalysisConfidence(
-          ingredients,
-          steps,
-          articleText,
-          notes
-        ),
     };
   } catch (error) {
     console.error(
@@ -660,13 +580,6 @@ async function analyzeChefNotes(
 
     return {
       notes: [],
-      confidence:
-        calculateAnalysisConfidence(
-          ingredients,
-          steps,
-          articleText,
-          []
-        ),
     };
   }
 }
@@ -966,8 +879,6 @@ export async function POST(req: Request) {
       steps,
       chefNotes:
         chefNotesAnalysis.notes,
-      analysisConfidence:
-        chefNotesAnalysis.confidence,
       url,
       extraction:
         recipeData !== null
@@ -996,7 +907,4 @@ export async function POST(req: Request) {
     );
   }
 }
-
-
-
 

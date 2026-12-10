@@ -273,7 +273,7 @@ async function inspectCandidate(
 ): Promise<SearchResult> {
   const fallback: SearchResult = {
     ...result,
-    analysisQuality: 25,
+    analysisQuality: 0,
     ingredientCount: 0,
     stepCount: 0,
   };
@@ -335,29 +335,7 @@ async function inspectCandidate(
     );
 
     if (!recipeData) {
-      const hasDescription =
-        Boolean(
-          $('meta[name="description"]')
-            .attr("content")
-            ?.trim()
-        );
-
-      const hasOpenGraphImage =
-        Boolean(
-          $('meta[property="og:image"]')
-            .attr("content")
-            ?.trim()
-        );
-
-      return {
-        ...result,
-        analysisQuality:
-          25 +
-          (hasDescription ? 10 : 0) +
-          (hasOpenGraphImage ? 10 : 0),
-        ingredientCount: 0,
-        stepCount: 0,
-      };
+      return fallback;
     }
 
     const data = recipeData as JsonObject;
@@ -382,39 +360,28 @@ async function inspectCandidate(
         data["recipeInstructions"]
       );
 
-    let quality = 40;
+    // Parse Confidence measures deterministic extraction
+    // reliability only. It does not score recipe quality,
+    // images, descriptions, Chef Notes, or preference.
+    let parseConfidence = 40;
 
     if (ingredientCount >= 5) {
-      quality += 20;
+      parseConfidence += 30;
     } else if (ingredientCount > 0) {
-      quality += 10;
+      parseConfidence += 15;
     }
 
     if (stepCount >= 3) {
-      quality += 20;
+      parseConfidence += 30;
     } else if (stepCount > 0) {
-      quality += 10;
-    }
-
-    const recipeDescription =
-      data["description"];
-
-    if (
-      typeof recipeDescription === "string" &&
-      recipeDescription.trim().length > 0
-    ) {
-      quality += 10;
-    }
-
-    if (hasImage(data["image"])) {
-      quality += 10;
+      parseConfidence += 15;
     }
 
     return {
       ...result,
       analysisQuality: Math.min(
         100,
-        quality
+        parseConfidence
       ),
       ingredientCount,
       stepCount,
@@ -428,7 +395,6 @@ async function inspectCandidate(
     return fallback;
   }
 }
-
 export async function POST(request: Request) {
   try {
     const serperApiKey =
