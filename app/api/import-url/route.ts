@@ -185,6 +185,11 @@ type OpenAIResponse = {
   error?: {
     message?: string;
   };
+  usage?: {
+    input_tokens?: number;
+    output_tokens?: number;
+    total_tokens?: number;
+  };
 };
 
 type ChefNotesAnalysis = {
@@ -263,6 +268,124 @@ function cleanArticleContent(
     .replace(/[ \t]+/g, " ")
     .replace(/\n\s*\n\s*\n+/g, "\n\n")
     .trim();
+}
+
+function buildCulinaryEvidence(
+  articleText: string
+): string {
+  const signalPattern =
+    /\b(?:avoid|careful|crucial|important|key|tip|tips|substitute|substitution|instead|don't|do not|should|texture|temperature|heat|rest|chill|refrigerate|freeze|reheat|store|storage|make ahead|until|look for|prevent|curdle|burn|split|seize|crisp|crispy|tender|golden|brown|browned|emulsify|emulsion|whisk|stir|fold|season|salt|acid|acidity|moisture|dry|overcook|undercook|room temperature|cold|hot|warm|cool|thicken|thin|simmer|boil|bake|roast|fry|saute|sauté|steam|grill|broil)\b/i;
+
+  const lowValuePattern =
+    /\b(?:subscribe|newsletter|advertisement|affiliate|privacy policy|terms of use|copyright|follow us|instagram|facebook|pinterest|nutrition facts|calories|leave a comment|rate this recipe|sign up|shop now)\b/i;
+
+  const paragraphs = articleText
+    .split(/\n{2,}|(?<=[.!?])\s+(?=[A-Z])/)
+    .map((paragraph) =>
+      paragraph
+        .replace(/\s+/g, " ")
+        .trim()
+    )
+    .filter(
+      (paragraph) =>
+        paragraph.length >= 40 &&
+        paragraph.length <= 1200
+    );
+
+  const seen =
+    new Set<string>();
+
+  const ranked = paragraphs
+    .map((paragraph, index) => {
+      const normalized =
+        paragraph.toLowerCase();
+
+      let score = 0;
+
+      const signalMatches =
+        paragraph.match(
+          new RegExp(
+            signalPattern.source,
+            "gi"
+          )
+        );
+
+      score +=
+        (signalMatches?.length ?? 0) * 3;
+
+      if (
+        /\b(?:because|so that|which helps|this helps|the goal|the trick|the secret|best results|for best|be sure|make sure)\b/i.test(
+          paragraph
+        )
+      ) {
+        score += 4;
+      }
+
+      if (
+        /\b\d+\s*(?:minutes?|hours?|degrees?|°[FC]|[FC])\b/i.test(
+          paragraph
+        )
+      ) {
+        score += 2;
+      }
+
+      if (
+        lowValuePattern.test(
+          paragraph
+        )
+      ) {
+        score -= 10;
+      }
+
+      return {
+        paragraph,
+        normalized,
+        score,
+        index,
+      };
+    })
+    .filter((item) => {
+      if (item.score <= 0) {
+        return false;
+      }
+
+      if (seen.has(item.normalized)) {
+        return false;
+      }
+
+      seen.add(item.normalized);
+      return true;
+    })
+    .sort(
+      (a, b) =>
+        b.score - a.score ||
+        a.index - b.index
+    );
+
+  const selected: string[] = [];
+  let totalLength = 0;
+
+  for (const item of ranked) {
+    if (
+      totalLength +
+        item.paragraph.length +
+        2 >
+      8000
+    ) {
+      continue;
+    }
+
+    selected.push(item.paragraph);
+
+    totalLength +=
+      item.paragraph.length + 2;
+  }
+
+  if (selected.length > 0) {
+    return selected.join("\n\n");
+  }
+
+  return articleText.slice(0, 5000);
 }
 
 function cleanChefNotes(
@@ -366,8 +489,8 @@ async function analyzeChefNotes(
     };
   }
 
-  const limitedArticleText =
-    articleText.slice(0, 18000);
+  const culinaryEvidence =
+    buildCulinaryEvidence(articleText);
 
   const prompt = [
     "You are analyzing a recipe article for practical cooking intelligence.",
@@ -389,10 +512,12 @@ async function analyzeChefNotes(
     JSON.stringify(steps),
     "",
     "Article:",
-    limitedArticleText,
+    culinaryEvidence,
   ].join("\n");
 
   try {
+    const aiStartedAt = Date.now();
+
     const openAIResponse = await fetch(
       "https://api.openai.com/v1/responses",
       {
@@ -441,6 +566,39 @@ async function analyzeChefNotes(
     const responseBody =
       (await openAIResponse.json()) as
         OpenAIResponse;
+
+    const aiLatencyMs =
+      Date.now() - aiStartedAt;
+
+    const inputTokens =
+      responseBody.usage?.input_tokens ?? 0;
+
+    const outputTokens =
+      responseBody.usage?.output_tokens ?? 0;
+
+    const totalTokens =
+      responseBody.usage?.total_tokens ??
+      inputTokens + outputTokens;
+
+    const estimatedCostUsd =
+      (inputTokens / 1_000_000) * 0.10 +
+      (outputTokens / 1_000_000) * 0.50;
+
+    console.info(
+      "[AI COST] Chef Notes",
+      JSON.stringify({
+        provider: "openai",
+        model: "gpt-6-luna",
+        inputTokens,
+        outputTokens,
+        totalTokens,
+        latencyMs: aiLatencyMs,
+        estimatedCostUsd:
+          Number(estimatedCostUsd.toFixed(6)),
+        evidenceCharacters:
+          culinaryEvidence.length,
+      })
+    );
 
     if (!openAIResponse.ok) {
       console.error(
@@ -668,6 +826,7 @@ export async function POST(req: Request) {
     let articleTitle = "";
     let articleDescription = "";
     let articleImage = "";
+    let articleContent = "";
 
     try {
       const article =
@@ -690,6 +849,11 @@ export async function POST(req: Request) {
         articleImage =
           typeof article.image === "string"
             ? article.image.trim()
+            : "";
+
+        articleContent =
+          typeof article.content === "string"
+            ? article.content.trim()
             : "";
       }
     } catch (error) {
@@ -785,6 +949,14 @@ export async function POST(req: Request) {
       )
     );
 
+    const chefNotesAnalysis =
+      await analyzeChefNotes(
+        articleContent,
+        title,
+        ingredients,
+        steps
+      );
+
     return NextResponse.json({
       success: true,
       title,
@@ -792,6 +964,10 @@ export async function POST(req: Request) {
       description,
       ingredients,
       steps,
+      chefNotes:
+        chefNotesAnalysis.notes,
+      analysisConfidence:
+        chefNotesAnalysis.confidence,
       url,
       extraction:
         recipeData !== null
