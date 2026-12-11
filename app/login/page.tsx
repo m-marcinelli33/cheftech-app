@@ -233,43 +233,43 @@ export default function LoginPage() {
     providerLoading !== null;
 
   return (
-    <main className="mx-auto flex min-h-[calc(100vh-80px)] max-w-6xl items-center px-4 py-10 text-white md:px-8">
-      <div className="grid w-full overflow-hidden rounded-[2rem] border border-white/10 bg-zinc-950 shadow-2xl lg:grid-cols-[0.9fr_1.1fr]">
-        <section className="relative hidden overflow-hidden border-r border-white/10 bg-gradient-to-br from-orange-950/70 via-zinc-950 to-black p-12 lg:flex lg:flex-col lg:justify-between">
-          <div className="absolute -left-28 -top-28 h-80 w-80 rounded-full bg-orange-500/15 blur-3xl" />
+    <main className="mx-auto flex min-h-[calc(100vh-80px)] max-w-6xl items-center px-4 py-10 text-[var(--ivory)] md:px-8">
+      <div className="grid w-full overflow-hidden border border-[var(--border)] bg-[var(--background-deep)] shadow-2xl lg:grid-cols-[0.9fr_1.1fr]">
+        <section className="relative hidden overflow-hidden border-r border-[var(--border)] bg-gradient-to-br from-[var(--surface-raised)] via-[var(--background)] to-[var(--background-deep)] p-12 lg:flex lg:flex-col lg:justify-between">
+          <div className="absolute -left-28 -top-28 h-80 w-80 rounded-full bg-[var(--primary-soft)] blur-3xl" />
 
           <div className="relative">
             <div className="mb-8 flex items-center gap-4">
               <div className="h-16 w-16 overflow-hidden rounded-2xl">
                 <img
-                  src="/soffrittotech-dark.png"
-                  alt="SoffrittoTech"
+                  src="/modern-monsu-logo.png"
+                  alt="Modern Monsù"
                   className="h-full w-full object-cover"
                 />
               </div>
 
               <div>
-                <div className="text-2xl font-bold">
-                  ST
+                <div className="mm-display text-2xl">
+                  Modern Monsù
                 </div>
 
-                <div className="mt-1 text-xs font-bold uppercase tracking-[0.25em] text-orange-400">
-                  Culinary Lab
+                <div className="mt-1 mm-label">
+                  Create • Refine • Master
                 </div>
               </div>
             </div>
 
-            <h1 className="max-w-xl text-6xl font-bold leading-[0.95] tracking-tight">
-              Cook.
+            <h1 className="mm-display max-w-xl text-6xl leading-[0.95]">
+              Create.
               <br />
-              Learn.
+              Refine.
               <br />
-              <span className="text-orange-400">
-                Improve.
+              <span className="text-[var(--gold)]">
+                Master.
               </span>
             </h1>
 
-            <p className="mt-7 max-w-lg text-lg leading-8 text-zinc-400">
+            <p className="mt-7 max-w-lg text-lg leading-8 text-[var(--muted)]">
               Build your personal recipe
               lab, capture every cook, and
               turn good dishes into great
@@ -277,8 +277,8 @@ export default function LoginPage() {
             </p>
           </div>
 
-          <div className="relative mt-12 text-sm text-zinc-600">
-            Sign in once. Keep cooking.
+          <div className="relative mt-12 text-sm text-[var(--subtle)]">
+            Tradition preserved. Craft still evolving.
           </div>
         </section>
 
@@ -288,33 +288,33 @@ export default function LoginPage() {
               <div className="flex items-center gap-3">
                 <div className="h-12 w-12 overflow-hidden rounded-xl">
                   <img
-                    src="/soffrittotech-dark.png"
-                    alt="SoffrittoTech"
+                    src="/modern-monsu-logo.png"
+                    alt="Modern Monsù"
                     className="h-full w-full object-cover"
                   />
                 </div>
 
                 <div>
-                  <div className="text-xl font-bold">
-                    ST
+                  <div className="mm-display text-xl">
+                    Modern Monsù
                   </div>
 
-                  <div className="text-[10px] font-bold uppercase tracking-[0.22em] text-orange-400">
-                    Culinary Lab
+                  <div className="text-[10px] font-bold uppercase tracking-[0.22em] text-[var(--gold)]">
+                    Create • Refine • Master
                   </div>
                 </div>
               </div>
             </div>
 
-            <p className="text-xs font-bold uppercase tracking-[0.25em] text-orange-400">
+            <p className="mm-label">
               Welcome
             </p>
 
-            <h2 className="mt-2 text-4xl font-bold tracking-tight">
+            <h2 className="mm-display mt-2 text-4xl text-[var(--ivory)]">
               Get cooking fast.
             </h2>
 
-            <p className="mt-3 leading-7 text-zinc-400">
+            <p className="mt-3 leading-7 text-[var(--muted)]">
               Choose the quickest way
               into your SoffrittoTech account.
             </p>
@@ -344,7 +344,7 @@ export default function LoginPage() {
                   loginWithMicrosoft
                 }
                 disabled={busy}
-                className="flex w-full items-center justify-center gap-3 rounded-xl border border-white/15 bg-zinc-900 px-5 py-4 font-bold text-white transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex w-full items-center justify-center gap-3 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-5 py-4 font-bold text-white transition hover:bg-[var(--surface-raised)] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <span className="grid grid-cols-2 gap-[2px]">
                   <span className="h-2.5 w-2.5 bg-[#f25022]" />
@@ -361,16 +361,16 @@ export default function LoginPage() {
             </div>
 
             <div className="my-8 flex items-center gap-4">
-              <div className="h-px flex-1 bg-zinc-800" />
+              <div className="h-px flex-1 bg-[var(--border)]" />
 
-              <span className="text-xs font-semibold uppercase tracking-[0.18em] text-zinc-600">
+              <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--subtle)]">
                 or use email
               </span>
 
-              <div className="h-px flex-1 bg-zinc-800" />
+              <div className="h-px flex-1 bg-[var(--border)]" />
             </div>
 
-            <div className="mb-6 grid grid-cols-2 rounded-xl bg-zinc-900 p-1">
+            <div className="mb-6 grid grid-cols-2 rounded-xl bg-[var(--surface)] p-1">
               <button
                 type="button"
                 onClick={() => {
@@ -381,8 +381,8 @@ export default function LoginPage() {
                 }}
                 className={`rounded-lg px-4 py-3 text-sm font-bold transition ${
                   mode === "signin"
-                    ? "bg-zinc-700 text-white"
-                    : "text-zinc-500 hover:text-zinc-300"
+                    ? "bg-[var(--gold)] text-[var(--ink)]"
+                    : "text-[var(--subtle)] hover:text-[var(--ivory-deep)]"
                 }`}
               >
                 Sign In
@@ -398,8 +398,8 @@ export default function LoginPage() {
                 }}
                 className={`rounded-lg px-4 py-3 text-sm font-bold transition ${
                   mode === "signup"
-                    ? "bg-zinc-700 text-white"
-                    : "text-zinc-500 hover:text-zinc-300"
+                    ? "bg-[var(--gold)] text-[var(--ink)]"
+                    : "text-[var(--subtle)] hover:text-[var(--ivory-deep)]"
                 }`}
               >
                 Create Account
@@ -415,7 +415,7 @@ export default function LoginPage() {
               <div>
                 <label
                   htmlFor="email"
-                  className="mb-2 block text-sm font-semibold text-zinc-400"
+                  className="mb-2 block text-sm font-semibold text-[var(--muted)]"
                 >
                   Email
                 </label>
@@ -433,14 +433,14 @@ export default function LoginPage() {
                     )
                   }
                   placeholder="you@example.com"
-                  className="w-full rounded-xl border border-zinc-700 bg-zinc-900 p-4 outline-none transition focus:border-orange-500"
+                  className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] p-4 outline-none transition focus:border-[var(--gold)]"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="password"
-                  className="mb-2 block text-sm font-semibold text-zinc-400"
+                  className="mb-2 block text-sm font-semibold text-[var(--muted)]"
                 >
                   Password
                 </label>
@@ -467,7 +467,7 @@ export default function LoginPage() {
                       ? "At least 8 characters"
                       : "Your password"
                   }
-                  className="w-full rounded-xl border border-zinc-700 bg-zinc-900 p-4 outline-none transition focus:border-orange-500"
+                  className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] p-4 outline-none transition focus:border-[var(--gold)]"
                 />
               </div>
 
@@ -486,7 +486,7 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={busy}
-                className="w-full rounded-xl bg-orange-500 px-6 py-4 font-bold transition hover:bg-orange-400 disabled:cursor-not-allowed disabled:opacity-50"
+                className="mm-button-primary w-full px-6 py-4 transition disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {loading
                   ? mode ===
@@ -500,7 +500,7 @@ export default function LoginPage() {
               </button>
             </form>
 
-            <p className="mt-6 text-center text-xs leading-6 text-zinc-600">
+            <p className="mt-6 text-center text-xs leading-6 text-[var(--subtle)]">
               Your session stays signed in
               on this device until you sign
               out or the session is otherwise
@@ -512,5 +512,6 @@ export default function LoginPage() {
     </main>
   );
 }
+
 
 
