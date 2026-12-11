@@ -274,32 +274,32 @@ export default function ImportUrlPage() {
       : 0;
 
   return (
-    <main className="mx-auto max-w-7xl px-8 py-12 text-white">
-      <div className="mb-10">
-        <h1 className="text-6xl font-bold">
+    <main className="mx-auto max-w-7xl px-4 py-6 text-[var(--ivory)] sm:px-6 md:px-8 md:py-12">
+      <div className="mb-8">
+        <button type="button" onClick={() => router.push("/")} className="mb-6 inline-flex min-h-11 items-center border border-[var(--border)] bg-[var(--primary-soft)] px-4 text-sm font-semibold text-[var(--gold-light)] transition hover:border-[var(--gold)]">Back to Modern Monsù</button><h1 className="mm-display text-4xl leading-tight text-[var(--ivory)] md:text-6xl">
           Import From URL
         </h1>
 
-        <p className="mt-4 text-zinc-400">
+        <p className="mt-4 text-[var(--muted)]">
           Turn any recipe article into a
           structured SoffrittoTech recipe.
         </p>
       </div>
 
-      <div className="rounded-3xl border border-zinc-800 bg-zinc-900 p-8">
+      <div className="mm-surface p-5 md:p-8">
         <input
           value={url}
           onChange={(e) =>
             setUrl(e.target.value)
           }
           placeholder="https://..."
-          className="mb-6 w-full rounded-xl border border-zinc-700 bg-zinc-800 p-4"
+          className="mb-6 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface-raised)] p-4"
         />
 
         <button
           onClick={importRecipe}
           disabled={loading}
-          className="rounded-xl bg-orange-500 px-6 py-4 font-semibold disabled:opacity-60"
+          className="rounded-xl bg-[var(--gold)] px-6 py-4 font-semibold disabled:opacity-60"
         >
           {loading
             ? "Analyzing Recipe..."
@@ -310,7 +310,7 @@ export default function ImportUrlPage() {
       {recipe?.success && (
         <>
           {recipe.image && (
-            <div className="mt-8 overflow-hidden rounded-3xl border border-zinc-800">
+            <div className="mt-8 overflow-hidden rounded-3xl border border-[var(--border)]">
               <img
                 src={recipe.image}
                 alt={recipe.title}
@@ -320,31 +320,31 @@ export default function ImportUrlPage() {
           )}
 
           <div className="mt-8 rounded-3xl border border-green-700 bg-green-950/20 p-8">
-            <h2 className="mb-4 text-4xl font-bold">
-              SoffrittoTech Analysis Complete
+            <h2 className="mm-display mb-4 text-3xl text-[var(--ivory)] md:text-4xl">
+              Modern Monsù Analysis Complete
             </h2>
 
             <div className="text-7xl font-bold text-green-400">
               {confidence}%
             </div>
 
-            <p className="mt-2 text-zinc-400">
+            <p className="mt-2 text-[var(--muted)]">
               Import Confidence
             </p>
           </div>
 
-          <div className="mt-8 rounded-3xl border border-zinc-800 bg-zinc-900 p-8">
-            <h2 className="mb-4 text-5xl font-bold">
+          <div className="mt-8 mm-surface p-5 md:p-8">
+            <h2 className="mm-display mb-4 text-4xl text-[var(--ivory)] md:text-5xl">
               {recipe.title}
             </h2>
 
-            <p className="text-zinc-400">
+            <p className="text-[var(--muted)]">
               {recipe.description}
             </p>
           </div>
 
-          <div className="mt-8 rounded-3xl border border-zinc-800 bg-zinc-900 p-8">
-            <h3 className="mb-4 text-3xl font-bold">
+          <div className="mt-8 mm-surface p-5 md:p-8">
+            <h3 className="mm-display mb-4 text-3xl text-[var(--ivory)]">
               Chef Notes
             </h3>
 
@@ -356,13 +356,13 @@ export default function ImportUrlPage() {
                 )
               }
               placeholder="Tips, lessons learned, improvements..."
-              className="min-h-[150px] w-full rounded-xl border border-zinc-700 bg-zinc-800 p-4"
+              className="min-h-[150px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface-raised)] p-4"
             />
           </div>
 
           <div className="mt-8 grid gap-8 lg:grid-cols-2">
-            <div className="rounded-3xl border border-zinc-800 bg-zinc-900 p-8">
-              <h3 className="mb-6 text-3xl font-bold">
+            <div className="mm-surface p-5 md:p-8">
+              <h3 className="mm-display mb-6 text-3xl text-[var(--ivory)]">
                 Ingredients
               </h3>
 
@@ -374,7 +374,7 @@ export default function ImportUrlPage() {
                   ) => (
                     <div
                       key={index}
-                      className="flex items-center justify-between rounded-xl bg-zinc-800 p-4"
+                      className="flex items-center justify-between rounded-xl bg-[var(--surface-raised)] p-4"
                     >
                       <input
                         value={
@@ -386,7 +386,7 @@ export default function ImportUrlPage() {
                             e.target.value
                           )
                         }
-                        className="mr-3 flex-1 rounded-lg border border-zinc-700 bg-zinc-900 p-3"
+                        className="mr-3 flex-1 rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] p-3"
                       />
 
                       <button
@@ -407,15 +407,15 @@ export default function ImportUrlPage() {
                   onClick={
                     addIngredient
                   }
-                  className="w-full rounded-xl bg-orange-500 px-4 py-3 font-semibold"
+                  className="w-full rounded-xl bg-[var(--gold)] px-4 py-3 font-semibold"
                 >
                   + Add Ingredient
                 </button>
               </div>
             </div>
 
-            <div className="rounded-3xl border border-zinc-800 bg-zinc-900 p-8">
-              <h3 className="mb-6 text-3xl font-bold">
+            <div className="mm-surface p-5 md:p-8">
+              <h3 className="mm-display mb-6 text-3xl text-[var(--ivory)]">
                 Instructions
               </h3>
 
@@ -427,10 +427,10 @@ export default function ImportUrlPage() {
                   ) => (
                     <div
                       key={index}
-                      className="rounded-xl bg-zinc-800 p-4"
+                      className="rounded-xl bg-[var(--surface-raised)] p-4"
                     >
                       <div className="mb-3 flex items-center justify-between">
-                        <div className="font-bold text-orange-400">
+                        <div className="font-bold text-[var(--gold)]">
                           Step{" "}
                           {index + 1}
                         </div>
@@ -455,7 +455,7 @@ export default function ImportUrlPage() {
                             e.target.value
                           )
                         }
-                        className="min-h-[120px] w-full rounded-xl border border-zinc-700 bg-zinc-900 p-3"
+                        className="min-h-[120px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] p-3"
                       />
                     </div>
                   )
@@ -463,7 +463,7 @@ export default function ImportUrlPage() {
 
                 <button
                   onClick={addStep}
-                  className="w-full rounded-xl bg-orange-500 px-4 py-3 font-semibold"
+                  className="w-full rounded-xl bg-[var(--gold)] px-4 py-3 font-semibold"
                 >
                   + Add Step
                 </button>
@@ -489,4 +489,5 @@ export default function ImportUrlPage() {
     </main>
   );
 }
+
 

@@ -65,7 +65,7 @@ export default function LoginPage() {
       typeof window ===
       "undefined"
     ) {
-      return "https://soffrittotech.com";
+      return "https://modernmonsu.com";
     }
 
     return window.location.origin;
@@ -85,6 +85,9 @@ export default function LoginPage() {
             options: {
               redirectTo:
                 getRedirectUrl(),
+              queryParams: {
+                prompt: "select_account",
+              },
             },
           });
 
@@ -270,10 +273,10 @@ export default function LoginPage() {
             </h1>
 
             <p className="mt-7 max-w-lg text-lg leading-8 text-[var(--muted)]">
-              Build your personal recipe
-              lab, capture every cook, and
-              turn good dishes into great
-              ones.
+              Build your repertoire, learn
+              from every cook, and turn
+              recipes into dishes that are
+              unmistakably your own.
             </p>
           </div>
 
@@ -316,7 +319,7 @@ export default function LoginPage() {
 
             <p className="mt-3 leading-7 text-[var(--muted)]">
               Choose the quickest way
-              into your SoffrittoTech account.
+              into your Modern Monsù kitchen.
             </p>
 
             <div className="mt-8 space-y-3">
@@ -512,6 +515,8 @@ export default function LoginPage() {
     </main>
   );
 }
+
+
 
 
 
