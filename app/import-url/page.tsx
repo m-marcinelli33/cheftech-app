@@ -282,7 +282,7 @@ export default function ImportUrlPage() {
 
         <p className="mt-4 text-[var(--muted)]">
           Turn any recipe article into a
-          structured SoffrittoTech recipe.
+          structured recipe ready to refine in Modern Monsù.
         </p>
       </div>
 

@@ -674,7 +674,7 @@ export async function POST(req: Request) {
           {
             success: false,
             error:
-              "This recipe site isn't allowing SoffrittoTech to retrieve the page automatically.",
+              "This recipe site isn't allowing Modern Monsù to retrieve the page automatically.",
           },
           { status: 422 }
         );
@@ -907,4 +907,5 @@ export async function POST(req: Request) {
     );
   }
 }
+
 

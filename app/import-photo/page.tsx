@@ -551,7 +551,7 @@ export default function ImportPhotosPage() {
             screenshots, recipe cards,
             handwritten recipes, or
             multiple photos of the same
-            recipe. SoffrittoTech will turn
+            recipe. Modern Monsù will turn
             them into an editable recipe.
           </p>
         </div>
@@ -600,7 +600,7 @@ export default function ImportPhotosPage() {
             <p className="mt-2 max-w-md text-sm leading-6 text-zinc-500">
               Clear, straight-on photos
               with readable text will give
-              SoffrittoTech the best result.
+              Modern Monsù the best result.
             </p>
           </div>
         ) : (
@@ -705,7 +705,7 @@ export default function ImportPhotosPage() {
           </h2>
 
           <p className="mt-2 text-zinc-400">
-            SoffrittoTech is combining the
+            Modern Monsù is combining the
             selected pages and structuring
             the ingredients and
             instructions.
@@ -739,7 +739,7 @@ export default function ImportPhotosPage() {
               <p className="mt-4 text-sm leading-6 text-zinc-500">
                 Review the parsed recipe
                 before saving. Anything
-                SoffrittoTech could not read
+                Modern Monsù could not read
                 confidently will appear
                 below.
               </p>
@@ -1068,4 +1068,5 @@ export default function ImportPhotosPage() {
     </main>
   );
 }
+
 

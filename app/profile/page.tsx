@@ -48,7 +48,7 @@ export default function ProfilePage() {
         user.email,
         {
           redirectTo:
-            "https://soffrittotech.com/reset-password",
+            "https://modernmonsu.com/reset-password",
         }
       );
 
@@ -159,3 +159,4 @@ export default function ProfilePage() {
     </main>
   );
 }
+
