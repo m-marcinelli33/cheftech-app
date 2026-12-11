@@ -195,7 +195,7 @@ export default function EditRecipePage() {
 
   if (loading) {
     return (
-      <main className="p-10 text-white">
+      <main className="p-10 text-[var(--ivory)]">
         Loading recipe...
       </main>
     );
@@ -203,13 +203,13 @@ export default function EditRecipePage() {
 
   if (notFound) {
     return (
-      <main className="mx-auto max-w-5xl px-4 py-10 text-white md:px-8">
-        <div className="rounded-3xl border border-zinc-800 bg-zinc-900 p-8">
-          <h1 className="text-3xl font-bold">
+      <main className="mx-auto max-w-5xl px-4 py-10 text-[var(--ivory)] md:px-8">
+        <div className="mm-surface-raised border p-8">
+          <h1 className="mm-display text-3xl">
             Recipe Not Found
           </h1>
 
-          <p className="mt-3 text-zinc-400">
+          <p className="mt-3 text-[var(--muted)]">
             This recipe does not exist or does
             not belong to the signed-in account.
           </p>
@@ -219,7 +219,7 @@ export default function EditRecipePage() {
             onClick={() =>
               router.push("/recipes")
             }
-            className="mt-6 rounded-xl bg-orange-500 px-5 py-3 font-semibold text-white"
+            className="mt-6 mm-button-primary px-5 py-3"
           >
             Back to Recipe Lab
           </button>
@@ -230,9 +230,9 @@ export default function EditRecipePage() {
 
   if (loadError) {
     return (
-      <main className="mx-auto max-w-5xl px-4 py-10 text-white md:px-8">
+      <main className="mx-auto max-w-5xl px-4 py-10 text-[var(--ivory)] md:px-8">
         <div className="rounded-3xl border border-red-500/30 bg-red-500/10 p-8">
-          <h1 className="text-3xl font-bold">
+          <h1 className="mm-display text-3xl">
             Recipe Could Not Be Loaded
           </h1>
 
@@ -245,14 +245,14 @@ export default function EditRecipePage() {
   }
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-6 text-white md:px-8 md:py-12">
-      <h1 className="mb-8 text-4xl font-bold">
+    <main className="mx-auto max-w-5xl px-4 py-6 text-[var(--ivory)] md:px-8 md:py-12">
+      <h1 className="mm-display mb-2 text-4xl text-[var(--ivory)] md:text-5xl">
         Edit Recipe
       </h1>
 
-      <div className="space-y-6 rounded-3xl border border-zinc-800 bg-zinc-900 p-6">
+      <div className="mm-surface-raised space-y-6 p-6 md:p-8">
         <div>
-          <label className="mb-2 block text-sm text-zinc-400">
+          <label className="mb-2 block text-sm text-[var(--muted)]">
             Title
           </label>
 
@@ -261,12 +261,12 @@ export default function EditRecipePage() {
             onChange={(event) =>
               setTitle(event.target.value)
             }
-            className="w-full rounded-xl border border-zinc-700 bg-zinc-800 p-4"
+            className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] p-4"
           />
         </div>
 
         <div>
-          <label className="mb-2 block text-sm text-zinc-400">
+          <label className="mb-2 block text-sm text-[var(--muted)]">
             Description
           </label>
 
@@ -278,12 +278,12 @@ export default function EditRecipePage() {
                 event.target.value
               )
             }
-            className="w-full rounded-xl border border-zinc-700 bg-zinc-800 p-4"
+            className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] p-4"
           />
         </div>
 
         <div>
-          <label className="mb-2 block text-sm text-zinc-400">
+          <label className="mb-2 block text-sm text-[var(--muted)]">
             Status
           </label>
 
@@ -292,7 +292,7 @@ export default function EditRecipePage() {
             onChange={(event) =>
               setStatus(event.target.value)
             }
-            className="w-full rounded-xl border border-zinc-700 bg-zinc-800 p-4"
+            className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] p-4"
           >
             <option value="future">
               Future
@@ -309,7 +309,7 @@ export default function EditRecipePage() {
         </div>
 
         <div>
-          <label className="mb-2 block text-sm text-zinc-400">
+          <label className="mb-2 block text-sm text-[var(--muted)]">
             Chef Notes
           </label>
 
@@ -321,7 +321,7 @@ export default function EditRecipePage() {
                 event.target.value
               )
             }
-            className="w-full rounded-xl border border-zinc-700 bg-zinc-800 p-4"
+            className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] p-4"
           />
         </div>
 
@@ -330,7 +330,7 @@ export default function EditRecipePage() {
             type="button"
             onClick={saveRecipe}
             disabled={saving}
-            className="rounded-xl bg-orange-500 px-6 py-4 font-semibold transition hover:bg-orange-400 disabled:cursor-not-allowed disabled:opacity-60"
+            className="mm-button-primary px-6 py-4 transition disabled:cursor-not-allowed disabled:opacity-60"
           >
             {saving
               ? "Saving..."
@@ -345,7 +345,7 @@ export default function EditRecipePage() {
               )
             }
             disabled={saving}
-            className="rounded-xl border border-zinc-700 px-6 py-4 transition hover:border-zinc-500 disabled:cursor-not-allowed disabled:opacity-60"
+            className="mm-button-secondary px-6 py-4 transition disabled:cursor-not-allowed disabled:opacity-60"
           >
             Cancel
           </button>
@@ -354,4 +354,5 @@ export default function EditRecipePage() {
     </main>
   );
 }
+
 

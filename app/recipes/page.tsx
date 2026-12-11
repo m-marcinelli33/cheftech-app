@@ -33,48 +33,48 @@ function getAccentStyles(
 ) {
   if (accent === "yellow") {
     return {
-      border: "border-yellow-500/20",
-      headerBorder: "border-yellow-500/20",
-      iconBackground: "bg-yellow-500/10",
-      iconText: "text-yellow-300",
-      title: "text-yellow-300",
+      border: "border-[var(--border)]",
+      headerBorder: "border-[var(--border)]",
+      iconBackground: "bg-[var(--primary-soft)]",
+      iconText: "text-[var(--gold-light)]",
+      title: "text-[var(--gold-light)]",
       count:
-        "border-yellow-500/20 bg-yellow-500/10 text-yellow-300",
+        "border-[var(--border-strong)] bg-[var(--primary-soft)] text-[var(--gold-light)]",
       line:
-        "bg-gradient-to-r from-yellow-500 via-yellow-400/40 to-transparent",
-      cardHover: "hover:border-yellow-500/50",
-      emptyBorder: "border-yellow-500/20",
+        "bg-gradient-to-r from-[var(--gold)] via-[var(--gold-dark)] to-transparent",
+      cardHover: "hover:border-[var(--gold)]",
+      emptyBorder: "border-[var(--border)]",
     };
   }
 
   if (accent === "green") {
     return {
-      border: "border-green-500/20",
-      headerBorder: "border-green-500/20",
-      iconBackground: "bg-green-500/10",
-      iconText: "text-green-300",
-      title: "text-green-300",
+      border: "border-[var(--border)]",
+      headerBorder: "border-[var(--border)]",
+      iconBackground: "bg-[rgba(199,164,88,0.08)]",
+      iconText: "text-[var(--ivory)]",
+      title: "text-[var(--ivory)]",
       count:
-        "border-green-500/20 bg-green-500/10 text-green-300",
+        "border-[var(--border-strong)] bg-[var(--primary-soft)] text-[var(--ivory)]",
       line:
-        "bg-gradient-to-r from-green-500 via-green-400/40 to-transparent",
-      cardHover: "hover:border-green-500/50",
-      emptyBorder: "border-green-500/20",
+        "bg-gradient-to-r from-[var(--gold-light)] via-[var(--gold-dark)] to-transparent",
+      cardHover: "hover:border-[var(--gold-light)]",
+      emptyBorder: "border-[var(--border)]",
     };
   }
 
   return {
-    border: "border-blue-500/20",
-    headerBorder: "border-blue-500/20",
-    iconBackground: "bg-blue-500/10",
-    iconText: "text-blue-300",
-    title: "text-blue-300",
+    border: "border-[var(--border)]",
+    headerBorder: "border-[var(--border)]",
+    iconBackground: "bg-[rgba(199,164,88,0.07)]",
+    iconText: "text-[var(--muted)]",
+    title: "text-[var(--muted)]",
     count:
-      "border-blue-500/20 bg-blue-500/10 text-blue-300",
+      "border-[var(--border-strong)] bg-[rgba(199,164,88,0.07)] text-[var(--muted)]",
     line:
-      "bg-gradient-to-r from-blue-500 via-blue-400/40 to-transparent",
-    cardHover: "hover:border-blue-500/50",
-    emptyBorder: "border-blue-500/20",
+      "bg-gradient-to-r from-[var(--gold-dark)] via-[var(--gold)] to-transparent",
+    cardHover: "hover:border-[var(--gold-dark)]",
+    emptyBorder: "border-[var(--border)]",
   };
 }
 
@@ -87,7 +87,7 @@ function getSourceLabel(recipe: Recipe) {
     return recipe.source_name;
   }
 
-  return "ST Recipe";
+  return "Modern Monsù Recipe";
 }
 
 function RecipeCard({
@@ -102,9 +102,9 @@ function RecipeCard({
   return (
     <Link
       href={`/recipes/${recipe.id}`}
-      className={`group block overflow-hidden rounded-3xl border border-white/10 bg-zinc-950 transition duration-300 hover:-translate-y-1 ${styles.cardHover}`}
+      className={`group block overflow-hidden border border-[var(--border)] bg-[var(--surface)] transition duration-300 hover:-translate-y-1 ${styles.cardHover}`}
     >
-      <div className="relative h-48 overflow-hidden bg-gradient-to-br from-zinc-800 via-zinc-900 to-black">
+      <div className="relative h-48 overflow-hidden bg-gradient-to-br from-[var(--surface-raised)] via-[var(--surface)] to-[var(--background-deep)]">
         {recipe.image_url ? (
           <img
             src={recipe.image_url}
@@ -113,7 +113,7 @@ function RecipeCard({
           />
         ) : (
           <div className="flex h-full items-center justify-center">
-            <div className="flex h-20 w-20 items-center justify-center rounded-full border border-white/10 bg-white/5 text-4xl">
+            <div className="flex h-20 w-20 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--primary-soft)] text-4xl">
               🍽️
             </div>
           </div>
@@ -122,12 +122,12 @@ function RecipeCard({
         <div className="absolute inset-0 bg-gradient-to-t from-black via-black/10 to-transparent" />
 
         <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4">
-          <span className="rounded-full border border-white/10 bg-black/70 px-3 py-1.5 text-xs font-semibold text-zinc-200 backdrop-blur-md">
+          <span className="rounded-full border border-[var(--border)] bg-[var(--background-deep)]/85 px-3 py-1.5 text-xs font-semibold text-[var(--ivory-deep)] backdrop-blur-md">
             {getSourceLabel(recipe)}
           </span>
 
           <span
-            className={`flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-black/70 ${styles.iconText} backdrop-blur-md transition group-hover:translate-x-1`}
+            className={`flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--background-deep)]/85 ${styles.iconText} backdrop-blur-md transition group-hover:translate-x-1`}
           >
             →
           </span>
@@ -135,21 +135,21 @@ function RecipeCard({
       </div>
 
       <div className="p-5">
-        <h3 className="line-clamp-2 text-xl font-bold leading-tight text-white">
+        <h3 className="line-clamp-2 text-xl font-bold leading-tight text-[var(--ivory)]">
           {recipe.title || "Untitled Recipe"}
         </h3>
 
-        <p className="mt-3 line-clamp-3 min-h-[72px] text-sm leading-6 text-zinc-400">
+        <p className="mt-3 line-clamp-3 min-h-[72px] text-sm leading-6 text-[var(--muted)]">
           {recipe.description ||
             "No description provided yet."}
         </p>
 
-        <div className="mt-5 flex items-center justify-between border-t border-white/10 pt-4">
-          <span className="text-sm font-bold text-orange-400">
+        <div className="mt-5 flex items-center justify-between border-t border-[var(--border)] pt-4">
+          <span className="text-sm font-bold text-[var(--gold)]">
             Open Recipe
           </span>
 
-          <span className="text-xs font-medium uppercase tracking-[0.16em] text-zinc-600 transition group-hover:text-zinc-400">
+          <span className="text-xs font-medium uppercase tracking-[0.16em] text-[var(--subtle)] transition group-hover:text-[var(--muted)]">
             View details
           </span>
         </div>
@@ -172,7 +172,7 @@ function PipelineColumn({
 
   return (
     <section
-      className={`relative overflow-hidden rounded-[2rem] border bg-zinc-900/80 ${styles.border}`}
+      className={`relative overflow-hidden border bg-[var(--surface)] ${styles.border}`}
     >
       <div
         className={`absolute inset-x-0 top-0 h-px ${styles.line}`}
@@ -184,7 +184,7 @@ function PipelineColumn({
         <div className="flex items-start justify-between gap-4">
           <div className="flex gap-4">
             <div
-              className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${styles.iconBackground} text-2xl`}
+              className={`flex h-12 w-12 shrink-0 items-center justify-center ${styles.iconBackground} text-2xl`}
             >
               {icon}
             </div>
@@ -196,14 +196,14 @@ function PipelineColumn({
                 {title}
               </h2>
 
-              <p className="mt-1 text-sm leading-6 text-zinc-500">
+              <p className="mt-1 text-sm leading-6 text-[var(--subtle)]">
                 {description}
               </p>
             </div>
           </div>
 
           <div
-            className={`flex min-w-10 items-center justify-center rounded-full border px-3 py-1.5 text-sm font-bold ${styles.count}`}
+            className={`flex min-w-10 items-center justify-center border px-3 py-1.5 text-sm font-bold ${styles.count}`}
           >
             {count}
           </div>
@@ -223,25 +223,25 @@ function PipelineColumn({
           </div>
         ) : (
           <div
-            className={`flex min-h-[280px] flex-col items-center justify-center rounded-3xl border border-dashed bg-black/20 p-8 text-center md:min-h-[450px] ${styles.emptyBorder}`}
+            className={`flex min-h-[280px] flex-col items-center justify-center border border-dashed bg-[var(--background-deep)]/35 p-8 text-center md:min-h-[450px] ${styles.emptyBorder}`}
           >
             <div
-              className={`flex h-16 w-16 items-center justify-center rounded-2xl ${styles.iconBackground} text-3xl`}
+              className={`flex h-16 w-16 items-center justify-center ${styles.iconBackground} text-3xl`}
             >
               {icon}
             </div>
 
-            <h3 className="mt-5 text-xl font-bold text-white">
+            <h3 className="mt-5 text-xl font-bold text-[var(--ivory)]">
               {emptyTitle}
             </h3>
 
-            <p className="mt-3 max-w-xs text-sm leading-6 text-zinc-500">
+            <p className="mt-3 max-w-xs text-sm leading-6 text-[var(--subtle)]">
               {emptyDescription}
             </p>
 
             <Link
               href="/recipes/new"
-              className="mt-6 inline-flex rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-semibold text-zinc-300 transition hover:border-orange-500/40 hover:text-white"
+              className="mt-6 inline-flex border border-[var(--border)] bg-[var(--primary-soft)] px-4 py-2.5 text-sm font-semibold text-zinc-300 transition hover:border-[var(--gold)] hover:text-[var(--ivory)]"
             >
               Add a Recipe
             </Link>
@@ -368,13 +368,13 @@ export default function RecipesPage() {
 
   if (loading) {
     return (
-      <main className="min-h-screen text-white">
+      <main className="min-h-screen">
         <div className="mx-auto max-w-[1800px] px-4 py-6 md:px-8 md:py-10">
-          <div className="rounded-[2rem] border border-white/10 bg-zinc-950 p-10 text-center">
-            <p className="text-lg font-semibold text-white">
+          <div className="mm-surface border p-10 text-center p-10 text-center">
+            <p className="text-lg font-semibold text-[var(--ivory)]">
               Loading Recipe Lab...
             </p>
-            <p className="mt-2 text-sm text-zinc-500">
+            <p className="mt-2 text-sm text-[var(--subtle)]">
               Loading your recipes.
             </p>
           </div>
@@ -384,25 +384,25 @@ export default function RecipesPage() {
   }
 
   return (
-    <main className="min-h-screen text-white">
+    <main className="min-h-screen">
       <div className="mx-auto max-w-[1800px] px-4 py-6 md:px-8 md:py-10">
-        <section className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-gradient-to-br from-orange-950/40 via-zinc-950 to-black">
-          <div className="absolute -right-32 -top-32 h-96 w-96 rounded-full bg-orange-500/10 blur-3xl" />
+        <section className="relative overflow-hidden rounded-[2rem] border border-[var(--border)] bg-gradient-to-br from-orange-950/40 via-zinc-950 to-black">
+          <div className="absolute -right-32 -top-32 h-96 w-96 rounded-full bg-[var(--primary-soft)] blur-3xl" />
 
-          <div className="absolute -bottom-48 left-1/3 h-96 w-96 rounded-full bg-blue-500/5 blur-3xl" />
+          <div className="absolute -bottom-48 left-1/3 h-96 w-96 rounded-full bg-[rgba(199,164,88,0.04)] blur-3xl" />
 
           <div className="relative grid gap-8 p-7 md:p-10 lg:grid-cols-[1fr_auto] lg:items-end lg:p-12">
             <div>
-              <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-orange-500/20 bg-orange-500/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.25em] text-orange-300">
-                <span className="h-2 w-2 rounded-full bg-orange-400" />
+              <div className="mm-label mb-5 inline-flex items-center gap-2 border border-[var(--border)] bg-[var(--primary-soft)] px-4 py-2">
+                <span className="h-2 w-2 rounded-full bg-[var(--gold)]" />
                 Culinary Development
               </div>
 
-              <h1 className="text-5xl font-bold tracking-tight md:text-7xl">
+              <h1 className="mm-display text-5xl leading-none text-[var(--ivory)] md:text-7xl">
                 Recipe Lab
               </h1>
 
-              <p className="mt-5 max-w-3xl text-lg leading-8 text-zinc-400 md:text-xl">
+              <p className="mt-5 max-w-3xl text-lg leading-8 text-[var(--muted)] md:text-xl">
                 Move every dish from an initial idea to a recipe you
                 can execute with confidence.
               </p>
@@ -410,21 +410,21 @@ export default function RecipesPage() {
               <div className="mt-8 flex flex-wrap gap-3">
                 <Link
                   href="/recipes/new"
-                  className="inline-flex items-center justify-center rounded-2xl bg-orange-500 px-6 py-4 font-bold text-white transition hover:bg-orange-400"
+                  className="mm-button-primary inline-flex items-center justify-center px-6 py-4 transition"
                 >
                   + New Recipe
                 </Link>
 
                 <Link
                   href="/import-url"
-                  className="inline-flex items-center justify-center rounded-2xl border border-white/15 bg-white/5 px-6 py-4 font-bold text-white transition hover:bg-white/10"
+                  className="mm-button-secondary inline-flex items-center justify-center px-6 py-4 font-bold transition"
                 >
                   Import From URL
                 </Link>
 
                 <Link
                   href="/"
-                  className="inline-flex items-center justify-center rounded-2xl px-5 py-4 font-semibold text-zinc-400 transition hover:text-white"
+                  className="inline-flex items-center justify-center px-5 py-4 font-semibold text-[var(--muted)] transition hover:text-[var(--gold-light)]"
                 >
                   ← Dashboard
                 </Link>
@@ -432,32 +432,32 @@ export default function RecipesPage() {
             </div>
 
             <div className="grid grid-cols-3 gap-3 md:gap-4">
-              <div className="min-w-24 rounded-2xl border border-white/10 bg-black/30 p-4 text-center backdrop-blur-md md:min-w-32 md:p-5">
-                <div className="text-3xl font-bold text-white md:text-4xl">
+              <div className="min-w-24 rounded-2xl border border-[var(--border)] bg-black/30 p-4 text-center backdrop-blur-md md:min-w-32 md:p-5">
+                <div className="text-3xl font-bold text-[var(--ivory)] md:text-4xl">
                   {totalRecipes}
                 </div>
 
-                <div className="mt-1 text-xs uppercase tracking-[0.14em] text-zinc-500">
+                <div className="mt-1 text-xs uppercase tracking-[0.14em] text-[var(--subtle)]">
                   Total
                 </div>
               </div>
 
-              <div className="min-w-24 rounded-2xl border border-yellow-500/20 bg-yellow-500/5 p-4 text-center backdrop-blur-md md:min-w-32 md:p-5">
-                <div className="text-3xl font-bold text-yellow-300 md:text-4xl">
+              <div className="min-w-24 border border-[var(--border)] bg-[var(--primary-soft)] p-4 text-center backdrop-blur-md md:min-w-32 md:p-5">
+                <div className="text-3xl font-bold text-[var(--gold-light)] md:text-4xl">
                   {activeRecipes}
                 </div>
 
-                <div className="mt-1 text-xs uppercase tracking-[0.14em] text-zinc-500">
+                <div className="mt-1 text-xs uppercase tracking-[0.14em] text-[var(--subtle)]">
                   Active
                 </div>
               </div>
 
-              <div className="min-w-24 rounded-2xl border border-green-500/20 bg-green-500/5 p-4 text-center backdrop-blur-md md:min-w-32 md:p-5">
-                <div className="text-3xl font-bold text-green-300 md:text-4xl">
+              <div className="min-w-24 border border-[var(--border)] bg-[rgba(244,238,223,0.035)] p-4 text-center backdrop-blur-md md:min-w-32 md:p-5">
+                <div className="text-3xl font-bold text-[var(--ivory)] md:text-4xl">
                   {completionRate}%
                 </div>
 
-                <div className="mt-1 text-xs uppercase tracking-[0.14em] text-zinc-500">
+                <div className="mt-1 text-xs uppercase tracking-[0.14em] text-[var(--subtle)]">
                   Perfected
                 </div>
               </div>
@@ -466,8 +466,8 @@ export default function RecipesPage() {
         </section>
 
         {loadError && (
-          <div className="mt-6 rounded-2xl border border-red-500/30 bg-red-500/10 p-5 text-red-200">
-            SoffrittoTech could not load the Recipe Lab. Refresh the page
+          <div className="mt-6 border border-red-400/30 bg-red-950/30 p-5 text-red-200">
+            Modern Monsù could not load the Recipe Lab. Refresh the page
             and try again.
           </div>
         )}
@@ -475,16 +475,16 @@ export default function RecipesPage() {
         <section className="mt-8">
           <div className="mb-5 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.25em] text-orange-400">
+              <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[var(--gold)]">
                 Development Pipeline
               </p>
 
-              <h2 className="mt-2 text-3xl font-bold tracking-tight md:text-4xl">
+              <h2 className="mt-2 mm-display text-3xl text-[var(--ivory)] md:text-4xl">
                 Move the work forward
               </h2>
             </div>
 
-            <p className="max-w-xl text-sm leading-6 text-zinc-500 md:text-right">
+            <p className="max-w-xl text-sm leading-6 text-[var(--subtle)] md:text-right">
               Open any recipe to edit the details, record a cook
               session, and advance the dish through its development
               stage.
@@ -527,18 +527,18 @@ export default function RecipesPage() {
           </div>
         </section>
 
-        <section className="mt-8 rounded-[2rem] border border-white/10 bg-gradient-to-r from-zinc-900 via-zinc-950 to-black p-6 md:p-8">
+        <section className="mt-8 rounded-[2rem] border border-[var(--border)] bg-gradient-to-r from-zinc-900 via-zinc-950 to-black p-6 md:p-8">
           <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.25em] text-orange-400">
+              <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[var(--gold)]">
                 Add to the Lab
               </p>
 
-              <h2 className="mt-2 text-2xl font-bold md:text-3xl">
+              <h2 className="mt-2 mm-display text-2xl text-[var(--ivory)] md:text-3xl">
                 Bring in the next dish
               </h2>
 
-              <p className="mt-2 max-w-2xl text-sm leading-6 text-zinc-400">
+              <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--muted)]">
                 Import a structured recipe from the web or start from
                 a blank page with your own concept.
               </p>
@@ -547,14 +547,14 @@ export default function RecipesPage() {
             <div className="flex flex-col gap-3 sm:flex-row">
               <Link
                 href="/import-url"
-                className="inline-flex items-center justify-center rounded-xl border border-orange-500/30 bg-orange-500/10 px-5 py-3 font-semibold text-orange-300 transition hover:bg-orange-500/20"
+                className="mm-button-secondary inline-flex items-center justify-center px-5 py-3 font-semibold transition"
               >
                 🔗 Import URL
               </Link>
 
               <Link
                 href="/recipes/new"
-                className="inline-flex items-center justify-center rounded-xl bg-orange-500 px-5 py-3 font-semibold text-white transition hover:bg-orange-400"
+                className="mm-button-primary inline-flex items-center justify-center px-5 py-3 font-semibold transition"
               >
                 + Create Manually
               </Link>
@@ -565,6 +565,7 @@ export default function RecipesPage() {
     </main>
   );
 }
+
 
 
 

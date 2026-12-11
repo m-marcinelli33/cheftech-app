@@ -183,19 +183,19 @@ export default function RecipePage() {
   if (notFound) {
     return (
       <main className="mx-auto max-w-4xl px-4 py-10 text-white md:px-8">
-        <div className="rounded-3xl border border-zinc-800 bg-zinc-900 p-8">
-          <h1 className="text-3xl font-bold">
+        <div className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-8">
+          <h1 className="mm-display text-3xl">
             Recipe Not Found
           </h1>
 
-          <p className="mt-3 text-zinc-400">
+          <p className="mt-3 text-[var(--muted)]">
             This recipe does not exist or does
             not belong to the signed-in account.
           </p>
 
           <Link
             href="/recipes"
-            className="mt-6 inline-flex rounded-xl bg-orange-500 px-5 py-3 font-semibold text-white transition hover:bg-orange-400"
+            className="mt-6 inline-flex rounded-xl bg-[var(--gold)] px-5 py-3 font-semibold text-white transition hover:bg-[var(--gold-light)]"
           >
             Back to Recipe Lab
           </Link>
@@ -208,7 +208,7 @@ export default function RecipePage() {
     return (
       <main className="mx-auto max-w-4xl px-4 py-10 text-white md:px-8">
         <div className="rounded-3xl border border-red-500/30 bg-red-500/10 p-8">
-          <h1 className="text-3xl font-bold">
+          <h1 className="mm-display text-3xl">
             Recipe Could Not Be Loaded
           </h1>
 
@@ -218,7 +218,7 @@ export default function RecipePage() {
 
           <Link
             href="/recipes"
-            className="mt-6 inline-flex rounded-xl bg-orange-500 px-5 py-3 font-semibold text-white transition hover:bg-orange-400"
+            className="mt-6 inline-flex rounded-xl bg-[var(--gold)] px-5 py-3 font-semibold text-white transition hover:bg-[var(--gold-light)]"
           >
             Back to Recipe Lab
           </Link>
@@ -246,16 +246,16 @@ export default function RecipePage() {
     <main className="mx-auto max-w-7xl px-4 py-6 text-white md:px-8 md:py-12">
       <Link
         href="/recipes"
-        className="mb-4 inline-flex text-sm text-orange-400 md:mb-6 md:text-base"
+        className="mb-4 inline-flex text-sm text-[var(--gold)] md:mb-6 md:text-base"
       >
-        â† Back To Recipe Lab
+        Back To Recipe Lab
       </Link>
 
       <div
         className={`relative mb-8 overflow-hidden rounded-3xl border ${
           isPerfected
-            ? "border-green-500/40"
-            : "border-zinc-800"
+            ? "border-[var(--gold)]"
+            : "border-[var(--border)]"
         }`}
       >
         {heroImage ? (
@@ -270,10 +270,10 @@ export default function RecipePage() {
 
             {isPerfected && (
               <div className="absolute right-4 top-4 md:right-8 md:top-8">
-                <div className="relative h-24 w-24 overflow-hidden rounded-3xl border border-green-400/30 bg-black/80 shadow-2xl backdrop-blur-xl md:h-36 md:w-36">
+                <div className="relative h-24 w-24 overflow-hidden rounded-3xl border border-[var(--border-strong)] bg-black/80 shadow-2xl backdrop-blur-xl md:h-36 md:w-36">
                   <Image
-                    src="/soffrittotech-logo.png"
-                    alt="SoffrittoTech Perfected"
+                    src="/modern-monsu-logo.png"
+                    alt="Modern Monsù Perfected"
                     fill
                     priority
                     sizes="144px"
@@ -281,35 +281,35 @@ export default function RecipePage() {
                   />
                 </div>
 
-                <div className="mx-auto -mt-3 w-fit rounded-full border border-green-400/30 bg-green-950 px-4 py-1.5 text-center text-xs font-bold uppercase tracking-[0.16em] text-green-300 shadow-xl">
-                  SoffrittoTech Perfected
+                <div className="mx-auto -mt-3 w-fit rounded-full border border-[var(--border-strong)] bg-[var(--background-deep)] px-4 py-1.5 text-center text-xs font-bold uppercase tracking-[0.16em] text-[var(--gold-light)] shadow-xl">
+                  Modern Monsù Perfected
                 </div>
               </div>
             )}
 
             <div className="absolute bottom-0 left-0 right-0 p-4 md:p-10">
-              <h1 className="max-w-4xl text-3xl font-bold leading-tight md:text-6xl">
+              <h1 className="max-w-4xl mm-display text-3xl leading-tight text-[var(--ivory)] md:text-6xl">
                 {recipe.title}
               </h1>
 
               <div className="mt-3 flex flex-wrap gap-2 md:mt-4 md:gap-3">
                 {recipe.status ===
                   "future" && (
-                  <span className="rounded-full border border-blue-500/20 bg-blue-900/40 px-4 py-2 text-blue-300 backdrop-blur-md">
-                    ðŸ’¡ Future Dish
+                  <span className="rounded-full border border-[var(--border)] bg-[rgba(199,164,88,0.07)] px-4 py-2 text-[var(--muted)] backdrop-blur-md">
+                    Future Dish
                   </span>
                 )}
 
                 {recipe.status ===
                   "in_progress" && (
-                  <span className="rounded-full border border-yellow-500/20 bg-yellow-900/40 px-4 py-2 text-yellow-300 backdrop-blur-md">
-                    ðŸ§ª In Progress
+                  <span className="rounded-full border border-[var(--border)] bg-[var(--primary-soft)] px-4 py-2 text-[var(--gold-light)] backdrop-blur-md">
+                    In Progress
                   </span>
                 )}
 
                 {isPerfected && (
-                  <span className="rounded-full border border-green-500/30 bg-green-900/40 px-4 py-2 font-semibold text-green-300 backdrop-blur-md">
-                    ðŸ† Perfected
+                  <span className="rounded-full border border-[var(--border-strong)] bg-[var(--primary-soft)] px-4 py-2 font-semibold text-[var(--gold-light)] backdrop-blur-md">
+                    Perfected
                   </span>
                 )}
               </div>
@@ -317,35 +317,35 @@ export default function RecipePage() {
               <div className="mt-4 flex flex-wrap gap-3">
                 <Link
                   href={`/recipes/${id}/edit`}
-                  className="rounded-xl bg-orange-500 px-4 py-3 font-semibold transition hover:bg-orange-400"
+                  className="mm-button-primary px-4 py-3 transition hover:bg-[var(--gold-light)]"
                 >
-                  âœï¸ Edit Recipe
+                  Edit Recipe
                 </Link>
 
                 <Link
                   href={`/recipes/${id}/new-session`}
-                  className="rounded-xl border border-zinc-700 bg-black/30 px-4 py-3 transition hover:border-orange-500/50"
+                  className="mm-button-secondary px-4 py-3 transition"
                 >
-                  ðŸ“ˆ Record Session
+                  Record Session
                 </Link>
 
                 <Link
                   href={`/recipes/${id}/delete`}
                   className="rounded-xl bg-red-600 px-4 py-3 font-semibold transition hover:bg-red-500"
                 >
-                  ðŸ—‘ Delete Recipe
+                  Delete Recipe
                 </Link>
               </div>
             </div>
           </>
         ) : (
-          <div className="relative flex h-[360px] items-center justify-center bg-gradient-to-br from-orange-950/40 via-zinc-900 to-black md:h-[420px]">
+          <div className="relative flex h-[360px] items-center justify-center bg-gradient-to-br from-[var(--surface-raised)] via-[var(--surface)] to-[var(--background-deep)] md:h-[420px]">
             {isPerfected ? (
               <div className="text-center">
-                <div className="relative mx-auto h-40 w-40 overflow-hidden rounded-3xl border border-green-400/30 bg-black/50 shadow-2xl">
+                <div className="relative mx-auto h-40 w-40 overflow-hidden rounded-3xl border border-[var(--border-strong)] bg-black/50 shadow-2xl">
                   <Image
-                    src="/soffrittotech-logo.png"
-                    alt="SoffrittoTech Perfected"
+                    src="/modern-monsu-logo.png"
+                    alt="Modern Monsù Perfected"
                     fill
                     priority
                     sizes="160px"
@@ -353,45 +353,45 @@ export default function RecipePage() {
                   />
                 </div>
 
-                <div className="mt-5 text-sm font-bold uppercase tracking-[0.2em] text-green-300">
-                  SoffrittoTech Perfected
+                <div className="mt-5 text-sm font-bold uppercase tracking-[0.2em] text-[var(--gold-light)]">
+                  Modern Monsù Perfected
                 </div>
               </div>
             ) : (
               <div className="text-center">
                 <div className="text-7xl">
-                  ðŸ”—
+                  Imported Recipe
                 </div>
 
-                <p className="mt-4 text-zinc-500">
+                <p className="mt-4 text-[var(--subtle)]">
                   Imported From Website
                 </p>
               </div>
             )}
 
             <div className="absolute bottom-0 left-0 right-0 p-4 md:p-10">
-              <h1 className="max-w-4xl text-3xl font-bold leading-tight md:text-6xl">
+              <h1 className="max-w-4xl mm-display text-3xl leading-tight text-[var(--ivory)] md:text-6xl">
                 {recipe.title}
               </h1>
 
               <div className="mt-3 flex flex-wrap gap-2">
                 {recipe.status ===
                   "future" && (
-                  <span className="rounded-full bg-blue-900/30 px-4 py-2 text-blue-300">
-                    ðŸ’¡ Future Dish
+                  <span className="rounded-full bg-[rgba(199,164,88,0.07)] px-4 py-2 text-[var(--muted)]">
+                    Future Dish
                   </span>
                 )}
 
                 {recipe.status ===
                   "in_progress" && (
-                  <span className="rounded-full bg-yellow-900/30 px-4 py-2 text-yellow-300">
-                    ðŸ§ª In Progress
+                  <span className="rounded-full bg-[var(--primary-soft)] px-4 py-2 text-[var(--gold-light)]">
+                    In Progress
                   </span>
                 )}
 
                 {isPerfected && (
-                  <span className="rounded-full bg-green-900/30 px-4 py-2 text-green-300">
-                    ðŸ† Perfected
+                  <span className="rounded-full bg-[var(--primary-soft)] px-4 py-2 text-[var(--gold-light)]">
+                    Perfected
                   </span>
                 )}
               </div>
@@ -399,23 +399,23 @@ export default function RecipePage() {
               <div className="mt-4 flex flex-wrap gap-3">
                 <Link
                   href={`/recipes/${id}/edit`}
-                  className="rounded-xl bg-orange-500 px-4 py-3 font-semibold"
+                  className="mm-button-primary px-4 py-3"
                 >
-                  âœï¸ Edit Recipe
+                  Edit Recipe
                 </Link>
 
                 <Link
                   href={`/recipes/${id}/new-session`}
-                  className="rounded-xl border border-zinc-700 px-4 py-3"
+                  className="rounded-xl border border-[var(--border-strong)] px-4 py-3"
                 >
-                  ðŸ“ˆ Record Session
+                  Record Session
                 </Link>
 
                 <Link
                   href={`/recipes/${id}/delete`}
                   className="rounded-xl bg-red-600 px-4 py-3 font-semibold"
                 >
-                  ðŸ—‘ Delete Recipe
+                  Delete Recipe
                 </Link>
               </div>
             </div>
@@ -424,11 +424,11 @@ export default function RecipePage() {
       </div>
 
       {isPerfected && (
-        <div className="mb-6 rounded-3xl border border-green-500/20 bg-gradient-to-r from-green-950/30 via-zinc-900 to-zinc-950 p-5 md:mb-10 md:p-7">
+        <div className="mb-6 rounded-3xl border border-[var(--border)] bg-gradient-to-r from-[var(--primary-soft)] via-[var(--surface)] to-[var(--background-deep)] p-5 md:mb-10 md:p-7">
           <div className="flex items-center gap-4">
-            <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl border border-green-500/20 bg-black md:h-20 md:w-20">
+            <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl border border-[var(--border)] bg-black md:h-20 md:w-20">
               <Image
-                src="/soffrittotech-logo.png"
+                src="/modern-monsu-logo.png"
                 alt=""
                 fill
                 sizes="80px"
@@ -437,15 +437,15 @@ export default function RecipePage() {
             </div>
 
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.22em] text-green-400">
-                SoffrittoTech Perfected
+              <p className="text-xs font-bold uppercase tracking-[0.22em] text-[var(--gold)]">
+                Modern Monsù Perfected
               </p>
 
-              <h2 className="mt-1 text-xl font-bold md:text-2xl">
+              <h2 className="mt-1 mm-display text-xl text-[var(--ivory)] md:text-2xl">
                 This dish earned its mark.
               </h2>
 
-              <p className="mt-1 text-sm leading-6 text-zinc-400">
+              <p className="mt-1 text-sm leading-6 text-[var(--muted)]">
                 Developed, tested, and promoted
                 to the perfected collection.
               </p>
@@ -454,15 +454,15 @@ export default function RecipePage() {
         </div>
       )}
 
-      <div className="mb-6 rounded-3xl border border-zinc-800 bg-zinc-900 p-5 md:mb-10 md:p-10">
-        <p className="max-w-4xl text-base text-zinc-400 md:text-xl">
+      <div className="mb-6 rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-5 md:mb-10 md:p-10">
+        <p className="max-w-4xl text-base text-[var(--muted)] md:text-xl">
           {recipe.description ||
             "No description provided yet."}
         </p>
 
         {recipe.source_url && (
-          <div className="mt-8 rounded-2xl border border-zinc-700 p-4">
-            <p className="mb-2 text-sm text-zinc-500">
+          <div className="mt-8 rounded-2xl border border-[var(--border-strong)] p-4">
+            <p className="mb-2 text-sm text-[var(--subtle)]">
               Source
             </p>
 
@@ -470,7 +470,7 @@ export default function RecipePage() {
               href={recipe.source_url}
               target="_blank"
               rel="noreferrer"
-              className="break-all text-orange-400"
+              className="break-all text-[var(--gold)]"
             >
               {recipe.source_url}
             </a>
@@ -479,8 +479,8 @@ export default function RecipePage() {
       </div>
 
       <div className="mb-6 grid gap-6 md:mb-10 md:gap-8 lg:grid-cols-2">
-        <div className="rounded-3xl border border-zinc-800 bg-zinc-900 p-5 md:p-8">
-          <h2 className="mb-6 text-3xl font-bold">
+        <div className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-5 md:p-8">
+          <h2 className="mb-6 mm-display text-3xl">
             Ingredients
           </h2>
 
@@ -489,7 +489,7 @@ export default function RecipePage() {
               (ingredient) => (
                 <div
                   key={ingredient.id}
-                  className="rounded-xl bg-zinc-800 p-4"
+                  className="rounded-xl bg-[var(--surface-raised)] p-4"
                 >
                   {ingredient.ingredient}
                 </div>
@@ -498,8 +498,8 @@ export default function RecipePage() {
           </div>
         </div>
 
-        <div className="rounded-3xl border border-zinc-800 bg-zinc-900 p-5 md:p-8">
-          <h2 className="mb-4 text-2xl font-bold md:mb-6 md:text-3xl">
+        <div className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-5 md:p-8">
+          <h2 className="mb-4 mm-display text-2xl md:mb-6 md:text-3xl">
             Instructions
           </h2>
 
@@ -507,9 +507,9 @@ export default function RecipePage() {
             {steps?.map((step) => (
               <div
                 key={step.id}
-                className="rounded-xl bg-zinc-800 p-4"
+                className="rounded-xl bg-[var(--surface-raised)] p-4"
               >
-                <div className="mb-2 font-bold text-orange-400">
+                <div className="mb-2 font-bold text-[var(--gold)]">
                   Step{" "}
                   {step.step_number}
                 </div>
@@ -522,33 +522,33 @@ export default function RecipePage() {
       </div>
 
       <div className="mb-10 grid gap-4 md:grid-cols-3 md:gap-6">
-        <div className="rounded-3xl border border-zinc-800 bg-zinc-900 p-6">
-          <p className="text-zinc-400">
+        <div className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6">
+          <p className="text-[var(--muted)]">
             Total Sessions
           </p>
 
-          <p className="mt-2 text-3xl font-bold md:text-5xl">
+          <p className="mt-2 mm-display text-3xl md:text-5xl">
             {sessions?.length ?? 0}
           </p>
         </div>
 
-        <div className="rounded-3xl border border-zinc-800 bg-zinc-900 p-6">
-          <p className="text-zinc-400">
+        <div className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6">
+          <p className="text-[var(--muted)]">
             Ingredients
           </p>
 
-          <p className="mt-2 text-3xl font-bold md:text-5xl">
+          <p className="mt-2 mm-display text-3xl md:text-5xl">
             {ingredients?.length ??
               0}
           </p>
         </div>
 
-        <div className="rounded-3xl border border-zinc-800 bg-zinc-900 p-6">
-          <p className="text-zinc-400">
+        <div className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6">
+          <p className="text-[var(--muted)]">
             Steps
           </p>
 
-          <p className="mt-2 text-3xl font-bold md:text-5xl">
+          <p className="mt-2 mm-display text-3xl md:text-5xl">
             {steps?.length ?? 0}
           </p>
         </div>
@@ -556,6 +556,7 @@ export default function RecipePage() {
     </main>
   );
 }
+
 
 
 

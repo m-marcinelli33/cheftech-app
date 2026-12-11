@@ -757,12 +757,12 @@ export default function SearchPage() {
     <main
       className={
         isEmptyState
-          ? "min-h-[calc(100svh-88px)] bg-[#f2eee4] text-[#1d1b19] md:min-h-[calc(100vh-104px)]"
+          ? "min-h-[calc(100svh-88px)] bg-[#eee5d3] text-[#142234] md:min-h-[calc(100vh-104px)]"
           : "mx-auto min-h-[calc(100vh-88px)] w-full max-w-4xl px-5 pb-24 pt-8 text-[var(--foreground)] sm:px-8 sm:pt-12"
       }
     >
       {isEmptyState ? (
-        <section className="relative min-h-[calc(100svh-88px)] overflow-hidden bg-[#f2eee4] sm:min-h-[920px] md:min-h-[calc(100vh-104px)] md:min-h-[calc(100vh-104px)]">
+        <section className="relative min-h-[calc(100svh-88px)] overflow-hidden bg-[#eee5d3] sm:min-h-[920px] md:min-h-[calc(100vh-104px)] md:min-h-[calc(100vh-104px)]">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 opacity-[0.32]"
@@ -777,7 +777,7 @@ export default function SearchPage() {
           <div className="relative z-20 mx-auto min-h-[850px] w-full max-w-6xl px-5 pt-5 sm:min-h-[920px] md:px-10 md:pt-8">
             <div className="flex items-start justify-between gap-5">
               <p
-                className="max-w-[8rem] -rotate-2 text-[1.4rem] leading-[0.86] text-[#28231f] md:max-w-[11rem] md:text-[1.8rem]"
+                className="max-w-[8rem] -rotate-2 text-[1.4rem] leading-[0.86] text-[#142234] md:max-w-[11rem] md:text-[1.8rem]"
                 style={{
                   fontFamily:
                     '"Caveat", cursive',
@@ -790,7 +790,7 @@ export default function SearchPage() {
                 happens
                 <br />
                 here.
-                <span className="mt-1 block h-[2px] w-12 -rotate-3 bg-[#28231f]" />
+                <span className="mt-1 block h-[2px] w-12 -rotate-3 bg-[#142234]" />
               </p>
 
               <div className="max-w-[9.5rem] rotate-1 text-[#403a35] md:max-w-[13rem]">
@@ -853,14 +853,14 @@ export default function SearchPage() {
 
                   <span
                     aria-hidden="true"
-                    className="absolute left-[-3%] top-[51%] h-[5px] w-[108%] -rotate-3 rounded-full bg-[#743246] md:h-[8px]"
+                    className="absolute left-[-3%] top-[51%] h-[5px] w-[108%] -rotate-3 rounded-full bg-[#9b7b3f] md:h-[8px]"
                   />
                 </span>
               </h1>
 
               <div className="relative -mt-3 ml-[4.1rem] w-fit md:-mt-6 md:ml-[8rem]">
                 <span
-                  className="relative z-10 block -rotate-3 text-[3.65rem] leading-[0.82] text-[#743246] md:text-[6rem]"
+                  className="relative z-10 block -rotate-3 text-[3.65rem] leading-[0.82] text-[#9b7b3f] md:text-[6rem]"
                   style={{
                     fontFamily:
                       '"Caveat Brush", "Caveat", cursive',
@@ -871,12 +871,12 @@ export default function SearchPage() {
 
                 <span
                   aria-hidden="true"
-                  className="ml-3 mt-1 block h-[3px] w-[92%] rotate-[-2deg] rounded-full bg-[#743246] md:h-[4px]"
+                  className="ml-3 mt-1 block h-[3px] w-[92%] rotate-[-2deg] rounded-full bg-[#9b7b3f] md:h-[4px]"
                 />
 
                 <span
                   aria-hidden="true"
-                  className="ml-1 mt-1 block h-[2px] w-[98%] rotate-[1deg] rounded-full bg-[#743246] md:h-[3px]"
+                  className="ml-1 mt-1 block h-[2px] w-[98%] rotate-[1deg] rounded-full bg-[#9b7b3f] md:h-[3px]"
                 />
               </div>
 
@@ -891,7 +891,7 @@ export default function SearchPage() {
                   Search recipes
                 </label>
 
-                <div className="flex min-h-[3.5rem] border-2 border-[#27231f] bg-[#f7f3ea] shadow-[5px_6px_0_rgba(39,35,31,0.13)] md:min-h-[4.1rem]">
+                <div className="flex min-h-[3.5rem] border-2 border-[#142234] bg-[#f4eedf] shadow-[5px_6px_0_rgba(39,35,31,0.13)] md:min-h-[4.1rem]">
                   <input
                     id="recipe-search"
                     value={query}
@@ -904,13 +904,13 @@ export default function SearchPage() {
                     disabled={searching}
                     autoComplete="off"
                     enterKeyHint="search"
-                    className="min-w-0 flex-1 bg-transparent px-4 text-[1.05rem] font-medium text-[#1d1b19] outline-none placeholder:text-[#746c64] md:px-5 md:text-xl"
+                    className="min-w-0 flex-1 bg-transparent px-4 text-[1.05rem] font-medium text-[#142234] outline-none placeholder:text-[#7b8079] md:px-5 md:text-xl"
                   />
 
                   <button
                     type="submit"
                     disabled={searching}
-                    className="flex min-w-[7.5rem] items-center justify-center gap-2 bg-[#703247] px-4 text-[0.72rem] font-black uppercase tracking-[0.14em] text-white transition hover:bg-[#582536] disabled:opacity-50 md:min-w-[10rem] md:text-sm"
+                    className="flex min-w-[7.5rem] items-center justify-center gap-2 bg-[#9b7b3f] px-4 text-[0.72rem] font-black uppercase tracking-[0.14em] text-white transition hover:bg-[#755b2d] disabled:opacity-50 md:min-w-[10rem] md:text-sm"
                   >
                     Search
                     <span
@@ -926,7 +926,7 @@ export default function SearchPage() {
               {searchError && (
                 <p
                   role="alert"
-                  className="mt-3 text-sm font-semibold text-[#9b2f3c]"
+                  className="mt-3 text-sm font-semibold text-[#a54545]"
                 >
                   {searchError}
                 </p>
@@ -935,11 +935,11 @@ export default function SearchPage() {
 
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute bottom-[12rem] left-6 z-10 h-24 w-24 rounded-full border-[5px] border-[#8b674c]/20 md:bottom-28 md:left-[34%] md:h-32 md:w-32"
+              className="pointer-events-none absolute bottom-[12rem] left-6 z-10 h-24 w-24 rounded-full border-[5px] border-[#9b7b3f]/20 md:bottom-28 md:left-[34%] md:h-32 md:w-32"
             />
 
             <p
-              className="absolute bottom-[13rem] left-6 z-20 -rotate-3 text-[1.3rem] leading-[0.82] text-[#2c2824] md:bottom-20 md:left-10 md:text-[1.7rem]"
+              className="absolute bottom-[13rem] left-6 z-20 -rotate-3 text-[1.3rem] leading-[0.82] text-[#26384a] md:bottom-20 md:left-10 md:text-[1.7rem]"
               style={{
                 fontFamily:
                   '"Caveat", cursive',
@@ -954,11 +954,11 @@ export default function SearchPage() {
               Progress
               <br />
               Better dishes.
-              <span className="mt-1 block h-[2px] w-20 -rotate-2 bg-[#2c2824]" />
+              <span className="mt-1 block h-[2px] w-20 -rotate-2 bg-[#26384a]" />
             </p>
 
             <p
-              className="absolute bottom-[10rem] right-5 z-30 rotate-2 text-right text-[1.15rem] leading-[0.88] text-[#2c2824] md:bottom-20 md:right-[34%] md:text-[1.6rem]"
+              className="absolute bottom-[10rem] right-5 z-30 rotate-2 text-right text-[1.15rem] leading-[0.88] text-[#26384a] md:bottom-20 md:right-[34%] md:text-[1.6rem]"
               style={{
                 fontFamily:
                   '"Caveat", cursive',
@@ -973,17 +973,17 @@ export default function SearchPage() {
               great
               <br />
               dishes.
-              <span className="ml-auto mt-1 block h-[2px] w-16 rotate-2 bg-[#2c2824]" />
+              <span className="ml-auto mt-1 block h-[2px] w-16 rotate-2 bg-[#26384a]" />
             </p>
 
-            <div className="absolute bottom-[2.5rem] left-5 z-30 -rotate-3 bg-[#d7c09b] px-4 py-4 shadow-[3px_4px_0_rgba(75,58,43,0.14)] md:bottom-5 md:left-[28%]">
+            <div className="absolute bottom-[2.5rem] left-5 z-30 -rotate-3 bg-[#d8c394] px-4 py-4 shadow-[3px_4px_0_rgba(75,58,43,0.14)] md:bottom-5 md:left-[28%]">
               <span
                 aria-hidden="true"
-                className="absolute -top-3 left-[35%] h-6 w-16 rotate-2 bg-[#e8d8ba]/80"
+                className="absolute -top-3 left-[35%] h-6 w-16 rotate-2 bg-[#eadfca]/80"
               />
 
               <p
-                className="text-[1.15rem] leading-[0.88] text-[#37302a] md:text-[1.45rem]"
+                className="text-[1.15rem] leading-[0.88] text-[#26384a] md:text-[1.45rem]"
                 style={{
                   fontFamily:
                     '"Caveat", cursive',
@@ -996,12 +996,12 @@ export default function SearchPage() {
                 tomorrow.
               </p>
 
-              <span className="mt-1 block h-[2px] w-16 -rotate-2 bg-[#37302a]" />
+              <span className="mt-1 block h-[2px] w-16 -rotate-2 bg-[#26384a]" />
             </div>
           </div>
 
           <div className="absolute bottom-5 left-5 z-40 flex items-center gap-2.5 md:bottom-7 md:left-10">
-            <div className="h-12 w-12 overflow-hidden rounded-full border-2 border-[#27231f] bg-[#f5f1e8] shadow-[2px_3px_0_rgba(39,35,31,0.14)] md:h-14 md:w-14">
+            <div className="h-12 w-12 overflow-hidden rounded-full border-2 border-[#142234] bg-[#f4eedf] shadow-[2px_3px_0_rgba(39,35,31,0.14)] md:h-14 md:w-14">
               <img
                 src="/ikiru-ventures-logo.jpeg"
                 alt="Ikiru Ventures LLC"
@@ -1010,11 +1010,11 @@ export default function SearchPage() {
             </div>
 
             <div className="leading-none">
-              <p className="text-[9px] font-black uppercase tracking-[0.15em] text-[#28231f] md:text-[10px]">
+              <p className="text-[9px] font-black uppercase tracking-[0.15em] text-[#142234] md:text-[10px]">
                 Ikiru Ventures LLC
               </p>
 
-              <p className="mt-1 text-[8px] font-bold uppercase tracking-[0.2em] text-[#743246] md:text-[9px]">
+              <p className="mt-1 text-[8px] font-bold uppercase tracking-[0.2em] text-[#9b7b3f] md:text-[9px]">
                 1.0 Beta Testing
               </p>
             </div>
@@ -1374,11 +1374,11 @@ export default function SearchPage() {
           </section>
 
           {groceryIngredients.length > 0 && (
-            <section className="mt-9 border-y-2 border-[#322b27] bg-[#f2eee4] px-3 py-6 text-[#211d1a] sm:px-5">
+            <section className="mt-9 border-y-2 border-[#26384a] bg-[#eee5d3] px-3 py-6 text-[#142234] sm:px-5">
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <p
-                    className="text-[1.15rem] leading-none text-[#703247]"
+                    className="text-[1.15rem] leading-none text-[#9b7b3f]"
                     style={{
                       fontFamily:
                         '"Caveat", cursive',
@@ -1397,23 +1397,23 @@ export default function SearchPage() {
                     Import to Grocery List?
                   </h3>
 
-                  <p className="mt-2 max-w-xl text-sm leading-6 text-[#6f665e]">
+                  <p className="mt-2 max-w-xl text-sm leading-6 text-[#6c746f]">
                     Keep the ingredients you need and uncheck anything already in the kitchen.
                   </p>
                 </div>
 
-                <div className="shrink-0 border-2 border-[#322b27] bg-[#faf6ed] px-3 py-2 text-center shadow-[3px_4px_0_rgba(50,43,39,0.12)]">
-                  <p className="text-xl font-black text-[#703247]">
+                <div className="shrink-0 border-2 border-[#26384a] bg-[#f4eedf] px-3 py-2 text-center shadow-[3px_4px_0_rgba(50,43,39,0.12)]">
+                  <p className="text-xl font-black text-[#9b7b3f]">
                     {selectedGroceryCount}
                   </p>
 
-                  <p className="text-[8px] font-black uppercase tracking-[0.14em] text-[#49413b]">
+                  <p className="text-[8px] font-black uppercase tracking-[0.14em] text-[#536273]">
                     Selected
                   </p>
                 </div>
               </div>
 
-              <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-b border-[#a99f94] pb-3">
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-b border-[#aaa18e] pb-3">
                 <div className="flex gap-2">
                   <button
                     type="button"
@@ -1421,7 +1421,7 @@ export default function SearchPage() {
                       selectAllGroceryIngredients
                     }
                     disabled={allGrocerySelected}
-                    className="min-h-9 border border-[#776d65] bg-[#faf6ed] px-3 text-[10px] font-black uppercase tracking-[0.12em] text-[#4e4640] disabled:opacity-40"
+                    className="min-h-9 border border-[#747a74] bg-[#f4eedf] px-3 text-[10px] font-black uppercase tracking-[0.12em] text-[#536273] disabled:opacity-40"
                   >
                     Select all
                   </button>
@@ -1434,18 +1434,18 @@ export default function SearchPage() {
                     disabled={
                       selectedGroceryCount === 0
                     }
-                    className="min-h-9 border border-[#776d65] bg-[#faf6ed] px-3 text-[10px] font-black uppercase tracking-[0.12em] text-[#4e4640] disabled:opacity-40"
+                    className="min-h-9 border border-[#747a74] bg-[#f4eedf] px-3 text-[10px] font-black uppercase tracking-[0.12em] text-[#536273] disabled:opacity-40"
                   >
                     Select none
                   </button>
                 </div>
 
-                <p className="text-xs font-semibold text-[#776d65]">
+                <p className="text-xs font-semibold text-[#747a74]">
                   {groceryIngredients.length} ingredients
                 </p>
               </div>
 
-              <div className="mt-4 hidden grid-cols-[2.4rem_0.65fr_1fr_2fr_1.5fr] gap-2 border-b-2 border-[#322b27] pb-2 text-[9px] font-black uppercase tracking-[0.12em] text-[#6c625a] sm:grid">
+              <div className="mt-4 hidden grid-cols-[2.4rem_0.65fr_1fr_2fr_1.5fr] gap-2 border-b-2 border-[#26384a] pb-2 text-[9px] font-black uppercase tracking-[0.12em] text-[#6c746f] sm:grid">
                 <span />
                 <span>Qty.</span>
                 <span>Measurement</span>
@@ -1453,7 +1453,7 @@ export default function SearchPage() {
                 <span>Grocery section</span>
               </div>
 
-              <div className="divide-y divide-[#c4bbb0] border-b-2 border-[#322b27]">
+              <div className="divide-y divide-[#c6bca8] border-b-2 border-[#26384a]">
                 {visibleGroceryIngredients.map(
                   (item) => (
                     <article
@@ -1478,13 +1478,13 @@ export default function SearchPage() {
                                 item.id
                               )
                             }
-                            className="h-6 w-6 accent-[#703247]"
+                            className="h-6 w-6 accent-[#9b7b3f]"
                           />
                         </label>
 
                         <div className="grid min-w-0 flex-1 grid-cols-2 gap-3 sm:contents">
                           <label>
-                            <span className="mb-1 block text-[8px] font-black uppercase tracking-[0.11em] text-[#776d65] sm:hidden">
+                            <span className="mb-1 block text-[8px] font-black uppercase tracking-[0.11em] text-[#747a74] sm:hidden">
                               Qty.
                             </span>
 
@@ -1499,12 +1499,12 @@ export default function SearchPage() {
                               }
                               disabled={!item.selected}
                               placeholder="1"
-                              className="min-h-11 w-full border border-[#a99f94] bg-[#fffdf7] px-2 text-sm font-bold text-[#211d1a] outline-none disabled:bg-[#e2ddd4]"
+                              className="min-h-11 w-full border border-[#aaa18e] bg-[#fbf7ee] px-2 text-sm font-bold text-[#142234] outline-none disabled:bg-[#ded4c1]"
                             />
                           </label>
 
                           <label>
-                            <span className="mb-1 block text-[8px] font-black uppercase tracking-[0.11em] text-[#776d65] sm:hidden">
+                            <span className="mb-1 block text-[8px] font-black uppercase tracking-[0.11em] text-[#747a74] sm:hidden">
                               Measurement
                             </span>
 
@@ -1521,12 +1521,12 @@ export default function SearchPage() {
                               }
                               disabled={!item.selected}
                               placeholder="each"
-                              className="min-h-11 w-full border border-[#a99f94] bg-[#fffdf7] px-2 text-sm font-semibold text-[#211d1a] outline-none disabled:bg-[#e2ddd4]"
+                              className="min-h-11 w-full border border-[#aaa18e] bg-[#fbf7ee] px-2 text-sm font-semibold text-[#142234] outline-none disabled:bg-[#ded4c1]"
                             />
                           </label>
 
                           <label className="col-span-2">
-                            <span className="mb-1 block text-[8px] font-black uppercase tracking-[0.11em] text-[#776d65] sm:hidden">
+                            <span className="mb-1 block text-[8px] font-black uppercase tracking-[0.11em] text-[#747a74] sm:hidden">
                               Ingredient
                             </span>
 
@@ -1540,12 +1540,12 @@ export default function SearchPage() {
                                 )
                               }
                               disabled={!item.selected}
-                              className="min-h-11 w-full border border-[#a99f94] bg-[#fffdf7] px-3 text-sm font-semibold text-[#211d1a] outline-none disabled:bg-[#e2ddd4]"
+                              className="min-h-11 w-full border border-[#aaa18e] bg-[#fbf7ee] px-3 text-sm font-semibold text-[#142234] outline-none disabled:bg-[#ded4c1]"
                             />
                           </label>
 
                           <label className="col-span-2">
-                            <span className="mb-1 block text-[8px] font-black uppercase tracking-[0.11em] text-[#776d65] sm:hidden">
+                            <span className="mb-1 block text-[8px] font-black uppercase tracking-[0.11em] text-[#747a74] sm:hidden">
                               Grocery section
                             </span>
 
@@ -1559,7 +1559,7 @@ export default function SearchPage() {
                                 )
                               }
                               disabled={!item.selected}
-                              className="min-h-11 w-full border border-[#a99f94] bg-[#fffdf7] px-2 text-sm font-semibold text-[#211d1a] outline-none disabled:bg-[#e2ddd4]"
+                              className="min-h-11 w-full border border-[#aaa18e] bg-[#fbf7ee] px-2 text-sm font-semibold text-[#142234] outline-none disabled:bg-[#ded4c1]"
                             >
                               {groceryCategories.map(
                                 (category) => (
@@ -1588,7 +1588,7 @@ export default function SearchPage() {
                       (current) => !current
                     )
                   }
-                  className="mt-3 min-h-11 text-sm font-black text-[#703247]"
+                  className="mt-3 min-h-11 text-sm font-black text-[#9b7b3f]"
                 >
                   {showAllGroceryIngredients
                     ? "Show fewer"
@@ -1597,7 +1597,7 @@ export default function SearchPage() {
               )}
 
               <p
-                className="mt-4 text-[1.05rem] leading-none text-[#665d56]"
+                className="mt-4 text-[1.05rem] leading-none text-[#6c746f]"
                 style={{
                   fontFamily:
                     '"Caveat", cursive',
@@ -1832,7 +1832,7 @@ export default function SearchPage() {
             )}
           </section>
 
-          <div className="sticky bottom-4 z-20 mt-6 rounded-2xl border border-[var(--border)] bg-[#0b0a0d]/95 p-2 shadow-2xl backdrop-blur">
+          <div className="sticky bottom-4 z-20 mt-6 rounded-2xl border border-[var(--border)] bg-[var(--background-deep)]/95 p-2 shadow-2xl backdrop-blur">
             <button
               type="button"
               onClick={saveRecipe}
@@ -1849,6 +1849,7 @@ export default function SearchPage() {
     </main>
   );
 }
+
 
 
 

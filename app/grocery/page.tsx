@@ -521,23 +521,23 @@ export default function GroceryPage() {
   }, [activeItems]);
 
   return (
-    <main className="min-h-[calc(100vh-88px)] bg-[#f2eee4] text-[#211d1a] md:min-h-[calc(100vh-104px)]">
+    <main className="min-h-[calc(100vh-88px)] bg-[#eee5d3] text-[#142234] md:min-h-[calc(100vh-104px)]">
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 opacity-[0.3]"
         style={{
           backgroundImage:
-            "radial-gradient(rgba(67,54,43,0.12) 0.7px, transparent 0.7px)",
+            "radial-gradient(rgba(20,34,52,0.10) 0.7px, transparent 0.7px)",
           backgroundSize: "5px 5px",
         }}
       />
 
       <div className="relative mx-auto w-full max-w-3xl px-5 pb-24 pt-7 sm:px-8 sm:pt-10">
-        <header className="border-b-2 border-[#2a2521] pb-5">
+        <header className="border-b-2 border-[#142234] pb-5">
           <div className="flex items-start justify-between gap-5">
             <div>
               <p
-                className="-rotate-2 text-[1.15rem] leading-none text-[#703247]"
+                className="-rotate-2 text-[1.15rem] leading-none text-[#9b7b3f]"
                 style={{
                   fontFamily: '"Caveat", cursive',
                 }}
@@ -562,12 +562,12 @@ export default function GroceryPage() {
               </h1>
             </div>
 
-            <div className="shrink-0 rotate-2 border-2 border-[#2a2521] bg-[#f8f4eb] px-3 py-3 text-center shadow-[3px_4px_0_rgba(42,37,33,0.14)]">
-              <p className="text-3xl font-black text-[#703247]">
+            <div className="shrink-0 rotate-2 border-2 border-[#142234] bg-[#f4eedf] px-3 py-3 text-center shadow-[3px_4px_0_rgba(20,34,52,0.14)]">
+              <p className="text-3xl font-black text-[#9b7b3f]">
                 {activeItems.length}
               </p>
 
-              <p className="mt-1 text-[9px] font-black uppercase tracking-[0.16em] text-[#2a2521]">
+              <p className="mt-1 text-[9px] font-black uppercase tracking-[0.16em] text-[#142234]">
                 To pick up
               </p>
             </div>
@@ -577,11 +577,11 @@ export default function GroceryPage() {
         <section className="mt-6">
           <form
             onSubmit={addItem}
-            className="border-2 border-[#2a2521] bg-[#f8f4eb] p-3 shadow-[5px_6px_0_rgba(42,37,33,0.12)]"
+            className="border-2 border-[#142234] bg-[#f4eedf] p-3 shadow-[5px_6px_0_rgba(20,34,52,0.12)]"
           >
             <label
               htmlFor="grocery-item"
-              className="text-[10px] font-black uppercase tracking-[0.18em] text-[#703247]"
+              className="text-[10px] font-black uppercase tracking-[0.18em] text-[#9b7b3f]"
             >
               Add to the list
             </label>
@@ -596,13 +596,13 @@ export default function GroceryPage() {
                 placeholder="Milk, basil, paper towels..."
                 autoComplete="off"
                 disabled={adding}
-                className="min-h-12 min-w-0 flex-1 border-b-2 border-[#82786f] bg-transparent px-1 text-base font-semibold text-[#211d1a] outline-none placeholder:font-normal placeholder:text-[#8c8279]"
+                className="min-h-12 min-w-0 flex-1 border-b-2 border-[#7e827b] bg-transparent px-1 text-base font-semibold text-[#142234] outline-none placeholder:font-normal placeholder:text-[#81877f]"
               />
 
               <button
                 type="submit"
                 disabled={adding}
-                className="min-h-12 shrink-0 bg-[#703247] px-5 text-xs font-black uppercase tracking-[0.14em] text-white hover:bg-[#582536] disabled:opacity-50"
+                className="min-h-12 shrink-0 bg-[#9b7b3f] px-5 text-xs font-black uppercase tracking-[0.14em] text-white hover:bg-[#755b2d] disabled:opacity-50"
               >
                 {adding ? "Adding" : "Add"}
               </button>
@@ -610,17 +610,17 @@ export default function GroceryPage() {
 
             <div className="mt-4 grid gap-4">
               <div>
-                <span className="text-[9px] font-black uppercase tracking-[0.16em] text-[#776d65]">
+                <span className="text-[9px] font-black uppercase tracking-[0.16em] text-[#747a74]">
                   Quantity
                 </span>
 
-                <div className="mt-1 flex h-11 w-full border border-[#9e948a] bg-[#fffdf7]">
+                <div className="mt-1 flex h-11 w-full border border-[#aaa18e] bg-[#fbf7ee]">
                   <button
                     type="button"
                     onClick={decreaseQuantity}
                     disabled={adding || quantity === "1"}
                     aria-label="Decrease quantity"
-                    className="flex w-12 shrink-0 items-center justify-center border-r border-[#b8afa4] text-xl font-bold text-[#703247] disabled:text-[#c8c0b7]"
+                    className="flex w-12 shrink-0 items-center justify-center border-r border-[#b9af9c] text-xl font-bold text-[#9b7b3f] disabled:text-[#c9c0ae]"
                   >
                     −
                   </button>
@@ -636,7 +636,7 @@ export default function GroceryPage() {
                         setQuantity(event.target.value)
                       }
                       disabled={adding}
-                      className="h-full w-full appearance-none bg-transparent px-3 text-center text-base font-black text-[#211d1a] outline-none"
+                      className="h-full w-full appearance-none bg-transparent px-3 text-center text-base font-black text-[#142234] outline-none"
                     >
                       {quantities.map((value) => (
                         <option
@@ -654,7 +654,7 @@ export default function GroceryPage() {
                     onClick={increaseQuantity}
                     disabled={adding || quantity === "20"}
                     aria-label="Increase quantity"
-                    className="flex w-12 shrink-0 items-center justify-center border-l border-[#b8afa4] text-xl font-bold text-[#703247] disabled:text-[#c8c0b7]"
+                    className="flex w-12 shrink-0 items-center justify-center border-l border-[#b9af9c] text-xl font-bold text-[#9b7b3f] disabled:text-[#c9c0ae]"
                   >
                     +
                   </button>
@@ -663,7 +663,7 @@ export default function GroceryPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <label>
-                  <span className="text-[9px] font-black uppercase tracking-[0.16em] text-[#776d65]">
+                  <span className="text-[9px] font-black uppercase tracking-[0.16em] text-[#747a74]">
                     Store section
                   </span>
 
@@ -673,7 +673,7 @@ export default function GroceryPage() {
                       changeCategory(event.target.value)
                     }
                     disabled={adding}
-                    className="mt-1 min-h-11 w-full border border-[#9e948a] bg-[#fffdf7] px-3 text-sm font-semibold text-[#211d1a] outline-none"
+                    className="mt-1 min-h-11 w-full border border-[#aaa18e] bg-[#fbf7ee] px-3 text-sm font-semibold text-[#142234] outline-none"
                   >
                     {categories.map((section) => (
                       <option
@@ -687,7 +687,7 @@ export default function GroceryPage() {
                 </label>
 
                 <label>
-                  <span className="text-[9px] font-black uppercase tracking-[0.16em] text-[#776d65]">
+                  <span className="text-[9px] font-black uppercase tracking-[0.16em] text-[#747a74]">
                     Unit
                   </span>
 
@@ -697,7 +697,7 @@ export default function GroceryPage() {
                       setUnit(event.target.value)
                     }
                     disabled={adding}
-                    className="mt-1 min-h-11 w-full border border-[#9e948a] bg-[#fffdf7] px-3 text-sm font-semibold text-[#211d1a] outline-none"
+                    className="mt-1 min-h-11 w-full border border-[#aaa18e] bg-[#fbf7ee] px-3 text-sm font-semibold text-[#142234] outline-none"
                   >
                     <option value="">
                       No unit
@@ -722,7 +722,7 @@ export default function GroceryPage() {
           {error && (
             <p
               role="alert"
-              className="mt-4 border-l-4 border-[#a13c3c] bg-[#f5dfda] px-4 py-3 text-sm font-semibold text-[#842e36]"
+              className="mt-4 border-l-4 border-[#a54545] bg-[#f5dfda] px-4 py-3 text-sm font-semibold text-[#913f3f]"
             >
               {error}
             </p>
@@ -732,7 +732,7 @@ export default function GroceryPage() {
         {loading ? (
           <section className="py-16 text-center">
             <p
-              className="text-2xl text-[#703247]"
+              className="text-2xl text-[#9b7b3f]"
               style={{
                 fontFamily: '"Caveat", cursive',
               }}
@@ -744,7 +744,7 @@ export default function GroceryPage() {
           <section className="py-14 text-center">
             <div className="mx-auto max-w-sm">
               <p
-                className="text-4xl leading-[0.9] text-[#29241f]"
+                className="text-4xl leading-[0.9] text-[#142234]"
                 style={{
                   fontFamily: '"Caveat", cursive',
                 }}
@@ -752,9 +752,9 @@ export default function GroceryPage() {
                 Nothing to pick up.
               </p>
 
-              <span className="mx-auto mt-2 block h-[3px] w-40 -rotate-2 bg-[#703247]" />
+              <span className="mx-auto mt-2 block h-[3px] w-40 -rotate-2 bg-[#9b7b3f]" />
 
-              <p className="mt-5 text-sm leading-6 text-[#6f665e]">
+              <p className="mt-5 text-sm leading-6 text-[#66717a]">
                 Add something manually now. Recipe ingredients
                 will join the list in the next step.
               </p>
@@ -766,7 +766,7 @@ export default function GroceryPage() {
               <section key={group.category}>
                 <div className="flex items-end gap-3">
                   <h2
-                    className="text-[1.8rem] leading-none text-[#29241f]"
+                    className="text-[1.8rem] leading-none text-[#142234]"
                     style={{
                       fontFamily: '"Caveat", cursive',
                     }}
@@ -774,14 +774,14 @@ export default function GroceryPage() {
                     {group.category}
                   </h2>
 
-                  <span className="mb-1 h-px flex-1 bg-[#9f958b]" />
+                  <span className="mb-1 h-px flex-1 bg-[#aaa18e]" />
 
-                  <span className="mb-0.5 text-[10px] font-black uppercase tracking-[0.15em] text-[#776d65]">
+                  <span className="mb-0.5 text-[10px] font-black uppercase tracking-[0.15em] text-[#747a74]">
                     {group.items.length}
                   </span>
                 </div>
 
-                <div className="mt-2 border-y-2 border-[#2a2521] bg-[#f8f4eb]/75">
+                <div className="mt-2 border-y-2 border-[#142234] bg-[#f4eedf]/75">
                   {group.items.map((item) => {
                     const amount = itemAmount(item);
                     const busy = busyItemId === item.id;
@@ -789,14 +789,14 @@ export default function GroceryPage() {
                     return (
                       <article
                         key={item.id}
-                        className="flex min-h-[4.25rem] items-center gap-3 border-b border-[#c9c0b5] px-2 last:border-b-0"
+                        className="flex min-h-[4.25rem] items-center gap-3 border-b border-[#c9c0ae] px-2 last:border-b-0"
                       >
                         <button
                           type="button"
                           onClick={() => toggleItem(item)}
                           disabled={Boolean(busyItemId)}
                           aria-label={`Mark ${item.ingredient} complete`}
-                          className="flex h-7 w-7 shrink-0 items-center justify-center border-2 border-[#3b342e] bg-[#fffdf7] text-[#703247] disabled:opacity-50"
+                          className="flex h-7 w-7 shrink-0 items-center justify-center border-2 border-[#26384a] bg-[#fbf7ee] text-[#9b7b3f] disabled:opacity-50"
                         >
                           {busy ? "·" : ""}
                         </button>
@@ -808,12 +808,12 @@ export default function GroceryPage() {
                           className="min-w-0 flex-1 py-3 text-left disabled:opacity-50"
                         >
                           <div className="flex items-baseline gap-2">
-                            <span className="text-[1.02rem] font-bold text-[#211d1a]">
+                            <span className="text-[1.02rem] font-bold text-[#142234]">
                               {item.ingredient}
                             </span>
 
                             {amount && (
-                              <span className="text-sm font-semibold text-[#703247]">
+                              <span className="text-sm font-semibold text-[#9b7b3f]">
                                 {amount}
                               </span>
                             )}
@@ -821,7 +821,7 @@ export default function GroceryPage() {
 
                           {item.source_recipe_title && (
                             <p
-                              className="mt-1 text-sm leading-none text-[#71675f]"
+                              className="mt-1 text-sm leading-none text-[#66717a]"
                               style={{
                                 fontFamily:
                                   '"Caveat", cursive',
@@ -837,7 +837,7 @@ export default function GroceryPage() {
                           onClick={() => deleteItem(item)}
                           disabled={Boolean(busyItemId)}
                           aria-label={`Delete ${item.ingredient}`}
-                          className="shrink-0 px-2 py-3 text-xl leading-none text-[#8b8178] hover:text-[#842e36] disabled:opacity-50"
+                          className="shrink-0 px-2 py-3 text-xl leading-none text-[#81877f] hover:text-[#913f3f] disabled:opacity-50"
                         >
                           ×
                         </button>
@@ -851,11 +851,11 @@ export default function GroceryPage() {
         )}
 
         {completedItems.length > 0 && (
-          <section className="mt-10 border-t-2 border-[#2a2521] pt-5">
+          <section className="mt-10 border-t-2 border-[#142234] pt-5">
             <div className="flex items-center justify-between gap-4">
               <div>
                 <h2
-                  className="text-[1.8rem] leading-none text-[#686058]"
+                  className="text-[1.8rem] leading-none text-[#66717a]"
                   style={{
                     fontFamily: '"Caveat", cursive',
                   }}
@@ -863,7 +863,7 @@ export default function GroceryPage() {
                   In the cart
                 </h2>
 
-                <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#837970]">
+                <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#7e827b]">
                   {completedItems.length} checked off
                 </p>
               </div>
@@ -872,13 +872,13 @@ export default function GroceryPage() {
                 type="button"
                 onClick={clearCompleted}
                 disabled={clearing}
-                className="min-h-10 border border-[#776d65] px-3 text-[10px] font-black uppercase tracking-[0.12em] text-[#5f574f] hover:bg-[#e3ddd2] disabled:opacity-50"
+                className="min-h-10 border border-[#747a74] px-3 text-[10px] font-black uppercase tracking-[0.12em] text-[#536273] hover:bg-[#ded4c1] disabled:opacity-50"
               >
                 {clearing ? "Clearing" : "Clear"}
               </button>
             </div>
 
-            <div className="mt-3 divide-y divide-[#c9c0b5] border-y border-[#a59b91]">
+            <div className="mt-3 divide-y divide-[#c9c0ae] border-y border-[#aaa18e]">
               {completedItems.map((item) => {
                 const amount = itemAmount(item);
 
@@ -892,7 +892,7 @@ export default function GroceryPage() {
                       onClick={() => toggleItem(item)}
                       disabled={Boolean(busyItemId)}
                       aria-label={`Restore ${item.ingredient}`}
-                      className="flex h-7 w-7 shrink-0 items-center justify-center border-2 border-[#703247] bg-[#703247] text-sm font-black text-white disabled:opacity-50"
+                      className="flex h-7 w-7 shrink-0 items-center justify-center border-2 border-[#9b7b3f] bg-[#9b7b3f] text-sm font-black text-white disabled:opacity-50"
                     >
                       ✓
                     </button>
@@ -903,12 +903,12 @@ export default function GroceryPage() {
                       disabled={Boolean(busyItemId)}
                       className="min-w-0 flex-1 py-3 text-left disabled:opacity-50"
                     >
-                      <span className="font-semibold text-[#514a44] line-through decoration-2">
+                      <span className="font-semibold text-[#536273] line-through decoration-2">
                         {item.ingredient}
                       </span>
 
                       {amount && (
-                        <span className="ml-2 text-sm text-[#776d65] line-through">
+                        <span className="ml-2 text-sm text-[#747a74] line-through">
                           {amount}
                         </span>
                       )}
@@ -919,7 +919,7 @@ export default function GroceryPage() {
                       onClick={() => deleteItem(item)}
                       disabled={Boolean(busyItemId)}
                       aria-label={`Delete ${item.ingredient}`}
-                      className="shrink-0 px-2 py-3 text-xl leading-none text-[#776d65] hover:text-[#842e36] disabled:opacity-50"
+                      className="shrink-0 px-2 py-3 text-xl leading-none text-[#747a74] hover:text-[#913f3f] disabled:opacity-50"
                     >
                       ×
                     </button>
@@ -930,9 +930,9 @@ export default function GroceryPage() {
           </section>
         )}
 
-        <footer className="mt-12 flex items-center justify-between border-t border-[#a59b91] pt-4">
+        <footer className="mt-12 flex items-center justify-between border-t border-[#aaa18e] pt-4">
           <p
-            className="text-lg text-[#6c625a]"
+            className="text-lg text-[#66717a]"
             style={{
               fontFamily: '"Caveat", cursive',
             }}
@@ -940,7 +940,7 @@ export default function GroceryPage() {
             Cook. Taste. Adjust. Repeat.
           </p>
 
-          <p className="text-[9px] font-black uppercase tracking-[0.16em] text-[#703247]">
+          <p className="text-[9px] font-black uppercase tracking-[0.16em] text-[#9b7b3f]">
             1.0 Beta
           </p>
         </footer>
@@ -948,4 +948,5 @@ export default function GroceryPage() {
     </main>
   );
 }
+
 

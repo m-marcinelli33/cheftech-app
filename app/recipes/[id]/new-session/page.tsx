@@ -241,12 +241,12 @@ ${nextChanges}`,
   if (notFound) {
     return (
       <main className="mx-auto max-w-5xl px-4 py-10 text-white md:px-8">
-        <div className="rounded-3xl border border-zinc-800 bg-zinc-900 p-8">
+        <div className="rounded-3xl border border-[var(--border)] bg-zinc-900 p-8">
           <h1 className="text-3xl font-bold">
             Recipe Not Found
           </h1>
 
-          <p className="mt-3 text-zinc-400">
+          <p className="mt-3 text-[var(--muted)]">
             This recipe does not exist or does
             not belong to the signed-in account.
           </p>
@@ -282,17 +282,17 @@ ${nextChanges}`,
   }
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-6 text-white md:px-8 md:py-12">
-      <div className="mb-6 rounded-3xl border border-zinc-800 bg-gradient-to-br from-orange-950/20 via-zinc-900 to-black p-6 md:mb-10 md:p-10">
-        <p className="mb-2 text-xs uppercase tracking-[0.3em] text-orange-400 md:text-sm">
+    <main className="mx-auto max-w-7xl px-4 py-6 text-[var(--ivory)] md:px-8 md:py-12">
+      <div className="mb-6 mm-surface-raised p-6 md:mb-10 md:p-10">
+        <p className="mm-label mb-2">
           Recipe Development
         </p>
 
-        <h1 className="text-4xl font-bold md:text-6xl">
+        <h1 className="mm-display text-4xl leading-tight text-[var(--ivory)] md:text-6xl">
           Record Cook Session
         </h1>
 
-        <p className="mt-4 max-w-3xl text-base text-zinc-400 md:text-xl">
+        <p className="mt-4 max-w-3xl text-base leading-7 text-[var(--muted)] md:text-xl">
           Capture observations, lessons learned,
           and improvements while the details are
           fresh.
@@ -301,12 +301,12 @@ ${nextChanges}`,
 
       <div className="grid gap-6 xl:grid-cols-3 xl:gap-8">
         <div className="space-y-6 xl:col-span-2">
-          <section className="rounded-3xl border border-zinc-800 bg-zinc-900 p-5 md:p-8">
-            <h2 className="mb-6 text-xl font-bold md:text-2xl">
+          <section className="mm-surface p-5 md:p-8">
+            <h2 className="mm-display mb-6 text-2xl text-[var(--ivory)] md:text-3xl">
               Session Information
             </h2>
 
-            <label className="mb-2 block text-sm uppercase tracking-widest text-zinc-400">
+            <label className="mb-2 block text-xs font-bold uppercase tracking-[0.18em] text-[var(--gold)]">
               Cook Date
             </label>
 
@@ -318,12 +318,12 @@ ${nextChanges}`,
                   event.target.value
                 )
               }
-              className="w-full rounded-xl border border-zinc-700 bg-zinc-800 p-4"
+              className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface-raised)] p-4"
             />
           </section>
 
-          <section className="rounded-3xl border border-zinc-800 bg-zinc-900 p-5 md:p-8">
-            <h2 className="mb-6 text-xl font-bold md:text-2xl">
+          <section className="mm-surface p-5 md:p-8">
+            <h2 className="mm-display mb-6 text-2xl text-[var(--ivory)] md:text-3xl">
               What Happened?
             </h2>
 
@@ -336,12 +336,12 @@ ${nextChanges}`,
                 )
               }
               placeholder="What happened during the cook?"
-              className="w-full rounded-xl border border-zinc-700 bg-zinc-800 p-4"
+              className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface-raised)] p-4"
             />
           </section>
 
-          <section className="rounded-3xl border border-zinc-800 bg-zinc-900 p-5 md:p-8">
-            <h2 className="mb-6 text-xl font-bold md:text-2xl">
+          <section className="mm-surface p-5 md:p-8">
+            <h2 className="mm-display mb-6 text-2xl text-[var(--ivory)] md:text-3xl">
               Lessons Learned
             </h2>
 
@@ -354,12 +354,12 @@ ${nextChanges}`,
                 )
               }
               placeholder="What did you learn?"
-              className="w-full rounded-xl border border-zinc-700 bg-zinc-800 p-4"
+              className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface-raised)] p-4"
             />
           </section>
 
-          <section className="rounded-3xl border border-zinc-800 bg-zinc-900 p-5 md:p-8">
-            <h2 className="mb-6 text-xl font-bold md:text-2xl">
+          <section className="mm-surface p-5 md:p-8">
+            <h2 className="mm-display mb-6 text-2xl text-[var(--ivory)] md:text-3xl">
               Next Attempt Changes
             </h2>
 
@@ -372,14 +372,14 @@ ${nextChanges}`,
                 )
               }
               placeholder="Exactly what should change next cook?"
-              className="w-full rounded-xl border border-zinc-700 bg-zinc-800 p-4"
+              className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface-raised)] p-4"
             />
           </section>
         </div>
 
         <div>
-          <div className="sticky top-24 rounded-3xl border border-zinc-800 bg-zinc-900 p-5 md:p-8">
-            <h2 className="mb-6 text-xl font-bold md:text-2xl">
+          <div className="sticky top-24 mm-surface p-5 md:p-8">
+            <h2 className="mm-display mb-6 text-2xl text-[var(--ivory)] md:text-3xl">
               Session Rating
             </h2>
 
@@ -394,10 +394,10 @@ ${nextChanges}`,
                 )
               }
               placeholder="8"
-              className="mb-6 w-full rounded-xl border border-zinc-700 bg-zinc-800 p-4 text-center text-3xl font-bold"
+              className="mm-display mb-6 w-full border border-[var(--border-strong)] bg-[var(--background-deep)] p-4 text-center text-4xl text-[var(--gold-light)]"
             />
 
-            <div className="mb-6 rounded-2xl border border-zinc-800 bg-zinc-950 p-4 text-sm text-zinc-400">
+            <div className="mb-6 border border-[var(--border)] bg-[var(--primary-soft)] p-4 text-sm leading-7 text-[var(--muted)]">
               <p>1-4 = Major issues</p>
               <p>5-7 = Promising</p>
               <p>8-9 = Strong recipe</p>
@@ -409,7 +409,7 @@ ${nextChanges}`,
                 type="button"
                 onClick={saveSession}
                 disabled={saving}
-                className="w-full rounded-xl bg-orange-500 px-6 py-4 font-semibold transition hover:bg-orange-400 disabled:cursor-not-allowed disabled:opacity-60"
+                className="mm-button-primary w-full px-6 py-4 transition disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {saving
                   ? "Saving..."
@@ -424,14 +424,14 @@ ${nextChanges}`,
                   )
                 }
                 disabled={saving}
-                className="w-full rounded-xl border border-zinc-700 px-6 py-4 transition hover:border-zinc-500 disabled:cursor-not-allowed disabled:opacity-60"
+                className="mm-button-secondary w-full px-6 py-4 transition disabled:cursor-not-allowed disabled:opacity-60"
               >
                 Cancel
               </button>
             </div>
 
             {message && (
-              <p className="mt-4 text-orange-400">
+              <p className="mt-4 text-[var(--gold-light)]">
                 {message}
               </p>
             )}
@@ -441,3 +441,4 @@ ${nextChanges}`,
     </main>
   );
 }
+

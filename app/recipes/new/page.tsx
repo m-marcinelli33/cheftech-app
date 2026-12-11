@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -209,15 +209,15 @@ export default function NewRecipePage() {
   }
 
   return (
-    <main className="mx-auto max-w-7xl px-8 py-12 text-white">
+    <main className="mx-auto max-w-7xl px-4 py-6 text-[var(--ivory)] sm:px-6 md:px-8 md:py-12">
 
-      <div className="mb-10 rounded-3xl border border-zinc-800 bg-gradient-to-br from-orange-950/20 via-zinc-900 to-black p-12">
+      <div className="mm-surface-raised mb-6 p-6 md:mb-10 md:p-10">
 
-        <p className="mb-2 text-orange-400 uppercase tracking-[0.3em]">
+        <p className="mm-label mb-2">
           Recipe Development
         </p>
 
-        <h1 className="text-7xl font-bold">
+        <h1 className="mm-display text-4xl leading-tight text-[var(--ivory)] md:text-6xl">
           Create Recipe
         </h1>
 
@@ -227,9 +227,9 @@ export default function NewRecipePage() {
 
         <div className="space-y-8 xl:col-span-2">
 
-          <section className="rounded-3xl border border-zinc-800 bg-zinc-900 p-8">
+          <section className="mm-surface p-5 md:p-8">
 
-            <h2 className="mb-6 text-2xl font-bold">
+            <h2 className="mm-display mb-6 text-2xl text-[var(--ivory)] md:text-3xl">
               Recipe Information
             </h2>
 
@@ -239,23 +239,23 @@ export default function NewRecipePage() {
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Recipe Name"
-                className="w-full rounded-xl border border-zinc-700 bg-zinc-800 p-4"
+                className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface-raised)] p-4"
               />
 
               <select
                 value={status}
                 onChange={(e) => setStatus(e.target.value)}
-                className="w-full rounded-xl border border-zinc-700 bg-zinc-800 p-4"
+                className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface-raised)] p-4"
               >
-                <option value="future">💡 Future Dish</option>
-                <option value="in_progress">🧪 In Progress</option>
-                <option value="perfected">🏆 Perfected</option>
+                <option value="future">Future Dish</option>
+                <option value="in_progress">In Progress</option>
+                <option value="perfected">Perfected</option>
               </select>
 
               <select
                 value={sourceType}
                 onChange={(e) => setSourceType(e.target.value)}
-                className="w-full rounded-xl border border-zinc-700 bg-zinc-800 p-4"
+                className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface-raised)] p-4"
               >
                 <option value="manual">
                   Manual Creation
@@ -276,7 +276,7 @@ export default function NewRecipePage() {
                   setSourceName(e.target.value)
                 }
                 placeholder="Source Name"
-                className="w-full rounded-xl border border-zinc-700 bg-zinc-800 p-4"
+                className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface-raised)] p-4"
               />
 
               <input
@@ -285,7 +285,7 @@ export default function NewRecipePage() {
                   setSourceUrl(e.target.value)
                 }
                 placeholder="Source URL"
-                className="w-full rounded-xl border border-zinc-700 bg-zinc-800 p-4"
+                className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface-raised)] p-4"
               />
 
             </div>
@@ -296,12 +296,12 @@ export default function NewRecipePage() {
 
         <aside>
 
-          <div className="sticky top-24 rounded-3xl border border-zinc-800 bg-zinc-900 p-8">
+          <div className="sticky top-24 mm-surface p-5 md:p-8">
 
             <button
               onClick={saveRecipe}
               disabled={saving}
-              className="w-full rounded-xl bg-orange-500 px-6 py-4 font-semibold"
+              className="mm-button-primary w-full px-6 py-4"
             >
               {saving ? "Saving..." : "Save Recipe"}
             </button>
