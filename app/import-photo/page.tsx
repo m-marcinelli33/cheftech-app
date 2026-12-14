@@ -7,6 +7,10 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "../../lib/supabase";
+import {
+  LocalOcrResult,
+  recognizeRecipePhotosLocally,
+} from "../../lib/local-photo-ocr";
 
 type RecipeAnalysis = {
   success: boolean;
@@ -50,6 +54,15 @@ export default function ImportPhotosPage() {
 
   const [error, setError] =
     useState("");
+
+  const [localOcrResult, setLocalOcrResult] =
+    useState<LocalOcrResult | null>(null);
+
+  const [localOcrLoading, setLocalOcrLoading] =
+    useState(false);
+
+  const [localOcrProgress, setLocalOcrProgress] =
+    useState(0);
 
   useEffect(() => {
     return () => {
@@ -118,6 +131,59 @@ export default function ImportPhotosPage() {
 
     setRecipe(null);
     setError("");
+  }
+
+  async function analyzePhotosLocally() {
+    if (files.length === 0) {
+      setError(
+        "Select at least one recipe photo."
+      );
+      return;
+    }
+
+    try {
+      setLocalOcrLoading(true);
+      setLocalOcrProgress(0);
+      setLocalOcrResult(null);
+      setError("");
+
+      const result =
+        await recognizeRecipePhotosLocally(
+          files,
+          (
+            pageIndex,
+            pageCount,
+            progress
+          ) => {
+            const completedPages =
+              pageIndex / pageCount;
+
+            const currentPage =
+              progress / pageCount;
+
+            setLocalOcrProgress(
+              Math.round(
+                (completedPages +
+                  currentPage) *
+                  100
+              )
+            );
+          }
+        );
+
+      setLocalOcrResult(result);
+      setLocalOcrProgress(100);
+    } catch (error: unknown) {
+      console.error(error);
+
+      setError(
+        error instanceof Error
+          ? error.message
+          : "Local photo recognition failed."
+      );
+    } finally {
+      setLocalOcrLoading(false);
+    }
   }
 
   async function analyzePhotos() {
@@ -524,7 +590,7 @@ export default function ImportPhotosPage() {
 
   const confidenceColor =
     !recipe
-      ? "text-zinc-400"
+      ? "text-[var(--muted)]"
       : recipe.confidence >= 90
         ? "text-green-400"
         : recipe.confidence >= 70
@@ -532,21 +598,21 @@ export default function ImportPhotosPage() {
           : "text-red-400";
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-6 text-white md:px-8 md:py-12">
-      <section className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-gradient-to-br from-orange-950/40 via-zinc-950 to-black p-7 md:p-12">
-        <div className="absolute -right-20 -top-20 h-72 w-72 rounded-full bg-orange-500/10 blur-3xl" />
+    <main className="mx-auto max-w-7xl px-4 py-6 text-[var(--ivory)] md:px-8 md:py-12">
+      <section className="relative overflow-hidden rounded-[2rem] border border-[var(--border)] bg-[var(--background-deep)] p-7 md:p-12">
+        <div className="absolute -right-20 -top-20 h-72 w-72 rounded-full bg-[var(--primary-soft)] blur-3xl" />
 
         <div className="relative">
-          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-orange-500/20 bg-orange-500/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.25em] text-orange-300">
-            <span className="h-2 w-2 rounded-full bg-orange-400" />
+          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--primary-soft)] px-4 py-2 text-xs font-semibold uppercase tracking-[0.25em] text-[var(--gold-light)]">
+            <span className="h-2 w-2 rounded-full bg-[var(--gold)]" />
             Recipe Import
           </div>
 
-          <h1 className="text-5xl font-bold tracking-tight md:text-7xl">
+          <h1 className="mm-display text-5xl leading-tight text-[var(--ivory)] md:text-7xl">
             Import From Photos
           </h1>
 
-          <p className="mt-5 max-w-3xl text-lg leading-8 text-zinc-400">
+          <p className="mt-5 max-w-3xl text-lg leading-8 text-[var(--muted)]">
             Upload cookbook pages,
             screenshots, recipe cards,
             handwritten recipes, or
@@ -557,14 +623,14 @@ export default function ImportPhotosPage() {
         </div>
       </section>
 
-      <section className="mt-8 rounded-[2rem] border border-white/10 bg-zinc-900 p-6 md:p-8">
+      <section className="mm-surface mt-8 p-6 md:p-8">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
           <div>
-            <h2 className="text-2xl font-bold md:text-3xl">
+            <h2 className="mm-display text-3xl text-[var(--ivory)] md:text-4xl">
               Recipe Photos
             </h2>
 
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-zinc-400">
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--muted)]">
               Select up to six photos.
               For multi-page recipes,
               select the pages in reading
@@ -572,7 +638,7 @@ export default function ImportPhotosPage() {
             </p>
           </div>
 
-          <label className="inline-flex cursor-pointer items-center justify-center rounded-xl border border-orange-500/30 bg-orange-500/10 px-5 py-3 font-semibold text-orange-300 transition hover:bg-orange-500/20">
+          <label className="inline-flex cursor-pointer items-center justify-center rounded-xl border border-[var(--border-strong)] bg-[var(--primary-soft)] px-5 py-3 font-semibold text-[var(--gold-light)] transition hover:border-[var(--gold)]">
             Choose Photos
 
             <input
@@ -588,16 +654,16 @@ export default function ImportPhotosPage() {
         </div>
 
         {previews.length === 0 ? (
-          <div className="mt-8 flex min-h-72 flex-col items-center justify-center rounded-3xl border border-dashed border-zinc-700 bg-black/20 p-8 text-center">
-            <div className="text-6xl">
-              ðŸ“¸
+          <div className="mt-8 flex min-h-72 flex-col items-center justify-center rounded-3xl border border-dashed border-[var(--border-strong)] bg-[var(--background-deep)] p-8 text-center">
+            <div className="mm-label text-[var(--gold)]">
+              Photo Import
             </div>
 
-            <h3 className="mt-5 text-xl font-bold">
+            <h3 className="mm-display mt-5 text-2xl text-[var(--ivory)]">
               Add your recipe photos
             </h3>
 
-            <p className="mt-2 max-w-md text-sm leading-6 text-zinc-500">
+            <p className="mt-2 max-w-md text-sm leading-6 text-[var(--subtle)]">
               Clear, straight-on photos
               with readable text will give
               Modern Monsù the best result.
@@ -613,7 +679,7 @@ export default function ImportPhotosPage() {
                 ) => (
                   <div
                     key={`${preview.name}-${index}`}
-                    className="overflow-hidden rounded-3xl border border-white/10 bg-black/30"
+                    className="overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface-raised)]"
                   >
                     <div className="relative h-64 bg-black">
                       <img
@@ -633,7 +699,7 @@ export default function ImportPhotosPage() {
                     </div>
 
                     <div className="flex items-center justify-between gap-3 p-4">
-                      <p className="min-w-0 truncate text-sm text-zinc-400">
+                      <p className="min-w-0 truncate text-sm text-[var(--muted)]">
                         {preview.name}
                       </p>
 
@@ -658,27 +724,38 @@ export default function ImportPhotosPage() {
               <button
                 type="button"
                 onClick={
+                  analyzePhotosLocally
+                }
+                disabled={
+                  localOcrLoading ||
+                  loading ||
+                  files.length === 0
+                }
+                className="inline-flex items-center justify-center rounded-xl bg-[var(--gold)] px-6 py-4 font-bold text-[var(--background-deep)] transition hover:bg-[var(--gold-light)] disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {localOcrLoading
+                  ? `Reading Locally ${localOcrProgress}%`
+                  : "Free Local OCR"}
+              </button>
+
+              <button
+                type="button"
+                onClick={
                   analyzePhotos
                 }
                 disabled={
                   loading ||
+                  localOcrLoading ||
                   files.length === 0
                 }
-                className="inline-flex items-center justify-center rounded-xl bg-orange-500 px-6 py-4 font-bold transition hover:bg-orange-400 disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex items-center justify-center rounded-xl border border-[var(--border-strong)] bg-[var(--primary-soft)] px-6 py-4 font-semibold text-[var(--gold-light)] transition hover:border-[var(--gold)] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {loading
-                  ? "Analyzing Photos..."
-                  : `Analyze ${
-                      files.length
-                    } Photo${
-                      files.length ===
-                      1
-                        ? ""
-                        : "s"
-                    }`}
+                  ? "Running Paid AI Analysis..."
+                  : "Paid AI Analysis"}
               </button>
 
-              <p className="text-sm text-zinc-500">
+              <p className="text-sm text-[var(--subtle)]">
                 {files.length} photo
                 {files.length === 1
                   ? ""
@@ -696,15 +773,65 @@ export default function ImportPhotosPage() {
         )}
       </section>
 
-      {loading && (
-        <section className="mt-8 rounded-[2rem] border border-orange-500/20 bg-orange-500/5 p-8 text-center">
-          <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-orange-500/20 border-t-orange-400" />
+      {(localOcrLoading || localOcrResult) && (
+        <section className="mm-surface mt-8 p-5 md:p-8">
+          <p className="mm-label text-[var(--gold)]">
+            Local OCR Benchmark
+          </p>
 
-          <h2 className="mt-5 text-2xl font-bold">
+          {localOcrLoading && (
+            <div className="mt-4">
+              <p className="text-sm text-[var(--muted)]">
+                Reading locally: {localOcrProgress}%
+              </p>
+              <div className="mt-3 h-2 overflow-hidden rounded-full bg-[var(--surface-raised)]">
+                <div
+                  className="h-full bg-[var(--gold)] transition-all"
+                  style={{ width: `${localOcrProgress}%` }}
+                />
+              </div>
+            </div>
+          )}
+
+          {localOcrResult && !localOcrLoading && (
+            <div className="mt-5">
+              <div className="grid grid-cols-3 gap-3">
+                <div className="rounded-xl bg-[var(--surface-raised)] p-3">
+                  <div className="text-xl font-bold text-[var(--ivory)]">{localOcrResult.confidence}%</div>
+                  <div className="text-xs text-[var(--subtle)]">Confidence</div>
+                </div>
+                <div className="rounded-xl bg-[var(--surface-raised)] p-3">
+                  <div className="text-xl font-bold text-[var(--ivory)]">{localOcrResult.wordCount}</div>
+                  <div className="text-xs text-[var(--subtle)]">Words</div>
+                </div>
+                <div className="rounded-xl bg-[var(--surface-raised)] p-3">
+                  <div className="text-xl font-bold text-[var(--ivory)]">{(localOcrResult.durationMs / 1000).toFixed(1)}s</div>
+                  <div className="text-xs text-[var(--subtle)]">Time</div>
+                </div>
+              </div>
+
+              <label className="mb-2 mt-5 block text-sm font-semibold text-[var(--muted)]">
+                Raw Recognized Text
+              </label>
+              <textarea
+                readOnly
+                value={localOcrResult.combinedText}
+                className="min-h-72 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface-raised)] p-4 font-mono text-sm leading-6 text-[var(--ivory)]"
+              />
+            </div>
+          )}
+        </section>
+      )}
+
+      {loading && (
+        <section className="mt-8 rounded-[2rem] border border-[var(--border-strong)] bg-[var(--primary-soft)] p-8 text-center">
+          <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-[var(--border-strong)] border-t-[var(--gold)]" />
+
+          <h2 className="mm-display mt-5 text-3xl text-[var(--ivory)]">
             Reading your recipe
           </h2>
 
-          <p className="mt-2 text-zinc-400">
+          <p className="mt-2 text-[var(--muted)]">
             Modern Monsù is combining the
             selected pages and structuring
             the ingredients and
@@ -716,8 +843,8 @@ export default function ImportPhotosPage() {
       {recipe && !loading && (
         <>
           <section className="mt-8 grid gap-5 md:grid-cols-[0.35fr_0.65fr]">
-            <div className="rounded-[2rem] border border-white/10 bg-zinc-900 p-7">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-zinc-500">
+            <div className="mm-surface p-7">
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--subtle)]">
                 Import Confidence
               </p>
 
@@ -727,16 +854,16 @@ export default function ImportPhotosPage() {
                 {recipe.confidence}%
               </div>
 
-              <div className="mt-5 h-2 overflow-hidden rounded-full bg-zinc-800">
+              <div className="mt-5 h-2 overflow-hidden rounded-full bg-[var(--background-deep)]">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-orange-500 to-green-400"
+                  className="h-full rounded-full bg-gradient-to-r from-[var(--gold-dark)] to-[var(--gold-light)]"
                   style={{
                     width: `${recipe.confidence}%`,
                   }}
                 />
               </div>
 
-              <p className="mt-4 text-sm leading-6 text-zinc-500">
+              <p className="mt-4 text-sm leading-6 text-[var(--subtle)]">
                 Review the parsed recipe
                 before saving. Anything
                 Modern Monsù could not read
@@ -745,13 +872,13 @@ export default function ImportPhotosPage() {
               </p>
             </div>
 
-            <div className="rounded-[2rem] border border-white/10 bg-zinc-900 p-7">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-orange-400">
+            <div className="mm-surface p-7">
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--gold)]">
                 Analysis Complete
               </p>
 
               <div className="mt-5 grid gap-4 sm:grid-cols-3">
-                <div className="rounded-2xl bg-black/30 p-5">
+                <div className="rounded-2xl bg-[var(--surface-raised)] p-5">
                   <div className="text-3xl font-bold">
                     {
                       recipe.ingredients
@@ -759,12 +886,12 @@ export default function ImportPhotosPage() {
                     }
                   </div>
 
-                  <div className="mt-1 text-sm text-zinc-500">
+                  <div className="mt-1 text-sm text-[var(--subtle)]">
                     Ingredients
                   </div>
                 </div>
 
-                <div className="rounded-2xl bg-black/30 p-5">
+                <div className="rounded-2xl bg-[var(--surface-raised)] p-5">
                   <div className="text-3xl font-bold">
                     {
                       recipe.steps
@@ -772,18 +899,18 @@ export default function ImportPhotosPage() {
                     }
                   </div>
 
-                  <div className="mt-1 text-sm text-zinc-500">
+                  <div className="mt-1 text-sm text-[var(--subtle)]">
                     Steps
                   </div>
                 </div>
 
-                <div className="rounded-2xl bg-black/30 p-5">
+                <div className="rounded-2xl bg-[var(--surface-raised)] p-5">
                   <div className="text-3xl font-bold">
                     {recipe.fileCount ??
                       files.length}
                   </div>
 
-                  <div className="mt-1 text-sm text-zinc-500">
+                  <div className="mt-1 text-sm text-[var(--subtle)]">
                     Photos
                   </div>
                 </div>
@@ -805,7 +932,7 @@ export default function ImportPhotosPage() {
                         <li
                           key={`${note}-${index}`}
                         >
-                          â€¢ {note}
+                          - {note}
                         </li>
                       )
                     )}
@@ -815,13 +942,13 @@ export default function ImportPhotosPage() {
             </div>
           </section>
 
-          <section className="mt-8 rounded-[2rem] border border-white/10 bg-zinc-900 p-6 md:p-8">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-orange-400">
+          <section className="mm-surface mt-8 p-6 md:p-8">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--gold)]">
               Recipe Details
             </p>
 
             <div className="mt-6">
-              <label className="mb-2 block text-sm font-semibold text-zinc-400">
+              <label className="mb-2 block text-sm font-semibold text-[var(--muted)]">
                 Recipe Title
               </label>
 
@@ -835,12 +962,12 @@ export default function ImportPhotosPage() {
                       .value
                   )
                 }
-                className="w-full rounded-xl border border-zinc-700 bg-zinc-950 p-4 text-2xl font-bold outline-none transition focus:border-orange-500"
+                className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface-raised)] p-4 text-2xl font-bold outline-none transition focus:border-[var(--gold)]"
               />
             </div>
 
             <div className="mt-6">
-              <label className="mb-2 block text-sm font-semibold text-zinc-400">
+              <label className="mb-2 block text-sm font-semibold text-[var(--muted)]">
                 Description
               </label>
 
@@ -855,12 +982,12 @@ export default function ImportPhotosPage() {
                   )
                 }
                 placeholder="Add a description..."
-                className="min-h-32 w-full rounded-xl border border-zinc-700 bg-zinc-950 p-4 leading-7 outline-none transition focus:border-orange-500"
+                className="min-h-32 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface-raised)] p-4 leading-7 outline-none transition focus:border-[var(--gold)]"
               />
             </div>
 
             <div className="mt-6">
-              <label className="mb-2 block text-sm font-semibold text-zinc-400">
+              <label className="mb-2 block text-sm font-semibold text-[var(--muted)]">
                 Chef Notes
               </label>
 
@@ -873,25 +1000,25 @@ export default function ImportPhotosPage() {
                   )
                 }
                 placeholder="Personal notes, ideas, changes to try, source information..."
-                className="min-h-32 w-full rounded-xl border border-zinc-700 bg-zinc-950 p-4 leading-7 outline-none transition focus:border-orange-500"
+                className="min-h-32 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface-raised)] p-4 leading-7 outline-none transition focus:border-[var(--gold)]"
               />
             </div>
           </section>
 
           <section className="mt-8 grid gap-8 lg:grid-cols-2">
-            <div className="rounded-[2rem] border border-white/10 bg-zinc-900 p-6 md:p-8">
+            <div className="mm-surface p-6 md:p-8">
               <div className="mb-6 flex items-center justify-between gap-4">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-orange-400">
+                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--gold)]">
                     Recipe Structure
                   </p>
 
-                  <h2 className="mt-2 text-3xl font-bold">
+                  <h2 className="mm-display mt-2 text-3xl text-[var(--ivory)]">
                     Ingredients
                   </h2>
                 </div>
 
-                <div className="rounded-full border border-white/10 bg-black/30 px-4 py-2 text-sm font-bold text-zinc-400">
+                <div className="rounded-full border border-[var(--border)] bg-[var(--surface-raised)] px-4 py-2 text-sm font-bold text-[var(--muted)]">
                   {
                     recipe.ingredients
                       .length
@@ -907,7 +1034,7 @@ export default function ImportPhotosPage() {
                   ) => (
                     <div
                       key={index}
-                      className="flex items-center gap-3 rounded-2xl bg-black/20 p-3"
+                      className="flex items-center gap-3 rounded-2xl bg-[var(--background-deep)] p-3"
                     >
                       <input
                         value={
@@ -923,7 +1050,7 @@ export default function ImportPhotosPage() {
                               .value
                           )
                         }
-                        className="min-w-0 flex-1 rounded-xl border border-zinc-700 bg-zinc-950 p-3 outline-none transition focus:border-orange-500"
+                        className="min-w-0 flex-1 rounded-xl border border-[var(--border-strong)] bg-[var(--surface-raised)] p-3 outline-none transition focus:border-[var(--gold)]"
                       />
 
                       <button
@@ -943,7 +1070,7 @@ export default function ImportPhotosPage() {
 
                 {recipe.ingredients
                   .length === 0 && (
-                  <div className="rounded-2xl border border-dashed border-zinc-700 p-6 text-center text-sm text-zinc-500">
+                  <div className="rounded-2xl border border-dashed border-[var(--border-strong)] p-6 text-center text-sm text-[var(--subtle)]">
                     No ingredients were
                     detected. Add them
                     manually below.
@@ -955,26 +1082,26 @@ export default function ImportPhotosPage() {
                   onClick={
                     addIngredient
                   }
-                  className="w-full rounded-xl border border-orange-500/30 bg-orange-500/10 px-4 py-3 font-semibold text-orange-300 transition hover:bg-orange-500/20"
+                  className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--primary-soft)] px-4 py-3 font-semibold text-[var(--gold-light)] transition hover:border-[var(--gold)]"
                 >
                   + Add Ingredient
                 </button>
               </div>
             </div>
 
-            <div className="rounded-[2rem] border border-white/10 bg-zinc-900 p-6 md:p-8">
+            <div className="mm-surface p-6 md:p-8">
               <div className="mb-6 flex items-center justify-between gap-4">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-orange-400">
+                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--gold)]">
                     Recipe Structure
                   </p>
 
-                  <h2 className="mt-2 text-3xl font-bold">
+                  <h2 className="mm-display mt-2 text-3xl text-[var(--ivory)]">
                     Instructions
                   </h2>
                 </div>
 
-                <div className="rounded-full border border-white/10 bg-black/30 px-4 py-2 text-sm font-bold text-zinc-400">
+                <div className="rounded-full border border-[var(--border)] bg-[var(--surface-raised)] px-4 py-2 text-sm font-bold text-[var(--muted)]">
                   {
                     recipe.steps
                       .length
@@ -990,10 +1117,10 @@ export default function ImportPhotosPage() {
                   ) => (
                     <div
                       key={index}
-                      className="rounded-2xl bg-black/20 p-4"
+                      className="rounded-2xl bg-[var(--background-deep)] p-4"
                     >
                       <div className="mb-3 flex items-center justify-between gap-4">
-                        <span className="font-bold text-orange-400">
+                        <span className="font-bold text-[var(--gold)]">
                           Step{" "}
                           {index + 1}
                         </span>
@@ -1023,7 +1150,7 @@ export default function ImportPhotosPage() {
                               .value
                           )
                         }
-                        className="min-h-32 w-full rounded-xl border border-zinc-700 bg-zinc-950 p-3 leading-7 outline-none transition focus:border-orange-500"
+                        className="min-h-32 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface-raised)] p-3 leading-7 outline-none transition focus:border-[var(--gold)]"
                       />
                     </div>
                   )
@@ -1031,7 +1158,7 @@ export default function ImportPhotosPage() {
 
                 {recipe.steps
                   .length === 0 && (
-                  <div className="rounded-2xl border border-dashed border-zinc-700 p-6 text-center text-sm text-zinc-500">
+                  <div className="rounded-2xl border border-dashed border-[var(--border-strong)] p-6 text-center text-sm text-[var(--subtle)]">
                     No instructions were
                     detected. Add them
                     manually below.
@@ -1041,7 +1168,7 @@ export default function ImportPhotosPage() {
                 <button
                   type="button"
                   onClick={addStep}
-                  className="w-full rounded-xl border border-orange-500/30 bg-orange-500/10 px-4 py-3 font-semibold text-orange-300 transition hover:bg-orange-500/20"
+                  className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--primary-soft)] px-4 py-3 font-semibold text-[var(--gold-light)] transition hover:border-[var(--gold)]"
                 >
                   + Add Step
                 </button>
@@ -1055,7 +1182,7 @@ export default function ImportPhotosPage() {
                 type="button"
                 onClick={saveRecipe}
                 disabled={saving}
-                className="w-full rounded-xl bg-green-600 px-8 py-5 text-lg font-bold text-white transition hover:bg-green-500 disabled:cursor-not-allowed disabled:opacity-50"
+                className="w-full rounded-xl bg-green-600 px-8 py-5 text-lg font-bold text-[var(--ivory)] transition hover:bg-green-500 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {saving
                   ? "Saving Recipe..."
@@ -1068,5 +1195,11 @@ export default function ImportPhotosPage() {
     </main>
   );
 }
+
+
+
+
+
+
 
 

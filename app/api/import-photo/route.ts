@@ -524,7 +524,7 @@ export async function POST(
         {
           success: false,
           error:
-            "ST received an unreadable analysis response.",
+            "Modern Monsù received an unreadable analysis response.",
         },
         { status: 502 }
       );
@@ -545,7 +545,7 @@ export async function POST(
         {
           success: false,
           error:
-            "ST could not find a readable ingredient list or instructions in these photos.",
+            "Modern Monsù could not find a readable ingredient list or instructions in these photos.",
         },
         { status: 422 }
       );
@@ -588,3 +588,4 @@ export async function POST(
     );
   }
 }
+
