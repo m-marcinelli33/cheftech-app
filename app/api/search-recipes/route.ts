@@ -403,20 +403,6 @@ export async function POST(request: Request) {
     if (authError || !user) {
       return NextResponse.json({ success: false, error: "Invalid or expired session." }, { status: 401 });
     }
-    const serperApiKey =
-      process.env.SERPER_API_KEY;
-
-    if (!serperApiKey) {
-      return NextResponse.json(
-        {
-          success: false,
-          error:
-            "Recipe search is not configured yet.",
-        },
-        { status: 500 }
-      );
-    }
-
     const body = await request.json();
 
     const query =
@@ -432,6 +418,66 @@ export async function POST(request: Request) {
             "Enter a dish or recipe to search for.",
         },
         { status: 400 }
+      );
+    }
+
+    // Search the shared internal index before external providers.
+    const normalizedQuery = query
+      .toLowerCase()
+      .replace(/\s+recipes?$/i, "")
+      .trim();
+
+    const safeQuery = normalizedQuery
+      .replace(/[%_\\]/g, "\\$&");
+
+    const { data: indexedRecipes, error: indexError } =
+      await supabase
+        .from("recipe_discovery_index")
+        .select("title, source_url, source_name, main_component")
+        .or(`normalized_title.ilike.%${safeQuery}%,main_component.ilike.%${safeQuery}%`)
+        .limit(10);
+
+    if (indexError) {
+      console.error("Internal recipe search failed:", indexError);
+      return NextResponse.json(
+        { success: false, error: "Internal recipe search is temporarily unavailable." },
+        { status: 503 }
+      );
+    }
+
+    if (body?.internalOnly === true) { return NextResponse.json({ success: true, query, source: "internal", results: (indexedRecipes ?? []).map((item) => ({ title: item.title, url: item.source_url, source: item.source_name || "Indexed recipe", description: "", analysisQuality: 0, ingredientCount: 0, stepCount: 0 })) }); }
+
+    if (indexedRecipes && indexedRecipes.length >= 3) {
+      const results: SearchResult[] = indexedRecipes.map((item) => ({
+        title: item.title,
+        url: item.source_url,
+        source: item.source_name || new URL(item.source_url).hostname,
+        description: "",
+        analysisQuality: 0,
+        ingredientCount: 0,
+        stepCount: 0,
+      }));
+
+      return NextResponse.json({
+        success: true,
+        query,
+        results,
+      });
+    }
+
+    const indexingClient = process.env.SUPABASE_SECRET_KEY ? createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY, { auth: { persistSession: false, autoRefreshToken: false } }) : null;
+
+    const serperApiKey =
+      process.env.SERPER_API_KEY;
+
+    if (!serperApiKey) {
+      return NextResponse.json(
+        {
+          success: false,
+          error:
+            "Recipe search is not configured yet.",
+        },
+        { status: 500 }
       );
     }
 
@@ -574,6 +620,45 @@ export async function POST(request: Request) {
         b.analysisQuality -
         a.analysisQuality
     );
+
+    // Index eligible public-source metadata without affecting search.
+    if (indexingClient) {
+      try {
+        const seen = new Set<string>();
+
+        const rows = rawResults
+          .filter((item) => {
+            if (!item.title || !item.source || !item.url) return false;
+            if (seen.has(item.url)) return false;
+            seen.add(item.url);
+            return true;
+          })
+          .map((item) => ({
+            source_url: item.url,
+            title: item.title,
+            normalized_title: item.title.toLowerCase().trim(),
+            source_name: item.source,
+            search_keywords: [query.toLowerCase().trim()],
+            provenance: "serper",
+            review_status: "unreviewed",
+          }));
+
+        if (rows.length > 0) {
+          const { error: indexingError } = await indexingClient
+            .from("recipe_discovery_index")
+            .upsert(rows, {
+              onConflict: "source_url",
+              ignoreDuplicates: true,
+            });
+
+          if (indexingError) {
+            console.error("Recipe indexing failed:", indexingError);
+          }
+        }
+      } catch (indexingError) {
+        console.error("Recipe indexing failed:", indexingError);
+      }
+    }
 
     return NextResponse.json({
       success: true,

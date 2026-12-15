@@ -172,6 +172,55 @@ export default function ImportPhotosPage() {
         );
 
       setLocalOcrResult(result);
+      // Local OCR recipe draft
+      const lines = result.combinedText
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .filter(Boolean);
+
+      const title = lines[0] || "Imported Recipe";
+
+      const ingredients: string[] = [];
+      const steps: string[] = [];
+
+      let section: "other" | "ingredients" | "steps" = "other";
+
+      for (const line of lines.slice(1)) {
+        if (/^ingredients\s*:?$/i.test(line)) {
+          section = "ingredients";
+          continue;
+        }
+
+        if (/^(instructions|directions|method|preparation|procedure)\s*:?$/i.test(line)) {
+          section = "steps";
+          continue;
+        }
+
+        if (section === "ingredients") {
+          ingredients.push(line);
+        } else if (section === "steps") {
+          steps.push(line);
+        }
+      }
+
+      setRecipe({
+        success: true,
+        title,
+        description: "",
+        ingredients,
+        steps: steps.length > 0
+          ? steps
+          : [result.combinedText],
+        confidence: 0,
+        reviewNotes: [
+          "Draft created from free local OCR.",
+          "Review all ingredients and instructions before saving.",
+          "Original recognized text is available in the OCR benchmark."
+        ],
+        sourceType: "local-ocr",
+        fileCount: files.length,
+      });
+
       setLocalOcrProgress(100);
     } catch (error: unknown) {
       console.error(error);
