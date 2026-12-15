@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import {
   ChangeEvent,
@@ -7,6 +7,7 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "../../lib/supabase";
+import { parsePhotoRecipe } from "../../lib/parse-photo-recipe";
 import {
   LocalOcrResult,
   recognizeRecipePhotosLocally,
@@ -48,6 +49,9 @@ export default function ImportPhotosPage() {
 
   const [loading, setLoading] =
     useState(false);
+
+  const [ingredientEditMode, setIngredientEditMode] = useState(false);
+  const [stepEditMode, setStepEditMode] = useState(false);
 
   const [saving, setSaving] =
     useState(false);
@@ -172,50 +176,18 @@ export default function ImportPhotosPage() {
         );
 
       setLocalOcrResult(result);
-      // Local OCR recipe draft
-      const lines = result.combinedText
-        .split(/\r?\n/)
-        .map((line) => line.trim())
-        .filter(Boolean);
-
-      const title = lines[0] || "Imported Recipe";
-
-      const ingredients: string[] = [];
-      const steps: string[] = [];
-
-      let section: "other" | "ingredients" | "steps" = "other";
-
-      for (const line of lines.slice(1)) {
-        if (/^ingredients\s*:?$/i.test(line)) {
-          section = "ingredients";
-          continue;
-        }
-
-        if (/^(instructions|directions|method|preparation|procedure)\s*:?$/i.test(line)) {
-          section = "steps";
-          continue;
-        }
-
-        if (section === "ingredients") {
-          ingredients.push(line);
-        } else if (section === "steps") {
-          steps.push(line);
-        }
-      }
+      const parsed = parsePhotoRecipe(result.combinedText);
 
       setRecipe({
         success: true,
-        title,
+        title: parsed.title,
         description: "",
-        ingredients,
-        steps: steps.length > 0
-          ? steps
-          : [result.combinedText],
+        ingredients: parsed.ingredients,
+        steps: parsed.steps,
         confidence: 0,
         reviewNotes: [
-          "Draft created from free local OCR.",
-          "Review all ingredients and instructions before saving.",
-          "Original recognized text is available in the OCR benchmark."
+          "Draft created from local OCR. Review before saving.",
+          ...parsed.warnings,
         ],
         sourceType: "local-ocr",
         fileCount: files.length,
@@ -672,7 +644,7 @@ export default function ImportPhotosPage() {
         </div>
       </section>
 
-      <section className="mm-surface mt-8 p-6 md:p-8">
+      <section className="mm-surface mt-4 p-4 md:p-6">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
           <div>
             <h2 className="mm-display text-3xl text-[var(--ivory)] md:text-4xl">
@@ -825,7 +797,7 @@ export default function ImportPhotosPage() {
       {(localOcrLoading || localOcrResult) && (
         <section className="mm-surface mt-8 p-5 md:p-8">
           <p className="mm-label text-[var(--gold)]">
-            Local OCR Benchmark
+            OCR Diagnostics
           </p>
 
           {localOcrLoading && (
@@ -843,6 +815,10 @@ export default function ImportPhotosPage() {
           )}
 
           {localOcrResult && !localOcrLoading && (
+            <details className="mt-4 rounded-xl border border-[var(--border-strong)] p-4">
+              <summary className="cursor-pointer text-sm font-semibold text-[var(--gold)]">
+                View OCR Details
+              </summary>
             <div className="mt-5">
               <div className="grid grid-cols-3 gap-3">
                 <div className="rounded-xl bg-[var(--surface-raised)] p-3">
@@ -868,8 +844,8 @@ export default function ImportPhotosPage() {
                 className="min-h-72 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface-raised)] p-4 font-mono text-sm leading-6 text-[var(--ivory)]"
               />
             </div>
-          )}
-        </section>
+            </details>
+          )}</section>
       )}
 
       {loading && (
@@ -891,19 +867,19 @@ export default function ImportPhotosPage() {
 
       {recipe && !loading && (
         <>
-          <section className="mt-8 grid gap-5 md:grid-cols-[0.35fr_0.65fr]">
-            <div className="mm-surface p-7">
+          <section className={`mt-4 grid gap-3 ${recipe.sourceType === "local-ocr" ? "grid-cols-1" : "md:grid-cols-[0.35fr_0.65fr]"}`}>
+            <div className={recipe.sourceType === "local-ocr" ? "hidden" : "mm-surface p-7"}>
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--subtle)]">
-                Import Confidence
+                {recipe.sourceType === "local-ocr" ? "Recipe Review" : "Import Confidence"}
               </p>
 
               <div
-                className={`mt-4 text-7xl font-bold ${confidenceColor}`}
+                className={`mt-2 font-semibold ${recipe.sourceType === "local-ocr" ? "text-lg text-[var(--gold)]" : `text-7xl ${confidenceColor}`}`}
               >
-                {recipe.confidence}%
+                {recipe.sourceType === "local-ocr" ? "Review Required" : `${recipe.confidence}%`}
               </div>
 
-              <div className="mt-5 h-2 overflow-hidden rounded-full bg-[var(--background-deep)]">
+              <div className={`mt-5 h-2 overflow-hidden rounded-full bg-[var(--background-deep)] ${recipe.sourceType === "local-ocr" ? "hidden" : ""}`}>
                 <div
                   className="h-full rounded-full bg-gradient-to-r from-[var(--gold-dark)] to-[var(--gold-light)]"
                   style={{
@@ -912,7 +888,7 @@ export default function ImportPhotosPage() {
                 />
               </div>
 
-              <p className="mt-4 text-sm leading-6 text-[var(--subtle)]">
+              <p className="mt-2 text-sm leading-5 text-[var(--subtle)]">
                 Review the parsed recipe
                 before saving. Anything
                 Modern Monsù could not read
@@ -921,14 +897,14 @@ export default function ImportPhotosPage() {
               </p>
             </div>
 
-            <div className="mm-surface p-7">
+            <div className="mm-surface p-4">
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--gold)]">
                 Analysis Complete
               </p>
 
-              <div className="mt-5 grid gap-4 sm:grid-cols-3">
-                <div className="rounded-2xl bg-[var(--surface-raised)] p-5">
-                  <div className="text-3xl font-bold">
+              <div className="mt-5 grid grid-cols-3 gap-2">
+                <div className="rounded-xl bg-[var(--surface-raised)] p-3">
+                  <div className="text-xl font-bold">
                     {
                       recipe.ingredients
                         .length
@@ -940,8 +916,8 @@ export default function ImportPhotosPage() {
                   </div>
                 </div>
 
-                <div className="rounded-2xl bg-[var(--surface-raised)] p-5">
-                  <div className="text-3xl font-bold">
+                <div className="rounded-xl bg-[var(--surface-raised)] p-3">
+                  <div className="text-xl font-bold">
                     {
                       recipe.steps
                         .length
@@ -953,8 +929,8 @@ export default function ImportPhotosPage() {
                   </div>
                 </div>
 
-                <div className="rounded-2xl bg-[var(--surface-raised)] p-5">
-                  <div className="text-3xl font-bold">
+                <div className="rounded-xl bg-[var(--surface-raised)] p-3">
+                  <div className="text-xl font-bold">
                     {recipe.fileCount ??
                       files.length}
                   </div>
@@ -967,10 +943,10 @@ export default function ImportPhotosPage() {
 
               {recipe.reviewNotes
                 .length > 0 && (
-                <div className="mt-5 rounded-2xl border border-yellow-500/20 bg-yellow-500/5 p-5">
-                  <h3 className="font-bold text-yellow-300">
-                    Review These Items
-                  </h3>
+                <details className="mt-4 rounded-xl border border-[var(--border-strong)] bg-[var(--surface-raised)] p-4">
+                  <summary className="cursor-pointer text-sm font-semibold text-[var(--gold)]">
+                    Needs Review ({recipe.reviewNotes.length})
+                  </summary>
 
                   <ul className="mt-3 space-y-2 text-sm leading-6 text-yellow-100/70">
                     {recipe.reviewNotes.map(
@@ -986,7 +962,7 @@ export default function ImportPhotosPage() {
                       )
                     )}
                   </ul>
-                </div>
+                </details>
               )}
             </div>
           </section>
@@ -1001,7 +977,7 @@ export default function ImportPhotosPage() {
                 Recipe Title
               </label>
 
-              <input
+              <textarea
                 value={
                   recipe.title
                 }
@@ -1011,11 +987,14 @@ export default function ImportPhotosPage() {
                       .value
                   )
                 }
-                className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface-raised)] p-4 text-2xl font-bold outline-none transition focus:border-[var(--gold)]"
+                rows={3} className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface-raised)] p-4 text-2xl font-bold outline-none transition focus:border-[var(--gold)] min-h-20 w-full resize-y whitespace-pre-wrap break-words text-lg leading-relaxed overflow-hidden break-words"
               />
             </div>
 
-            <div className="mt-6">
+            <details className="mt-4 rounded-xl border border-[var(--border-strong)] p-4">
+<summary className="cursor-pointer py-2 text-base font-semibold text-[var(--gold)]">Additional Details</summary>
+<div className="mt-4 space-y-4">
+<div className="mt-6">
               <label className="mb-2 block text-sm font-semibold text-[var(--muted)]">
                 Description
               </label>
@@ -1052,30 +1031,67 @@ export default function ImportPhotosPage() {
                 className="min-h-32 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface-raised)] p-4 leading-7 outline-none transition focus:border-[var(--gold)]"
               />
             </div>
+</div>
+</details>
           </section>
 
           <section className="mt-8 grid gap-8 lg:grid-cols-2">
-            <div className="mm-surface p-6 md:p-8">
-              <div className="mb-6 flex items-center justify-between gap-4">
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--gold)]">
-                    Recipe Structure
-                  </p>
-
-                  <h2 className="mm-display mt-2 text-3xl text-[var(--ivory)]">
-                    Ingredients
-                  </h2>
-                </div>
-
-                <div className="rounded-full border border-[var(--border)] bg-[var(--surface-raised)] px-4 py-2 text-sm font-bold text-[var(--muted)]">
-                  {
-                    recipe.ingredients
-                      .length
-                  }
-                </div>
+            <details className="mm-surface min-w-0 p-4 md:p-8">
+<summary className="cursor-pointer list-none py-3 text-lg font-semibold text-[var(--gold)]">
+              Ingredients ({recipe.ingredients.length}) +
+            </summary>
+              <div className="mt-4 flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => setIngredientEditMode((current) => !current)}
+                  className="rounded-lg border border-[var(--gold)] px-4 py-2 text-sm font-semibold text-[var(--gold)]"
+                >
+                  {ingredientEditMode ? "Done Editing" : "Edit Ingredients"}
+                </button>
               </div>
 
-              <div className="space-y-3">
+              {!ingredientEditMode && (
+                <ol className="mt-4 divide-y divide-[var(--border)]">
+                  {recipe.ingredients.map((ingredient, index) => (
+                    <li
+                      key={index}
+                      className="flex items-start gap-3 py-3 text-sm leading-6 text-[var(--ivory)]"
+                    >
+                      <span className="mt-0.5 shrink-0 text-xs font-semibold text-[var(--gold)]">
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
+                      <span className="min-w-0 flex-1 whitespace-pre-wrap break-words">
+                        {ingredient}{recipe.sourceType === "local-ocr" && (ingredient.includes("%") || ingredient.includes("RAS") || ingredient.includes("<a") || ingredient.includes("* inch") || ingredient.includes("4, cup")) && <span className="ml-2 text-xs font-semibold text-amber-400" title="Verify against original photo">Review</span>}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIngredientEditMode(true);
+                          window.setTimeout(() => {
+                            const field = document.getElementById(
+                              `ingredient-edit-${index}`
+                            ) as HTMLTextAreaElement | null;
+                            field?.scrollIntoView({
+                              behavior: "smooth",
+                              block: "center",
+                            });
+                            field?.focus({ preventScroll: true });
+                          }, 50);
+                        }}
+                        className="shrink-0 rounded-lg border border-[var(--border-strong)] px-3 py-1.5 text-xs font-semibold text-[var(--gold)]"
+                        aria-label={`Edit ingredient ${index + 1}`}
+                      >
+                        Edit
+                      </button>
+                    </li>
+                  ))}
+                </ol>
+              )}
+
+
+              
+
+              <div className={ingredientEditMode ? "mt-4 space-y-3" : "hidden"}>
                 {recipe.ingredients.map(
                   (
                     ingredient,
@@ -1085,7 +1101,7 @@ export default function ImportPhotosPage() {
                       key={index}
                       className="flex items-center gap-3 rounded-2xl bg-[var(--background-deep)] p-3"
                     >
-                      <input
+                      <textarea id={`ingredient-edit-${index}`}
                         value={
                           ingredient
                         }
@@ -1099,7 +1115,7 @@ export default function ImportPhotosPage() {
                               .value
                           )
                         }
-                        className="min-w-0 flex-1 rounded-xl border border-[var(--border-strong)] bg-[var(--surface-raised)] p-3 outline-none transition focus:border-[var(--gold)]"
+                        rows={2} className="min-h-20 min-w-0 w-full flex-1 resize-y rounded-xl border border-[var(--border-strong)] bg-[var(--surface-raised)] p-3 leading-6 outline-none transition focus:border-[var(--gold)]"
                       />
 
                       <button
@@ -1136,29 +1152,65 @@ export default function ImportPhotosPage() {
                   + Add Ingredient
                 </button>
               </div>
-            </div>
+            </details>
 
-            <div className="mm-surface p-6 md:p-8">
-              <div className="mb-6 flex items-center justify-between gap-4">
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--gold)]">
-                    Recipe Structure
-                  </p>
-
-                  <h2 className="mm-display mt-2 text-3xl text-[var(--ivory)]">
-                    Instructions
-                  </h2>
-                </div>
-
-                <div className="rounded-full border border-[var(--border)] bg-[var(--surface-raised)] px-4 py-2 text-sm font-bold text-[var(--muted)]">
-                  {
-                    recipe.steps
-                      .length
-                  }
-                </div>
+            <details className="mm-surface min-w-0 p-4 md:p-8">
+<summary className="cursor-pointer list-none py-3 text-lg font-semibold text-[var(--gold)]">
+              Instructions ({recipe.steps.length}) +
+            </summary>
+              <div className="mt-4 flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => setStepEditMode((current) => !current)}
+                  className="rounded-lg border border-[var(--gold)] px-4 py-2 text-sm font-semibold text-[var(--gold)]"
+                >
+                  {stepEditMode ? "Done Editing" : "Edit Instructions"}
+                </button>
               </div>
 
-              <div className="space-y-4">
+              {!stepEditMode && (
+                <ol className="mt-4 space-y-4">
+                  {recipe.steps.map((step, index) => (
+                    <li
+                      key={index}
+                      className="rounded-xl bg-[var(--background-deep)] p-4"
+                    >
+                      <div className="mb-2 flex items-center justify-between gap-3">
+                        <div className="text-xs font-bold uppercase tracking-wider text-[var(--gold)]">
+                          Step {index + 1}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setStepEditMode(true);
+                            window.setTimeout(() => {
+                              const field = document.getElementById(
+                                `step-edit-${index}`
+                              ) as HTMLTextAreaElement | null;
+                              field?.scrollIntoView({
+                                behavior: "smooth",
+                                block: "center",
+                              });
+                              field?.focus({ preventScroll: true });
+                            }, 50);
+                          }}
+                          className="rounded-lg border border-[var(--border-strong)] px-3 py-1.5 text-xs font-semibold text-[var(--gold)]"
+                        >
+                          Edit
+                        </button>
+                      </div>
+                      <p className="whitespace-pre-wrap break-words text-sm leading-7 text-[var(--ivory)]">
+                        {step}
+                      </p>
+                    </li>
+                  ))}
+                </ol>
+              )}
+
+
+              
+
+              <div className={stepEditMode ? "mt-4 space-y-4" : "hidden"}>
                 {recipe.steps.map(
                   (
                     step,
@@ -1187,7 +1239,7 @@ export default function ImportPhotosPage() {
                         </button>
                       </div>
 
-                      <textarea
+                      <textarea id={`step-edit-${index}`}
                         value={step}
                         onChange={(
                           event
@@ -1222,16 +1274,16 @@ export default function ImportPhotosPage() {
                   + Add Step
                 </button>
               </div>
-            </div>
+            </details>
           </section>
 
-          <section className="sticky bottom-4 z-40 mt-8">
-            <div className="rounded-2xl border border-green-500/20 bg-black/90 p-3 shadow-2xl backdrop-blur-xl">
+          <section className="mt-5 pb-6">
+            <div className="mx-auto w-full max-w-xl">
               <button
                 type="button"
                 onClick={saveRecipe}
                 disabled={saving}
-                className="w-full rounded-xl bg-green-600 px-8 py-5 text-lg font-bold text-[var(--ivory)] transition hover:bg-green-500 disabled:cursor-not-allowed disabled:opacity-50"
+                className="w-full rounded-xl bg-[var(--gold)] px-5 py-3.5 text-base font-semibold text-[var(--background-deep)] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {saving
                   ? "Saving Recipe..."
