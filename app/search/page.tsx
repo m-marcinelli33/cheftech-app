@@ -160,11 +160,14 @@ export default function SearchPage() {
     setShowAllGroceryIngredients(false);
 
     try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) { throw new Error("Sign in to search recipes."); }
       const response = await fetch(
         "/api/search-recipes",
         {
           method: "POST",
           headers: {
+            Authorization: `Bearer ${session.access_token}`,
             "Content-Type":
               "application/json",
           },
