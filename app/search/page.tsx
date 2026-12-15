@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -83,6 +83,7 @@ function scoreStyle(score: number) {
 export default function SearchPage() {
   const router = useRouter();
 
+  const [mainComponent, setMainComponent] = useState("");
   const [query, setQuery] = useState("");
   const [results, setResults] =
     useState<SearchResult[]>([]);
@@ -138,7 +139,7 @@ export default function SearchPage() {
   ) {
     event.preventDefault();
 
-    const trimmed = query.trim();
+    const trimmed = query.trim() || (mainComponent ? mainComponent + " recipes" : "");
 
     if (!trimmed) {
       setSearchError(
@@ -228,6 +229,7 @@ export default function SearchPage() {
           },
           body: JSON.stringify({
             url: result.url,
+            freeOnly: true,
           }),
         }
       );
@@ -761,6 +763,16 @@ export default function SearchPage() {
           : "mx-auto min-h-[calc(100vh-88px)] w-full max-w-4xl px-5 pb-24 pt-8 text-[var(--foreground)] sm:px-8 sm:pt-12"
       }
     >
+      <div className="mx-auto w-full max-w-4xl bg-[#142234] px-5 py-6 text-[#f4eedf] sm:px-8">
+        <h2 className="font-serif text-2xl">Discover New Dish</h2>
+        <label htmlFor="main-component" className="mt-4 block text-sm font-semibold text-[#d8c394]">Choose your main component</label>
+        <select id="main-component" value={mainComponent} onChange={(event) => setMainComponent(event.target.value)} className="mt-2 min-h-12 w-full rounded-lg border border-[#9b7b3f] bg-[#f4eedf] px-4 text-base text-[#142234]">
+          <option value="">Select a component</option>
+          {["Protein", "Seafood", "Dairy & Cheese", "Vegetables", "Pasta & Grains", "Baked Goods", "Other"].map((item) => (
+            <option key={item} value={item}>{item}</option>
+          ))}
+        </select>
+      </div>
       {isEmptyState ? (
         <section className="relative min-h-[calc(100svh-88px)] overflow-hidden bg-[#eee5d3] sm:min-h-[920px] md:min-h-[calc(100vh-104px)] md:min-h-[calc(100vh-104px)]">
           <div

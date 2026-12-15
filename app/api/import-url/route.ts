@@ -1,4 +1,4 @@
-﻿import { NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { extractFromHtml } from "@extractus/article-extractor";
 import * as cheerio from "cheerio";
 
@@ -588,6 +588,7 @@ export async function POST(req: Request) {
   try {
     const body = await req.json();
     const url = body?.url;
+    const freeOnly = body?.freeOnly === true;
 
     if (
       typeof url !== "string" ||
@@ -862,13 +863,7 @@ export async function POST(req: Request) {
       )
     );
 
-    const chefNotesAnalysis =
-      await analyzeChefNotes(
-        articleContent,
-        title,
-        ingredients,
-        steps
-      );
+    const chefNotesAnalysis = freeOnly ? { notes: [] } : await analyzeChefNotes(articleContent, title, ingredients, steps);
 
     return NextResponse.json({
       success: true,

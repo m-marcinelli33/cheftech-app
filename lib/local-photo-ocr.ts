@@ -1,4 +1,4 @@
-﻿import {
+import {
   OCRClient,
   supportsFastBuild,
 } from "tesseract-wasm";
@@ -9,6 +9,13 @@ export type LocalOcrPage = {
   confidence: number;
   wordCount: number;
   durationMs: number;
+  rotation: number;
+  orientationConfidence: number;
+  imageWidth: number;
+  imageHeight: number;
+  lineCount: number;
+  marginOcrText?: string;
+  lineBoxes: { left: number; top: number; right: number; bottom: number }[];
 };
 
 export type LocalOcrResult = {
@@ -50,98 +57,15 @@ function averageConfidence(
   );
 }
 
-function preprocessImage(
-  image: ImageBitmap
-): ImageData {
-  const scale = 2;
-
-  const width = Math.round(
-    image.width * scale
-  );
-
-  const height = Math.round(
-    image.height * scale
-  );
-
-  const canvas =
-    document.createElement("canvas");
-
-  canvas.width = width;
-  canvas.height = height;
-
-  const context = canvas.getContext(
-    "2d",
-    {
-      willReadFrequently: true,
-    }
-  );
-
-  if (!context) {
-    throw new Error(
-      "Could not create the local OCR image processor."
-    );
-  }
-
-  context.imageSmoothingEnabled = true;
-  context.imageSmoothingQuality = "high";
-
-  context.drawImage(
-    image,
-    0,
-    0,
-    width,
-    height
-  );
-
-  const imageData = context.getImageData(
-    0,
-    0,
-    width,
-    height
-  );
-
-  const pixels = imageData.data;
-  const contrast = 1.12;
-
-  for (
-    let index = 0;
-    index < pixels.length;
-    index += 4
-  ) {
-    const red = pixels[index];
-    const green = pixels[index + 1];
-    const blue = pixels[index + 2];
-
-    const gray =
-      red * 0.299 +
-      green * 0.587 +
-      blue * 0.114;
-
-    const adjusted = Math.max(
-      0,
-      Math.min(
-        255,
-        Math.round(
-          (gray - 128) * contrast + 128
-        )
-      )
-    );
-
-    pixels[index] = adjusted;
-    pixels[index + 1] = adjusted;
-    pixels[index + 2] = adjusted;
-    pixels[index + 3] = 255;
-  }
-
-  return imageData;
-}
 export async function recognizeRecipePhotosLocally(
   files: File[],
   onProgress?: (
     pageIndex: number,
     pageCount: number,
     progress: number
-  ) => void
+  ) => void,
+  cropLeftPixels: number = 0,
+  enableMarginOcr: boolean = false
 ): Promise<LocalOcrResult> {
   if (typeof window === "undefined") {
     throw new Error(
@@ -190,12 +114,15 @@ export async function recognizeRecipePhotosLocally(
         await createImageBitmap(file);
 
       try {
-        const processedImage =
-          preprocessImage(image);
+        const crop = Number.isFinite(cropLeftPixels) ? Math.max(0, Math.min(Math.floor(cropLeftPixels), image.width - 1)) : 0;
+        const croppedImage = crop > 0 ? await createImageBitmap(image, crop, 0, image.width - crop, image.height) : image;
+        try {
+          await ocr.loadImage(croppedImage);
 
-        await ocr.loadImage(
-          processedImage
-        );
+        const orientation =
+          await ocr.getOrientation();
+
+        const lineBoxes = await ocr.getBoundingBoxes("line");
 
         const words =
           await ocr.getTextBoxes(
@@ -221,6 +148,13 @@ export async function recognizeRecipePhotosLocally(
         pages.push({
           fileName: file.name,
           text: text.trim(),
+          imageWidth: image.width,
+          imageHeight: image.height,
+          lineCount: lineBoxes.length,
+          lineBoxes: lineBoxes.map((box) => ({ left: box.rect.left + crop, top: box.rect.top, right: box.rect.right + crop, bottom: box.rect.bottom })),
+          rotation: orientation.rotation,
+          orientationConfidence:
+            orientation.confidence,
           confidence:
             averageConfidence(
               recognizedWords.map(
@@ -235,6 +169,21 @@ export async function recognizeRecipePhotosLocally(
               pageStartedAt
           ),
         });
+        if (enableMarginOcr) {
+          const marginWidth = Math.min(700, image.width);
+          const marginImage = await createImageBitmap(image, 0, 0, marginWidth, image.height);
+          try {
+            await ocr.clearImage();
+            await ocr.loadImage(marginImage);
+            const marginText = await ocr.getText();
+            pages[pages.length - 1].marginOcrText = marginText.trim();
+          } finally {
+            marginImage.close();
+          }
+        }
+      } finally {
+          if (croppedImage !== image) croppedImage.close();
+        }
       } finally {
         image.close();
         await ocr.clearImage();

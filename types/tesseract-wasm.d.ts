@@ -1,4 +1,4 @@
-﻿declare module "tesseract-wasm" {
+declare module "tesseract-wasm" {
   export type TextItem = {
     rect: {
       left: number;
@@ -46,6 +46,22 @@
 
     clearImage(): Promise<void>;
 
+    getOrientation(): Promise<{
+      rotation: number;
+      confidence: number;
+    }>;
+
+    getBoundingBoxes(
+      unit: TextUnit
+    ): Promise<{
+      rect: {
+        left: number;
+        top: number;
+        right: number;
+        bottom: number;
+      };
+      flags: number;
+    }[]>;
     getTextBoxes(
       unit: TextUnit,
       onProgress?: ProgressListener
