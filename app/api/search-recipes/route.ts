@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import * as cheerio from "cheerio";
 import { calculateParseConfidence } from "@/lib/parse-confidence";
+import { cleanRecipeTitle, isBlockedSource, isRecipePageCandidate } from "@/lib/recipe-eligibility";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -24,19 +25,6 @@ type RawSearchResult = Omit<
   SearchResult,
   "analysisQuality" | "ingredientCount" | "stepCount"
 >;
-
-type OpenAIOutput = {
-  type?: string;
-  content?: Array<{
-    type?: string;
-    text?: string;
-  }>;
-};
-
-type OpenAIResponse = {
-  output_text?: string;
-  output?: OpenAIOutput[];
-};
 
 function isObject(
   value: unknown
@@ -157,119 +145,6 @@ function countInstructions(
   return new Set(instructions).size;
 }
 
-function hasImage(value: unknown): boolean {
-  if (
-    typeof value === "string" &&
-    value.trim()
-  ) {
-    return true;
-  }
-
-  if (Array.isArray(value)) {
-    return value.some(hasImage);
-  }
-
-  if (isObject(value)) {
-    return (
-      (typeof value["url"] === "string" &&
-        value["url"].trim().length > 0) ||
-      (typeof value["contentUrl"] === "string" &&
-        value["contentUrl"].trim().length > 0)
-    );
-  }
-
-  return false;
-}
-
-function getOutputText(
-  data: OpenAIResponse
-): string {
-  if (
-    typeof data.output_text === "string" &&
-    data.output_text.trim()
-  ) {
-    return data.output_text.trim();
-  }
-
-  const parts: string[] = [];
-
-  for (const item of data.output ?? []) {
-    if (item.type !== "message") {
-      continue;
-    }
-
-    for (const content of item.content ?? []) {
-      if (
-        content.type === "output_text" &&
-        typeof content.text === "string"
-      ) {
-        parts.push(content.text);
-      }
-    }
-  }
-
-  return parts.join("\n").trim();
-}
-
-function parseResults(
-  text: string
-): RawSearchResult[] {
-  let cleaned = text.trim();
-
-  if (cleaned.startsWith("```")) {
-    cleaned = cleaned
-      .replace(/^```(?:json)?\s*/i, "")
-      .replace(/\s*```$/, "");
-  }
-
-  const parsed: unknown = JSON.parse(cleaned);
-
-  if (!Array.isArray(parsed)) {
-    throw new Error(
-      "Search response was not an array."
-    );
-  }
-
-  return parsed
-    .filter(
-      (
-        item
-      ): item is Record<string, unknown> => {
-        return (
-          typeof item === "object" &&
-          item !== null &&
-          typeof item.title === "string" &&
-          typeof item.url === "string"
-        );
-      }
-    )
-    .map((item) => ({
-      title: String(item.title).trim(),
-      url: String(item.url).trim(),
-      source:
-        typeof item.source === "string"
-          ? item.source.trim()
-          : "",
-      description:
-        typeof item.description === "string"
-          ? item.description.trim()
-          : "",
-    }))
-    .filter((item) => {
-      try {
-        const url = new URL(item.url);
-
-        return (
-          url.protocol === "http:" ||
-          url.protocol === "https:"
-        );
-      } catch {
-        return false;
-      }
-    })
-    .slice(0, 5);
-}
-
 async function inspectCandidate(
   result: RawSearchResult
 ): Promise<SearchResult> {
@@ -288,7 +163,7 @@ async function inspectCandidate(
         "Accept-Language":
           "en-US,en;q=0.9",
         "User-Agent":
-          "ST Recipe Quality Inspector",
+          "Modern Monsu Recipe Inspector",
       },
       redirect: "follow",
       cache: "no-store",
@@ -435,7 +310,7 @@ export async function POST(request: Request) {
         .from("recipe_discovery_index")
         .select("title, source_url, source_name, main_component")
         .or(`normalized_title.ilike.%${safeQuery}%,main_component.ilike.%${safeQuery}%,search_keywords.cs.{"${safeQuery.toLowerCase().trim()}"}`)
-        .limit(10);
+        .limit(20);
 
     if (indexError) {
       console.error("Internal recipe search failed:", indexError);
@@ -445,24 +320,57 @@ export async function POST(request: Request) {
       );
     }
 
-    if (body?.internalOnly === true) { return NextResponse.json({ success: true, query, source: "internal", results: (indexedRecipes ?? []).map((item) => ({ title: item.title, url: item.source_url, source: item.source_name || "Indexed recipe", description: "", analysisQuality: 0, ingredientCount: 0, stepCount: 0 })) }); }
+    const eligibleIndexed = (indexedRecipes ?? [])
+      .filter((item) => isRecipePageCandidate(item.source_url, item.title))
+      .slice(0, 10);
 
-    if (indexedRecipes && indexedRecipes.length >= 3) {
-      const results: SearchResult[] = indexedRecipes.map((item) => ({
-        title: item.title,
+    const internalResults: SearchResult[] = eligibleIndexed.map((item) => {
+      let source = item.source_name || "";
+      if (!source) {
+        try {
+          source = new URL(item.source_url).hostname.replace(/^www\./, "");
+        } catch {
+          source = "Indexed recipe";
+        }
+      }
+      return {
+        title: cleanRecipeTitle(item.title),
         url: item.source_url,
-        source: item.source_name || new URL(item.source_url).hostname,
+        source,
         description: "",
         analysisQuality: 0,
         ingredientCount: 0,
         stepCount: 0,
-      }));
+      };
+    });
 
+    if (body?.internalOnly === true) {
       return NextResponse.json({
         success: true,
         query,
         source: "internal",
-        results,
+        results: internalResults,
+      });
+    }
+
+    if (internalResults.length >= 3) {
+      return NextResponse.json({
+        success: true,
+        query,
+        source: "internal",
+        results: internalResults,
+      });
+    }
+
+    // Paid external search is OFF unless explicitly enabled.
+    // Set ENABLE_PAID_SEARCH=true in .env.local (and Vercel) to allow Serper calls.
+    if (process.env.ENABLE_PAID_SEARCH !== "true") {
+      return NextResponse.json({
+        success: true,
+        query,
+        source: "internal",
+        paidSearchDisabled: true,
+        results: internalResults,
       });
     }
 
@@ -539,7 +447,7 @@ export async function POST(request: Request) {
       (await serperResponse.json()) as
         SerperResponse;
 
-    const rawResults: RawSearchResult[] =
+    const serperCandidates: RawSearchResult[] =
       (serperData.organic ?? [])
         .filter(
           (
@@ -587,7 +495,32 @@ export async function POST(request: Request) {
             return false;
           }
         })
-        .slice(0, 5);
+        .map((item) => ({ ...item, title: cleanRecipeTitle(item.title) }));
+
+    const eligibleCandidates = serperCandidates.filter((item) =>
+      isRecipePageCandidate(item.url, item.title)
+    );
+
+    const rejectedCandidates = serperCandidates.filter(
+      (item) => !isRecipePageCandidate(item.url, item.title)
+    );
+
+    if (rejectedCandidates.length > 0) {
+      console.info(
+        "[SEARCH FILTERED]",
+        JSON.stringify(rejectedCandidates.map((item) => item.source + " | " + item.title))
+      );
+    }
+
+    // If every result is a collection page, show the non-video ones so the
+    // cook can open a collection and pick a recipe. These are never indexed.
+    const collectionsOnly = eligibleCandidates.length === 0;
+
+    const rawResults: RawSearchResult[] = (
+      collectionsOnly
+        ? serperCandidates.filter((item) => !isBlockedSource(item.url))
+        : eligibleCandidates
+    ).slice(0, 5);
 
     console.info(
       "[SEARCH COST]",
@@ -628,43 +561,20 @@ export async function POST(request: Request) {
         const rawMain = (body as unknown as Record<string, unknown> | null)?.mainComponent;
         const indexMainComponent = typeof rawMain === "string" && rawMain.trim() ? rawMain.toLowerCase().trim() : null;
         const indexKeywords = Array.from(new Set([query.toLowerCase().trim(), ...(indexMainComponent ? [indexMainComponent] : [])]));
-        const cleanIndexTitle = (value: string) => {
-          let cleaned = value.replace(/\s*(\.\.\.|\u2026)\s*$/, "").trim();
-          const withoutSite = cleaned.replace(/\s+[-|\u2013\u2014]\s+[^-|\u2013\u2014]{2,40}$/, "").trim();
-          if (withoutSite.length >= 10) cleaned = withoutSite;
-          return cleaned.replace(/\s+/g, " ").trim();
-        };
-        const blockedIndexHosts = ["nytimes.com", "youtube.com", "pinterest.com", "facebook.com", "instagram.com", "tiktok.com", "reddit.com"];
-        const isIndexableRecipe = (url: string, title: string) => {
-          let host = "";
-          let path = "";
-          try {
-            const parsed = new URL(url);
-            host = parsed.hostname.replace(/^www\./, "").toLowerCase();
-            path = parsed.pathname.toLowerCase();
-          } catch {
-            return false;
-          }
-          if (blockedIndexHosts.some((h) => host === h || host.endsWith("." + h))) return false;
-          if (/\/(collections?|galler(y|ies)|roundups?|categor(y|ies)|tags?)\//.test(path)) return false;
-          if (/\brecipes\b/i.test(title)) return false;
-          return true;
-        };
         const seen = new Set<string>();
 
         const rows = rawResults
           .filter((item) => {
             if (!item.title || !item.source || !item.url) return false;
-            if (!/^https?:\/\//i.test(item.url)) return false;
-            if (!isIndexableRecipe(item.url, cleanIndexTitle(item.title))) return false;
+            if (!isRecipePageCandidate(item.url, item.title)) return false;
             if (seen.has(item.url)) return false;
             seen.add(item.url);
             return true;
           })
           .map((item) => ({
             source_url: item.url,
-            title: cleanIndexTitle(item.title),
-            normalized_title: cleanIndexTitle(item.title).toLowerCase(),
+            title: cleanRecipeTitle(item.title),
+            normalized_title: cleanRecipeTitle(item.title).toLowerCase(),
             source_name: item.source,
             main_component: indexMainComponent,
             search_keywords: indexKeywords,
@@ -693,6 +603,7 @@ export async function POST(request: Request) {
       success: true,
       query,
       source: "external",
+      collectionsOnly,
       results,
     });
   } catch (error: unknown) {
@@ -711,5 +622,3 @@ export async function POST(request: Request) {
     );
   }
 }
-
-
