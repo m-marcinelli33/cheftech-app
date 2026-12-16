@@ -51,7 +51,9 @@ export default function ImportPhotosPage() {
     useState(false);
 
   const [ingredientEditMode, setIngredientEditMode] = useState(false);
+  const [inlineIngredientIndex, setInlineIngredientIndex] = useState<number | null>(null);
   const [stepEditMode, setStepEditMode] = useState(false);
+  const [inlineStepIndex, setInlineStepIndex] = useState<number | null>(null);
 
   const [saving, setSaving] =
     useState(false);
@@ -618,6 +620,25 @@ export default function ImportPhotosPage() {
           ? "text-yellow-400"
           : "text-red-400";
 
+
+  const activeReviewNotes = recipe
+    ? recipe.reviewNotes.filter((note) => {
+        if (recipe.sourceType !== "local-ocr") return true;
+
+        const prefix = "Verify measurement against photo:";
+
+        if (!note.startsWith(prefix)) return true;
+
+        const originalIngredient = note
+          .slice(prefix.length)
+          .trim();
+
+        return recipe.ingredients.some(
+          (ingredient) => ingredient.trim() === originalIngredient
+        );
+      })
+    : [];
+
   return (
     <main className="mx-auto max-w-7xl px-4 py-6 text-[var(--ivory)] md:px-8 md:py-12">
       <section className="relative overflow-hidden rounded-[2rem] border border-[var(--border)] bg-[var(--background-deep)] p-7 md:p-12">
@@ -941,15 +962,15 @@ export default function ImportPhotosPage() {
                 </div>
               </div>
 
-              {recipe.reviewNotes
+              {activeReviewNotes
                 .length > 0 && (
                 <details className="mt-4 rounded-xl border border-[var(--border-strong)] bg-[var(--surface-raised)] p-4">
                   <summary className="cursor-pointer text-sm font-semibold text-[var(--gold)]">
-                    Needs Review ({recipe.reviewNotes.length})
+                    Needs Review ({activeReviewNotes.length})
                   </summary>
 
                   <ul className="mt-3 space-y-2 text-sm leading-6 text-yellow-100/70">
-                    {recipe.reviewNotes.map(
+                    {activeReviewNotes.map(
                       (
                         note,
                         index
@@ -1051,38 +1072,60 @@ export default function ImportPhotosPage() {
               </div>
 
               {!ingredientEditMode && (
+                
                 <ol className="mt-4 divide-y divide-[var(--border)]">
                   {recipe.ingredients.map((ingredient, index) => (
                     <li
                       key={index}
-                      className="flex items-start gap-3 py-3 text-sm leading-6 text-[var(--ivory)]"
+                      className="py-3"
                     >
-                      <span className="mt-0.5 shrink-0 text-xs font-semibold text-[var(--gold)]">
-                        {String(index + 1).padStart(2, "0")}
-                      </span>
-                      <span className="min-w-0 flex-1 whitespace-pre-wrap break-words">
-                        {ingredient}{recipe.sourceType === "local-ocr" && (ingredient.includes("%") || ingredient.includes("RAS") || ingredient.includes("<a") || ingredient.includes("* inch") || ingredient.includes("4, cup")) && <span className="ml-2 text-xs font-semibold text-amber-400" title="Verify against original photo">Review</span>}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setIngredientEditMode(true);
-                          window.setTimeout(() => {
-                            const field = document.getElementById(
-                              `ingredient-edit-${index}`
-                            ) as HTMLTextAreaElement | null;
-                            field?.scrollIntoView({
-                              behavior: "smooth",
-                              block: "center",
-                            });
-                            field?.focus({ preventScroll: true });
-                          }, 50);
-                        }}
-                        className="shrink-0 rounded-lg border border-[var(--border-strong)] px-3 py-1.5 text-xs font-semibold text-[var(--gold)]"
-                        aria-label={`Edit ingredient ${index + 1}`}
-                      >
-                        Edit
-                      </button>
+                      <div className="flex items-start gap-3">
+                        <span className="mt-1 shrink-0 text-xs font-semibold text-[var(--gold)]">
+                          {String(index + 1).padStart(2, "0")}
+                        </span>
+
+                        {inlineIngredientIndex === index ? (
+                          <div className="min-w-0 flex-1 space-y-2">
+                            <textarea
+                              autoFocus
+                              rows={3}
+                              value={ingredient}
+                              onChange={(event) =>
+                                updateIngredient(index, event.target.value)
+                              }
+                              className="w-full resize-y rounded-lg border border-[var(--gold)] bg-[var(--surface-raised)] p-3 text-sm leading-6 text-[var(--ivory)]"
+                              aria-label={`Edit ingredient ${index + 1}`}
+                            />
+                            <button
+                              type="button"
+                              onClick={() => setInlineIngredientIndex(null)}
+                              className="rounded-lg bg-[var(--gold)] px-4 py-2 text-sm font-semibold text-[var(--background-deep)]"
+                            >
+                              Done
+                            </button>
+                          </div>
+                        ) : (
+                          <>
+                            <span className="min-w-0 flex-1 whitespace-pre-wrap break-words text-sm leading-6 text-[var(--ivory)]">
+                              {ingredient}
+                              {recipe.sourceType === "local-ocr" &&
+                                activeReviewNotes.some((note) => note === "Verify measurement against photo: " + ingredient) && (
+                                  <span className="ml-2 text-xs font-semibold text-amber-400">
+                                    Review
+                                  </span>
+                                )}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => setInlineIngredientIndex(index)}
+                              className="shrink-0 rounded-lg border border-[var(--border-strong)] px-3 py-1.5 text-xs font-semibold text-[var(--gold)]"
+                              aria-label={`Edit ingredient ${index + 1}`}
+                            >
+                              Edit
+                            </button>
+                          </>
+                        )}
+                      </div>
                     </li>
                   ))}
                 </ol>
@@ -1169,39 +1212,53 @@ export default function ImportPhotosPage() {
               </div>
 
               {!stepEditMode && (
+                
                 <ol className="mt-4 space-y-4">
                   {recipe.steps.map((step, index) => (
                     <li
                       key={index}
                       className="rounded-xl bg-[var(--background-deep)] p-4"
                     >
-                      <div className="mb-2 flex items-center justify-between gap-3">
-                        <div className="text-xs font-bold uppercase tracking-wider text-[var(--gold)]">
+                      <div className="mb-3 flex items-center justify-between gap-3">
+                        <span className="text-xs font-bold uppercase tracking-wider text-[var(--gold)]">
                           Step {index + 1}
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setStepEditMode(true);
-                            window.setTimeout(() => {
-                              const field = document.getElementById(
-                                `step-edit-${index}`
-                              ) as HTMLTextAreaElement | null;
-                              field?.scrollIntoView({
-                                behavior: "smooth",
-                                block: "center",
-                              });
-                              field?.focus({ preventScroll: true });
-                            }, 50);
-                          }}
-                          className="rounded-lg border border-[var(--border-strong)] px-3 py-1.5 text-xs font-semibold text-[var(--gold)]"
-                        >
-                          Edit
-                        </button>
+                        </span>
+                        {inlineStepIndex !== index && (
+                          <button
+                            type="button"
+                            onClick={() => setInlineStepIndex(index)}
+                            className="rounded-lg border border-[var(--border-strong)] px-3 py-1.5 text-xs font-semibold text-[var(--gold)]"
+                          >
+                            Edit
+                          </button>
+                        )}
                       </div>
-                      <p className="whitespace-pre-wrap break-words text-sm leading-7 text-[var(--ivory)]">
-                        {step}
-                      </p>
+
+                      {inlineStepIndex === index ? (
+                        <div className="space-y-3">
+                          <textarea
+                            autoFocus
+                            rows={6}
+                            value={step}
+                            onChange={(event) =>
+                              updateStep(index, event.target.value)
+                            }
+                            className="w-full resize-y rounded-xl border border-[var(--gold)] bg-[var(--surface-raised)] p-3 text-sm leading-7 text-[var(--ivory)]"
+                            aria-label={`Edit cooking step ${index + 1}`}
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setInlineStepIndex(null)}
+                            className="rounded-lg bg-[var(--gold)] px-4 py-2 text-sm font-semibold text-[var(--background-deep)]"
+                          >
+                            Done
+                          </button>
+                        </div>
+                      ) : (
+                        <p className="whitespace-pre-wrap break-words text-sm leading-7 text-[var(--ivory)]">
+                          {step}
+                        </p>
+                      )}
                     </li>
                   ))}
                 </ol>

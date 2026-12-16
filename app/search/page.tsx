@@ -173,6 +173,7 @@ export default function SearchPage() {
           },
           body: JSON.stringify({
             query: trimmed,
+            mainComponent: mainComponent || undefined,
           }),
         }
       );

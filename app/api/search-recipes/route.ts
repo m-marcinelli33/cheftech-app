@@ -434,7 +434,7 @@ export async function POST(request: Request) {
       await supabase
         .from("recipe_discovery_index")
         .select("title, source_url, source_name, main_component")
-        .or(`normalized_title.ilike.%${safeQuery}%,main_component.ilike.%${safeQuery}%`)
+        .or(`normalized_title.ilike.%${safeQuery}%,main_component.ilike.%${safeQuery}%,search_keywords.cs.{"${safeQuery.toLowerCase().trim()}"}`)
         .limit(10);
 
     if (indexError) {
@@ -624,11 +624,15 @@ export async function POST(request: Request) {
     // Index eligible public-source metadata without affecting search.
     if (indexingClient) {
       try {
+        const rawMain = (body as unknown as Record<string, unknown> | null)?.mainComponent;
+        const indexMainComponent = typeof rawMain === "string" && rawMain.trim() ? rawMain.toLowerCase().trim() : null;
+        const indexKeywords = Array.from(new Set([query.toLowerCase().trim(), ...(indexMainComponent ? [indexMainComponent] : [])]));
         const seen = new Set<string>();
 
         const rows = rawResults
           .filter((item) => {
             if (!item.title || !item.source || !item.url) return false;
+            if (!/^https?:\/\//i.test(item.url)) return false;
             if (seen.has(item.url)) return false;
             seen.add(item.url);
             return true;
@@ -636,9 +640,10 @@ export async function POST(request: Request) {
           .map((item) => ({
             source_url: item.url,
             title: item.title,
-            normalized_title: item.title.toLowerCase().trim(),
+            normalized_title: item.title.toLowerCase().replace(/\s+/g, " ").trim(),
             source_name: item.source,
-            search_keywords: [query.toLowerCase().trim()],
+            main_component: indexMainComponent,
+            search_keywords: indexKeywords,
             provenance: "serper",
             review_status: "unreviewed",
           }));
