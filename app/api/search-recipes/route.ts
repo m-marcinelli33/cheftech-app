@@ -461,6 +461,7 @@ export async function POST(request: Request) {
       return NextResponse.json({
         success: true,
         query,
+        source: "internal",
         results,
       });
     }
@@ -627,20 +628,43 @@ export async function POST(request: Request) {
         const rawMain = (body as unknown as Record<string, unknown> | null)?.mainComponent;
         const indexMainComponent = typeof rawMain === "string" && rawMain.trim() ? rawMain.toLowerCase().trim() : null;
         const indexKeywords = Array.from(new Set([query.toLowerCase().trim(), ...(indexMainComponent ? [indexMainComponent] : [])]));
+        const cleanIndexTitle = (value: string) => {
+          let cleaned = value.replace(/\s*(\.\.\.|\u2026)\s*$/, "").trim();
+          const withoutSite = cleaned.replace(/\s+[-|\u2013\u2014]\s+[^-|\u2013\u2014]{2,40}$/, "").trim();
+          if (withoutSite.length >= 10) cleaned = withoutSite;
+          return cleaned.replace(/\s+/g, " ").trim();
+        };
+        const blockedIndexHosts = ["nytimes.com", "youtube.com", "pinterest.com", "facebook.com", "instagram.com", "tiktok.com", "reddit.com"];
+        const isIndexableRecipe = (url: string, title: string) => {
+          let host = "";
+          let path = "";
+          try {
+            const parsed = new URL(url);
+            host = parsed.hostname.replace(/^www\./, "").toLowerCase();
+            path = parsed.pathname.toLowerCase();
+          } catch {
+            return false;
+          }
+          if (blockedIndexHosts.some((h) => host === h || host.endsWith("." + h))) return false;
+          if (/\/(collections?|galler(y|ies)|roundups?|categor(y|ies)|tags?)\//.test(path)) return false;
+          if (/\brecipes\b/i.test(title)) return false;
+          return true;
+        };
         const seen = new Set<string>();
 
         const rows = rawResults
           .filter((item) => {
             if (!item.title || !item.source || !item.url) return false;
             if (!/^https?:\/\//i.test(item.url)) return false;
+            if (!isIndexableRecipe(item.url, cleanIndexTitle(item.title))) return false;
             if (seen.has(item.url)) return false;
             seen.add(item.url);
             return true;
           })
           .map((item) => ({
             source_url: item.url,
-            title: item.title,
-            normalized_title: item.title.toLowerCase().replace(/\s+/g, " ").trim(),
+            title: cleanIndexTitle(item.title),
+            normalized_title: cleanIndexTitle(item.title).toLowerCase(),
             source_name: item.source,
             main_component: indexMainComponent,
             search_keywords: indexKeywords,
@@ -668,6 +692,7 @@ export async function POST(request: Request) {
     return NextResponse.json({
       success: true,
       query,
+      source: "external",
       results,
     });
   } catch (error: unknown) {
