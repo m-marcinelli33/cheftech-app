@@ -250,13 +250,13 @@ export default function MealPage() {
           <p className="mb-2 text-center text-sm text-[var(--muted)]">
             {workspace.main ? "Star chosen" : "No star yet"} {"\u00B7"} {chosenSides} of {workspace.sides.length} sides picked
           </p>
-          <button
-            type="button"
-            disabled
-            className="mm-button-primary min-h-13 w-full px-4 text-base opacity-50"
+          <Link
+            href={ready ? "/shop" : "/meal"}
+            aria-disabled={!ready}
+            className={"mm-button-primary flex min-h-13 w-full items-center justify-center px-4 text-base " + (!ready ? "pointer-events-none opacity-50" : "")}
           >
-            {ready ? "Build my grocery list (next update)" : "Pick every dish to continue"}
-          </button>
+            {ready ? "Build my grocery list" : "Pick every dish to continue"}
+          </Link>
         </div>
       </div>
     </main>
