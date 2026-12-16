@@ -7,12 +7,15 @@ import {
   MEAL_TARGET_MAIN,
   assignRecipeToMeal,
   loadMealWorkspace,
+  sideCategories,
 } from "../../lib/meal-workspace";
 import {
+  allDishPaths,
   mainComponentTree,
   resolveComponentPath,
   type ComponentNode,
 } from "../../lib/main-components";
+import MealProgress from "../../components/MealProgress";
 import {
   groceryCategories,
   parseGroceryIngredient,
@@ -62,16 +65,43 @@ function clampScore(value: number) {
 
 function qualityStyle(score: number) {
   if (score >= 80) {
-    return { label: "Strong recipe data", color: "text-[var(--quality-high)] border-[var(--quality-high)]" };
-  }
-  if (score >= 50) {
-    return { label: "Partial recipe data", color: "text-[var(--quality-medium)] border-[var(--quality-medium)]" };
+    return { label: "\u2713 Ready to cook", color: "text-[var(--quality-high)] border-[var(--quality-high)]" };
   }
   if (score > 0) {
-    return { label: "Weak recipe data", color: "text-[var(--quality-low)] border-[var(--quality-low)]" };
+    return { label: "Needs a quick check", color: "text-[var(--quality-medium)] border-[var(--quality-medium)]" };
   }
-  return { label: "Not yet checked", color: "text-[var(--subtle)] border-[var(--border-strong)]" };
+  return { label: "", color: "text-[var(--subtle)] border-[var(--border-strong)]" };
 }
+
+const SITE_NAMES: Record<string, string> = {
+  "allrecipes.com": "Allrecipes",
+  "seriouseats.com": "Serious Eats",
+  "simplyrecipes.com": "Simply Recipes",
+  "recipetineats.com": "RecipeTin Eats",
+  "bonappetit.com": "Bon App\u00e9tit",
+  "foodnetwork.com": "Food Network",
+  "food52.com": "Food52",
+  "budgetbytes.com": "Budget Bytes",
+  "bbcgoodfood.com": "BBC Good Food",
+  "epicurious.com": "Epicurious",
+};
+
+function siteName(source: string) {
+  const host = source.replace(/^https?:\/\//, "").replace(/^www\./, "").split("/")[0].toLowerCase();
+  if (SITE_NAMES[host]) return SITE_NAMES[host];
+  const base = host.split(".").slice(-2, -1)[0] || host;
+  return base.charAt(0).toUpperCase() + base.slice(1);
+}
+
+function hostOf(url: string) {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "").toLowerCase();
+  } catch {
+    return "";
+  }
+}
+
+const labelClass = "text-sm font-semibold tracking-wide text-[var(--gold)]";
 
 const inputClass =
   "min-h-11 w-full border border-[var(--border-strong)] bg-[var(--surface)] px-3 text-sm text-[var(--ivory)] outline-none focus:border-[var(--gold)] disabled:opacity-40";
@@ -84,6 +114,8 @@ export default function SearchPage() {
   const [componentPathText, setComponentPathText] = useState("");
   const [mealTarget, setMealTarget] = useState("");
   const [mealTargetLabel, setMealTargetLabel] = useState("");
+  const [dishNote, setDishNote] = useState("");
+  const [surprising, setSurprising] = useState(false);
 
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchResult[]>([]);
@@ -96,6 +128,8 @@ export default function SearchPage() {
 
   const [analyzingUrl, setAnalyzingUrl] = useState("");
   const [analysisError, setAnalysisError] = useState("");
+  const [cardErrors, setCardErrors] = useState<Record<string, string>>({});
+  const [blockedHosts, setBlockedHosts] = useState<string[]>([]);
   const [recipe, setRecipe] = useState<AnalyzedRecipe | null>(null);
 
   const [sourceName, setSourceName] = useState("");
@@ -107,7 +141,13 @@ export default function SearchPage() {
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    const target = new URLSearchParams(window.location.search).get("mealTarget") || "";
+    const params = new URLSearchParams(window.location.search);
+    const target = params.get("mealTarget") || "";
+    const dish = (params.get("dish") || "").trim();
+    if (dish) {
+      setQuery(dish.charAt(0).toUpperCase() + dish.slice(1));
+      runSearch(dish, "");
+    }
     if (!target) return;
     setMealTarget(target);
     if (target === MEAL_TARGET_MAIN) {
@@ -117,7 +157,8 @@ export default function SearchPage() {
     const workspace = loadMealWorkspace();
     const index = workspace.sides.findIndex((s) => s.id === target);
     if (index >= 0) {
-      const category = workspace.sides[index].category;
+      const raw = workspace.sides[index].category;
+      const category = sideCategories.find((c) => c.value === raw)?.label ?? "";
       setMealTargetLabel(
         "Side " + (index + 1) + (category ? " (" + category + ")" : "")
       );
@@ -204,35 +245,59 @@ export default function SearchPage() {
     }
   }
 
+  function familyOf(nodes: ComponentNode[]) {
+    const fam = [...nodes].reverse().find((n) => n.component);
+    return fam?.component ?? "";
+  }
+
+  function startDishSearch(path: string[]) {
+    const nodes = resolveComponentPath(path);
+    const leaf = nodes[nodes.length - 1];
+    if (!leaf?.query) return;
+    const component = familyOf(nodes);
+    setPickerPath(path);
+    setMainComponent(component);
+    setComponentPathText(nodes.map((n) => n.label).join(" / "));
+    setDishNote(leaf.note ?? "");
+    setQuery(leaf.label);
+    runSearch(leaf.query, component);
+  }
+
   function choosePickerNode(node: ComponentNode) {
     const nextPath = [...pickerPath, node.id];
-    setPickerPath(nextPath);
-
     if (node.children && node.children.length > 0) {
+      setPickerPath(nextPath);
       return;
     }
+    startDishSearch(nextPath);
+  }
 
-    const nodes = resolveComponentPath(nextPath);
-    const family = nodes[1]?.label ?? nodes[0]?.label ?? "";
-    setMainComponent(family);
-    setComponentPathText(nodes.map((n) => n.label).join(" / "));
-
-    if (node.query) {
-      setQuery(node.label);
-      runSearch(node.query, family);
-    } else {
-      document.getElementById("recipe-search")?.focus();
-    }
+  function surpriseMe() {
+    const paths = allDishPaths();
+    if (paths.length === 0) return;
+    setSurprising(true);
+    let spins = 0;
+    const timer = window.setInterval(() => {
+      const pick = paths[Math.floor(Math.random() * paths.length)];
+      const nodes = resolveComponentPath(pick);
+      setQuery(nodes[nodes.length - 1]?.label ?? "");
+      spins += 1;
+      if (spins >= 8) {
+        window.clearInterval(timer);
+        setSurprising(false);
+        startDishSearch(pick);
+      }
+    }, 110);
   }
 
   function searchWholeFamily() {
     if (!currentNode) return;
-    const nodes = pickedNodes;
-    const family = nodes[1]?.label ?? nodes[0]?.label ?? "";
-    setMainComponent(family);
-    setComponentPathText(nodes.map((n) => n.label).join(" / "));
+    const component = familyOf(pickedNodes);
+    setMainComponent(component);
+    setComponentPathText(pickedNodes.map((n) => n.label).join(" / "));
+    setDishNote("");
     setQuery(currentNode.label);
-    runSearch(currentNode.label.toLowerCase(), family);
+    runSearch((currentNode.component ?? currentNode.label).toLowerCase(), component);
   }
 
   function goToPickerLevel(depth: number) {
@@ -241,6 +306,7 @@ export default function SearchPage() {
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
+    setDishNote("");
     runSearch(query, mainComponent);
   }
 
@@ -267,6 +333,11 @@ export default function SearchPage() {
   ) {
     setAnalyzingUrl(result.url);
     setAnalysisError("");
+    setCardErrors((current) => {
+      const next = { ...current };
+      delete next[result.url];
+      return next;
+    });
     setRecipe(null);
     setChefNotes("");
     setShowAllNotes(false);
@@ -298,10 +369,16 @@ export default function SearchPage() {
         !response.ok ||
         !data.success
       ) {
-        throw new Error(
-          data.error ||
-            "Recipe analysis failed."
-        );
+        const message =
+          typeof data.error === "string" && data.error
+            ? data.error
+            : "This recipe couldn't be opened. Visit the cook's website instead, or pick another recipe.";
+        setCardErrors((current) => ({ ...current, [result.url]: message }));
+        if (data.blocked === true) {
+          const host = hostOf(result.url);
+          if (host) setBlockedHosts((current) => (current.includes(host) ? current : [...current, host]));
+        }
+        return;
       }
 
       const generatedNotes =
@@ -808,67 +885,55 @@ export default function SearchPage() {
       groceryIngredients.length;
 
   const mealButtonLabel = !mealTarget || mealTarget === MEAL_TARGET_MAIN
-    ? "Use as Main Dish"
+    ? "Make this the star"
     : "Use for " + mealTargetLabel;
 
+  const atTop = pickedNodes.length === 0;
+  const heading = atTop
+    ? "What\u2019s the star of tonight\u2019s table?"
+    : currentNode && currentNode.children
+      ? currentNode.label + ": which one?"
+      : currentNode?.label ?? "";
+
   return (
-    <main className="mx-auto min-h-[calc(100vh-92px)] w-full max-w-3xl px-5 pb-40 pt-8 sm:px-6 md:py-12">
-      <header className="text-center">
-        <p className="mm-label">Discover New Dish</p>
-        <h1 className="mm-display mt-3 text-4xl leading-[1.05] text-[var(--ivory)] sm:text-5xl">
-          What are you cooking?
-        </h1>
-        <div className="mx-auto my-5 flex max-w-xs items-center gap-3">
-          <span className="h-px flex-1 bg-gradient-to-r from-transparent to-[var(--gold-dark)]" />
-          <span className="text-sm text-[var(--gold)]">{"\u25C6"}</span>
-          <span className="h-px flex-1 bg-gradient-to-l from-transparent to-[var(--gold-dark)]" />
-        </div>
-      </header>
+    <main className="mx-auto min-h-[calc(100vh-92px)] w-full max-w-3xl px-5 pb-40 pt-6 text-base sm:px-6 md:py-10">
+      <MealProgress current={recipe || results.length > 0 ? "recipe" : "star"} />
 
       {mealTarget && (
         <div className="mb-5 flex items-center justify-between gap-3 border border-[var(--border-strong)] bg-[var(--primary-soft)] px-4 py-3">
-          <p className="text-sm text-[var(--ivory)]">
+          <p className="text-base text-[var(--ivory)]">
             Choosing <span className="font-bold text-[var(--gold-light)]">{mealTargetLabel}</span> for your meal
           </p>
           <button
             type="button"
             onClick={() => router.push("/meal")}
-            className="shrink-0 text-xs font-bold uppercase tracking-[0.14em] text-[var(--gold)]"
+            className="min-h-11 shrink-0 px-2 text-sm font-bold text-[var(--gold)]"
           >
             Back to meal
           </button>
         </div>
       )}
 
-      <section className="mm-surface-raised relative overflow-hidden p-5 sm:p-7">
-        <div className="absolute left-0 top-0 h-px w-full bg-gradient-to-r from-transparent via-[var(--gold)] to-transparent opacity-70" />
+      <section>
+        <h1 className="mm-display text-[2.1rem] leading-[1.1] text-[var(--ivory)] sm:text-5xl">
+          {mealTarget && mealTarget !== MEAL_TARGET_MAIN && atTop ? "What sounds good on the side?" : heading}
+        </h1>
+        <p className="mt-2 text-[1.35rem] leading-tight text-[var(--gold)]" style={{ fontFamily: '"Caveat", cursive' }}>
+          {atTop ? "Pick a favorite or let Monsu surprise you." : "Tap one to keep going."}
+        </p>
 
-        <p className="mm-label">Choose your main component</p>
-
-        <nav aria-label="Component path" className="mt-3 flex flex-wrap items-center gap-1 text-sm">
+        {!atTop && (
           <button
             type="button"
-            onClick={() => goToPickerLevel(0)}
-            className={pickedNodes.length === 0 ? "font-bold text-[var(--ivory)]" : "text-[var(--gold)] underline-offset-4 hover:underline"}
+            onClick={() => goToPickerLevel(pickedNodes.length - 1)}
+            className="mt-4 flex min-h-11 items-center gap-2 text-base font-semibold text-[var(--gold-light)]"
           >
-            All
+            <span aria-hidden="true">{"\u2190"}</span> Back
           </button>
-          {pickedNodes.map((node, index) => (
-            <span key={node.id} className="flex items-center gap-1">
-              <span className="text-[var(--subtle)]">/</span>
-              <button
-                type="button"
-                onClick={() => goToPickerLevel(index + 1)}
-                className={index === pickedNodes.length - 1 ? "font-bold text-[var(--ivory)]" : "text-[var(--gold)] underline-offset-4 hover:underline"}
-              >
-                {node.label}
-              </button>
-            </span>
-          ))}
-        </nav>
+        )}
 
-        {pickerOptions.length > 0 ? (
-          <div className="mt-4 grid grid-cols-2 gap-3">
+        {pickerOptions.length > 0 && (
+          <div className="mt-5 grid grid-cols-2 gap-3">
             {pickerOptions.map((node) => {
               const isGroup = !!node.children && node.children.length > 0;
               return (
@@ -876,47 +941,54 @@ export default function SearchPage() {
                   key={node.id}
                   type="button"
                   onClick={() => choosePickerNode(node)}
-                  disabled={searching}
-                  className="group flex min-h-20 flex-col justify-between border border-[var(--border)] bg-[var(--surface)] p-4 text-left transition hover:border-[var(--gold)] hover:bg-[var(--surface-raised)] disabled:opacity-50"
+                  disabled={searching || surprising}
+                  className="flex min-h-32 flex-col items-start justify-between border border-[var(--border)] bg-[var(--surface)] p-4 text-left transition hover:-translate-y-0.5 hover:border-[var(--gold)] hover:bg-[var(--surface-raised)] active:scale-[0.98] disabled:opacity-50"
                 >
-                  <span className="block text-base font-bold leading-snug text-[var(--ivory)]">
+                  <span aria-hidden="true" className="text-4xl leading-none">
+                    {node.icon ?? "\u{1F37D}\uFE0F"}
+                  </span>
+                  <span className="mt-3 block text-lg font-bold leading-snug text-[var(--ivory)]">
                     {node.label}
                   </span>
-                  <span className="mt-2 block text-xs text-[var(--muted)]">
-                    {isGroup
-                      ? node.children!.map((c) => c.label).join(", ")
-                      : node.query
-                        ? "Find recipes"
-                        : "Type your dish below"}
-                  </span>
+                  {isGroup && (
+                    <span className="mt-1 block text-sm leading-snug text-[var(--muted)]">
+                      {node.children!.slice(0, 3).map((c) => c.label).join(", ")}
+                    </span>
+                  )}
                 </button>
               );
             })}
           </div>
-        ) : (
-          <p className="mt-4 text-sm text-[var(--muted)]">
-            Type the dish you have in mind below.
-          </p>
         )}
 
-        {currentNode && currentNode.children && currentNode.children.length > 0 && pickedNodes.length > 1 && (
+        {currentNode && currentNode.children && currentNode.component && (
           <button
             type="button"
             onClick={searchWholeFamily}
             disabled={searching}
-            className="mm-button-secondary mt-3 min-h-11 w-full px-4 text-sm font-bold disabled:opacity-50"
+            className="mm-button-secondary mt-3 min-h-12 w-full px-4 text-base font-bold disabled:opacity-50"
           >
-            Search all {currentNode.label.toLowerCase()} recipes
+            Show me all {currentNode.label.toLowerCase()} recipes
           </button>
         )}
 
-        <div className="mm-rule my-6" />
+        {atTop && (
+          <button
+            type="button"
+            onClick={surpriseMe}
+            disabled={searching || surprising}
+            className="mm-button-secondary mt-4 flex min-h-14 w-full items-center justify-center gap-3 px-4 text-lg font-bold disabled:opacity-60"
+          >
+            <span aria-hidden="true" className={"text-2xl " + (surprising ? "animate-spin" : "")}>{"\u{1F3B2}"}</span>
+            {surprising ? query || "Shuffling..." : "Surprise me"}
+          </button>
+        )}
 
-        <form onSubmit={handleSubmit}>
-          <label htmlFor="recipe-search" className="mm-label block">
-            Or search for a specific dish
+        <form onSubmit={handleSubmit} className="mt-6">
+          <label htmlFor="recipe-search" className={labelClass + " block"}>
+            Or type any dish
           </label>
-          <div className="mt-3 flex min-h-13 border border-[var(--border-strong)] bg-[var(--surface)] focus-within:border-[var(--gold)]">
+          <div className="mt-2 flex min-h-14 border border-[var(--border-strong)] bg-[var(--surface)] focus-within:border-[var(--gold)]">
             <input
               id="recipe-search"
               value={query}
@@ -925,51 +997,44 @@ export default function SearchPage() {
               disabled={searching}
               autoComplete="off"
               enterKeyHint="search"
-              className="min-w-0 flex-1 bg-transparent px-4 text-base text-[var(--ivory)] outline-none placeholder:text-[var(--subtle)] disabled:opacity-60"
+              className="min-w-0 flex-1 bg-transparent px-4 text-lg text-[var(--ivory)] outline-none placeholder:text-[var(--subtle)] disabled:opacity-60"
             />
             <button
               type="submit"
               disabled={searching}
-              className="mm-button-primary min-w-28 px-4 text-xs uppercase tracking-[0.14em] disabled:opacity-50"
+              className="mm-button-primary min-w-28 px-4 text-base disabled:opacity-50"
             >
-              {searching ? "Searching" : "Search"}
+              {searching ? "Looking..." : "Find it"}
             </button>
           </div>
         </form>
 
-        {componentPathText && (
-          <p className="mt-3 text-xs text-[var(--muted)]">
-            Main component: <span className="text-[var(--gold-light)]">{componentPathText}</span>
-          </p>
-        )}
-
         {searchError && (
-          <p role="alert" className="mt-3 text-sm font-semibold text-[var(--quality-low)]">
+          <p role="alert" className="mt-3 text-base font-semibold text-[var(--quality-low)]">
             {searchError}
           </p>
         )}
       </section>
 
       {searching && (
-        <section className="mt-8 flex items-center gap-3 text-sm text-[var(--muted)]">
+        <section className="mt-8 flex items-center gap-3 text-base text-[var(--muted)]">
           <span className="h-5 w-5 animate-spin rounded-full border-2 border-[var(--border-strong)] border-t-[var(--gold)]" />
-          Checking recipe sources...
+          Finding recipes...
         </section>
       )}
 
       {!searching && libraryOnly && results.length === 0 && searchedQuery && (
         <section id="search-results" className="mm-surface mt-10 scroll-mt-28 p-5">
-          <p className="mm-label">Your Monsu library</p>
-          <h2 className="mm-display mt-2 text-2xl capitalize text-[var(--ivory)]">
-            No saved recipes for {searchedQuery} yet
+          <h2 className="mm-display text-2xl text-[var(--ivory)]">
+            No recipes for {searchedQuery} in your library yet
           </h2>
-          <p className="mt-3 text-sm leading-6 text-[var(--muted)]">
-            Found a recipe you like on another site? Import it by its link &mdash; that&rsquo;s free and adds it to your library.
+          <p className="mt-3 text-base leading-7 text-[var(--muted)]">
+            Found one you like on another site? Bring it in with its link. It&rsquo;s free and it stays in your library.
           </p>
           <button
             type="button"
             onClick={() => router.push("/import-url")}
-            className="mm-button-primary mt-4 min-h-12 w-full px-4 text-sm"
+            className="mm-button-primary mt-4 min-h-13 w-full px-4 text-base"
           >
             Import a recipe link
           </button>
@@ -978,76 +1043,79 @@ export default function SearchPage() {
 
       {!searching && results.length > 0 && (
         <section id="search-results" className="mt-10 scroll-mt-28">
-          <div className="flex items-end justify-between gap-4">
-            <div>
-              <p className="mm-label">
-                {resultSource === "internal" ? "From your Monsu library" : "Best matches"}
-              </p>
-              <h2 className="mm-display mt-2 text-3xl capitalize text-[var(--ivory)]">
-                {searchedQuery}
-              </h2>
-            </div>
-            <span className="text-xs text-[var(--subtle)]">
-              {results.length} {results.length === 1 ? "recipe" : "recipes"}
-            </span>
-          </div>
+          <div className="mm-rule mb-6" />
+          <h2 className="mm-display text-[1.9rem] leading-tight text-[var(--ivory)]">
+            {dishNote ? (
+              <>
+                <span className="capitalize">{searchedQuery}</span>
+                <span className="text-[var(--muted)]"> {"\u2014"} {dishNote.charAt(0).toLowerCase() + dishNote.slice(1)}</span>
+              </>
+            ) : (
+              <span className="capitalize">{searchedQuery}</span>
+            )}
+          </h2>
+          <p className="mt-2 text-base text-[var(--muted)]">
+            {results.length} {results.length === 1 ? "recipe" : "recipes"}
+            {resultSource === "internal" ? " from your Monsu library" : ""}
+          </p>
 
           {collectionsOnly && (
-            <p className="mt-4 border border-[var(--border-strong)] bg-[var(--primary-soft)] px-4 py-3 text-sm leading-6 text-[var(--ivory)]">
-              Only recipe collections came back for this search. Open one with Original to find a single recipe, or try a more specific dish such as &ldquo;crispy baked chicken thighs&rdquo;.
+            <p className="mt-4 border border-[var(--border-strong)] bg-[var(--primary-soft)] px-4 py-3 text-base leading-7 text-[var(--ivory)]">
+              These are recipe collections. Open one to find a single recipe, or try a more specific dish.
             </p>
           )}
 
-          <div className="mt-5 space-y-3">
+          <div className="mt-5 space-y-4">
             {results.map((result, index) => {
               const quality = qualityStyle(result.analysisQuality);
               const isAnalyzing = analyzingUrl === result.url;
 
               return (
-                <article key={`${result.url}-${index}`} className="mm-surface p-4 sm:p-5">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="max-w-[60%] truncate text-xs font-bold uppercase tracking-[0.12em] text-[var(--gold)]">
-                      {result.source || "Recipe source"}
-                    </p>
-                    <span className={`border px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.1em] ${quality.color}`}>
-                      {quality.label}
-                    </span>
-                  </div>
-
-                  <h3 className="mm-display mt-2 text-xl leading-snug text-[var(--ivory)]">
+                <article key={`${result.url}-${index}`} className="mm-surface p-4">
+                  <p className="text-sm font-semibold text-[var(--gold)]">
+                    {siteName(result.source || result.url)}
+                  </p>
+                  <h3 className="mm-display mt-1 text-xl leading-snug text-[var(--ivory)]">
                     {result.title}
                   </h3>
-
-                  {result.description && (
-                    <p className="mt-2 line-clamp-2 text-sm leading-6 text-[var(--muted)]">
-                      {result.description}
+                  {(quality.label || result.ingredientCount > 0) && (
+                    <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-[var(--muted)]">
+                      {quality.label && <span className={"font-semibold " + quality.color.split(" ")[0]}>{quality.label}</span>}
+                      {result.ingredientCount > 0 && (
+                        <span>{result.ingredientCount} ingredients {"\u00B7"} {result.stepCount} steps</span>
+                      )}
                     </p>
                   )}
-
-                  {result.analysisQuality > 0 && (
-                    <p className="mt-2 text-xs text-[var(--subtle)]">
-                      {result.ingredientCount} ingredients {"\u00B7"} {result.stepCount} steps
+                  {cardErrors[result.url] && (
+                    <p role="alert" className="mt-3 border-l-2 border-[var(--quality-medium)] pl-3 text-base leading-6 text-[var(--ivory)]">
+                      {cardErrors[result.url]}
                     </p>
                   )}
-
-                  <div className="mt-4 grid grid-cols-[1fr_1.4fr] gap-2">
-                    <a
-                      href={result.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mm-button-secondary flex min-h-11 items-center justify-center px-3 text-sm font-semibold"
-                    >
-                      Original
-                    </a>
-                    <button
-                      type="button"
-                      onClick={() => executeAnalysis(result)}
-                      disabled={analyzingUrl.length > 0}
-                      className="mm-button-primary flex min-h-11 items-center justify-center px-3 text-sm disabled:opacity-50"
-                    >
-                      {isAnalyzing ? "Analyzing..." : "Analyze"}
-                    </button>
-                  </div>
+                  {(() => {
+                    const blocked = blockedHosts.includes(hostOf(result.url));
+                    return (
+                      <div className={"mt-3 grid gap-2 " + (blocked ? "grid-cols-1" : "grid-cols-[1.4fr_1fr]")}>
+                        {!blocked && (
+                          <button
+                            type="button"
+                            onClick={() => executeAnalysis(result)}
+                            disabled={analyzingUrl.length > 0}
+                            className="mm-button-primary flex min-h-12 items-center justify-center px-3 text-base disabled:opacity-50"
+                          >
+                            {isAnalyzing ? "Opening..." : "Take a look"}
+                          </button>
+                        )}
+                        <a
+                          href={result.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={(blocked ? "mm-button-primary" : "mm-button-secondary") + " flex min-h-12 items-center justify-center px-3 text-base font-semibold"}
+                        >
+                          Visit site {"\u2197"}
+                        </a>
+                      </div>
+                    );
+                  })()}
                 </article>
               );
             })}
@@ -1067,22 +1135,11 @@ export default function SearchPage() {
 
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0 flex-1">
-              <p className="mm-label">Analysis complete</p>
+              <p className={labelClass}>Here&rsquo;s the recipe</p>
               <h2 className="mm-display mt-2 text-3xl leading-tight text-[var(--ivory)]">
                 {recipe.title}
               </h2>
             </div>
-            {(() => {
-              const quality = qualityStyle(recipe.analysisConfidence);
-              return (
-                <div className={`shrink-0 border px-3 py-2 text-center ${quality.color}`}>
-                  <div className="text-xl font-bold">
-                    {recipe.analysisConfidence > 0 ? recipe.analysisConfidence + "%" : "--"}
-                  </div>
-                  <div className="text-[9px] font-bold uppercase tracking-[0.12em]">confidence</div>
-                </div>
-              );
-            })()}
           </div>
 
           {recipe.description && (
@@ -1095,7 +1152,7 @@ export default function SearchPage() {
             rel="noopener noreferrer"
             className="mt-3 inline-flex text-sm font-semibold text-[var(--gold-light)]"
           >
-            View source
+            Visit the cook&rsquo;s website {"\u2197"}
           </a>
 
           {recipe.image && (
@@ -1107,7 +1164,6 @@ export default function SearchPage() {
           <section className="mt-8">
             <div className="flex items-end justify-between gap-4">
               <div>
-                <p className="mm-label">Cooking intelligence</p>
                 <h3 className="mm-display mt-2 text-2xl text-[var(--ivory)]">Chef Notes</h3>
               </div>
               <span className="text-xs text-[var(--subtle)]">{recipe.chefNotes.length} notes</span>
@@ -1144,8 +1200,8 @@ export default function SearchPage() {
             <section className="mm-surface mt-9 p-4 sm:p-5">
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <p className="mm-label">Before you save</p>
-                  <h3 className="mm-display mt-2 text-2xl text-[var(--ivory)]">Import to Grocery List?</h3>
+                  <p className={labelClass}>Shopping</p>
+                  <h3 className="mm-display mt-2 text-2xl text-[var(--ivory)]">Add to your grocery list?</h3>
                   <p className="mt-2 text-sm leading-6 text-[var(--muted)]">
                     Keep the ingredients you need and uncheck anything already in the kitchen.
                   </p>
@@ -1251,7 +1307,7 @@ export default function SearchPage() {
               )}
 
               <p className="mt-3 text-xs text-[var(--muted)]">
-                Selected items join the Grocery List when this recipe is saved to the Recipe Lab.
+                Checked items go on your grocery list when you save this recipe to your Recipe Lab.
               </p>
             </section>
           )}
@@ -1263,7 +1319,7 @@ export default function SearchPage() {
               className="flex w-full items-center justify-between gap-4 text-left"
             >
               <div>
-                <p className="font-bold text-[var(--ivory)]">Review recipe details</p>
+                <p className="font-bold text-[var(--ivory)]">Change the recipe</p>
                 <p className="mt-1 text-xs text-[var(--muted)]">
                   {recipe.ingredients.length} ingredients {"\u00B7"} {recipe.steps.length} steps
                 </p>
@@ -1274,7 +1330,7 @@ export default function SearchPage() {
             {showEditor && (
               <div className="mt-6 space-y-7">
                 <div>
-                  <label htmlFor="recipe-title" className="mm-label block">Title</label>
+                  <label htmlFor="recipe-title" className={labelClass + " block"}>Title</label>
                   <input
                     id="recipe-title"
                     value={recipe.title}
@@ -1284,7 +1340,7 @@ export default function SearchPage() {
                 </div>
 
                 <div>
-                  <label htmlFor="recipe-description" className="mm-label block">Description</label>
+                  <label htmlFor="recipe-description" className={labelClass + " block"}>Description</label>
                   <textarea
                     id="recipe-description"
                     value={recipe.description}
@@ -1294,7 +1350,7 @@ export default function SearchPage() {
                 </div>
 
                 <div>
-                  <p className="mm-label">Chef Notes</p>
+                  <p className={labelClass}>Chef Notes</p>
                   <textarea
                     value={chefNotes}
                     onChange={(event) => setChefNotes(event.target.value)}
@@ -1304,7 +1360,7 @@ export default function SearchPage() {
 
                 <div>
                   <div className="flex items-center justify-between">
-                    <p className="mm-label">Ingredients</p>
+                    <p className={labelClass}>Ingredients</p>
                     <button type="button" onClick={addIngredient} className="text-sm font-semibold text-[var(--gold-light)]">
                       Add
                     </button>
@@ -1331,7 +1387,7 @@ export default function SearchPage() {
 
                 <div>
                   <div className="flex items-center justify-between">
-                    <p className="mm-label">Instructions</p>
+                    <p className={labelClass}>Instructions</p>
                     <button type="button" onClick={addStep} className="text-sm font-semibold text-[var(--gold-light)]">
                       Add
                     </button>

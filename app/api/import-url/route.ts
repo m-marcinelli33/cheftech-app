@@ -643,7 +643,7 @@ export async function POST(req: Request) {
           "Accept-Language":
             "en-US,en;q=0.9",
           "User-Agent":
-            "ST Recipe Importer",
+            "ModernMonsuRecipeImporter/1.0 (+https://modernmonsu.com)",
         },
         redirect: "follow",
         cache: "no-store",
@@ -658,7 +658,7 @@ export async function POST(req: Request) {
         {
           success: false,
           error:
-            "ST couldn't connect to this recipe site.",
+            "Modern Monsu couldn't reach this recipe site. Try again in a moment.",
         },
         { status: 502 }
       );
@@ -670,12 +670,13 @@ export async function POST(req: Request) {
         response.status
       );
 
-      if (response.status === 403) {
+      if ([401, 402, 403, 429].includes(response.status)) {
         return NextResponse.json(
           {
             success: false,
+            blocked: true,
             error:
-              "This recipe site isn't allowing Modern Monsù to retrieve the page automatically.",
+              "This site won't let Modern Monsu open its recipes. Visit the cook's website instead, or pick another recipe.",
           },
           { status: 422 }
         );
@@ -685,7 +686,7 @@ export async function POST(req: Request) {
         {
           success: false,
           error:
-            `The recipe site returned HTTP ${response.status}.`,
+            "This recipe page couldn't be opened right now. Visit the cook's website instead, or pick another recipe.",
         },
         { status: 422 }
       );
@@ -698,7 +699,7 @@ export async function POST(req: Request) {
         {
           success: false,
           error:
-            "ST received an empty page from this recipe site.",
+            "This recipe page came back empty. Visit the cook's website instead, or pick another recipe.",
         },
         { status: 422 }
       );

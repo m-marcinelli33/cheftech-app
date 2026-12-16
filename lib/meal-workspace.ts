@@ -1,12 +1,12 @@
 export type SideCategory = "starch" | "vegetable" | "salad" | "bread" | "sauce" | "other";
 
-export const sideCategories: { value: SideCategory; label: string }[] = [
-  { value: "starch", label: "Starch" },
-  { value: "vegetable", label: "Vegetable" },
-  { value: "salad", label: "Salad" },
-  { value: "bread", label: "Bread" },
-  { value: "sauce", label: "Sauce" },
-  { value: "other", label: "Other" },
+export const sideCategories: { value: SideCategory; label: string; icon: string }[] = [
+  { value: "starch", label: "Potatoes & Grains", icon: "\u{1F954}" },
+  { value: "vegetable", label: "Vegetables", icon: "\u{1F966}" },
+  { value: "salad", label: "Salad", icon: "\u{1F957}" },
+  { value: "bread", label: "Bread", icon: "\u{1F956}" },
+  { value: "sauce", label: "Sauce", icon: "\u{1F963}" },
+  { value: "other", label: "Something else", icon: "\u{2728}" },
 ];
 
 export type MealRecipe = {
